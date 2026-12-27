@@ -1,0 +1,19 @@
+# Personal data: never commit
+private/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+*WhatsApp Chat*
+_chat.txt
+
+# Local tooling
+.claude/settings.local.json
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
+.DS_Store
