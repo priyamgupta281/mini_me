@@ -5,7 +5,7 @@ Full brief: [SPEC.md](SPEC.md). Task order: [PLAN.md](PLAN.md). Progress: [TASK.
 
 ## Privacy rules (these come first)
 - Never open, print, search or summarise anything in `private/`, or `.env`, by any tool or shell command.
-- Build and test with invented data only, in `tests/fixtures/` and `examples/`.
+- Build and test with invented data only, in `tests/`.
 - Scripts that touch real data print counts only. The owner runs those, not Claude.
 - Never log message content.
 - Models run on local Ollama only. Don't weaken the check in `config.py`.
@@ -25,10 +25,12 @@ uv run ruff format .          format
 
 ## Layout
 - `src/mini_me/`: the package. `config.py` settings, `doctor.py` checks,
-  `model.py` model connection, `agent.py` rules and prompt, `chat.py` terminal chat,
-  `types.py` and `store.py` shared types and database, `cli.py` commands
+  `model.py` model connection, `agent.py` the agent, `chat.py` terminal chat,
+  `prompt.py` builds the prompt from `private/agent.md` or `examples/agent.md`, `types.py` and `store.py` shared types and database, `cli.py` commands
 - `scripts/check_staged.py`: commit guard, run by `.githooks/pre-commit`
-- `tests/`, `evals/`, `examples/`: safe to publish
+- `tests/`, `evals/`: safe to publish
+- `examples/agent.md`: generic instructions, the only file in `examples/` that git accepts.
+  Keep rule changes in step: edit this one, and tell the owner what to copy into theirs
 - `private/`: gitignored personal data
 
 ## Working rules

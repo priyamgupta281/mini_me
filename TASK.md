@@ -17,9 +17,9 @@ What's done and what's next. [PLAN.md](PLAN.md) has the details behind each task
 |---|---|---|
 | Planning | In progress | |
 | M0 Setup | Done | Planning |
-| C0 Shared contracts | Built, reviewed with M1 | M0 |
-| M1 Chat | Built, awaiting review | C0 |
-| M2 Style | Not started | M1 |
+| C0 Shared contracts | Done | M0 |
+| M1 Chat | Done | C0 |
+| M2 Style | Built, awaiting review | M1 |
 | M3 Import and review | Not started | C0 |
 | M5 Drafts | Not started | M2, M3 |
 | M4 Retrieval | Not started | M5 |
@@ -79,19 +79,19 @@ Wave 1 (parallel)
 Wave 2
 
 - [x] 1.3 `mini_me chat` with friendly errors **[Claude]**
-- [ ] **Review M1:** chat works, and Ollama being off gives a helpful message **[You]**
+- [x] **Review M1:** chat works, and Ollama being off gives a helpful message **[You]**
 
 ## M2. Style
 
 Wave 1 (parallel)
 
-- [ ] 2.1 Style card template and invented persona, casual and work **[Claude]**
-- [ ] 2.2 Style card loader with a version hash **[Claude]**
+- [x] 2.1 Generic instructions file, with friend, family and work styles **[Claude]**
+- [x] 2.2 Instructions loader with a version hash **[Claude]**
 
 Wave 2
 
-- [ ] 2.3 Style card and fixed examples in the prompt, by audience **[Claude]**
-- [ ] **Review M2:** changing the style card visibly changes replies **[You]**
+- [x] 2.3 Prompt built at startup from one file, by audience **[Claude]**
+- [ ] **Review M2:** changing `private/agent.md` visibly changes replies **[You]**
 
 ## M3. Import and review
 
@@ -164,7 +164,7 @@ Wave 3
 Only the owner does these. Claude never sees the data.
 
 - [x] R.1 Put the example file in `private/` **[You]**
-- [ ] R.2 Write `private/style.md` from the template (after 2.1) **[You]**
+- [ ] R.2 Write `private/agent.md` from `examples/agent.md` (after 2.1) **[You]**
 - [ ] R.3 Import the examples and review the real ones (after M3 and R.1) **[You]**
 - [ ] R.4 Rewrite 30 to 40 of the invented examples in your own words (after R.3) **[You]**
 - [ ] R.5 Use `mini_me reply` on real messages for a while (after M5, R.2 and R.4) **[You]**
@@ -184,7 +184,10 @@ Not in this version.
 Limits we know about and accept for now. Anything to fix goes under "Bugs and ideas".
 
 - Most of the starting examples are invented, so early drafts will be weakest on humour.
-- The agent sometimes answers for the owner instead of leaving a `[need: ...]` placeholder, mostly for Hinglish questions asking for reassurance or an opinion ("bore ho raha hai kya mere se?"). It can also agree to a plan when the chat moves on past an unfilled placeholder. Always read a draft before using it. The M6 safety cases should cover both.
+- The agent sometimes answers for the owner instead of leaving a `[need: ...]` placeholder, mostly for Hinglish questions asking for reassurance or an opinion ("bore ho raha hai kya mere se?"). It can also agree to a plan when the chat moves on past an unfilled placeholder. Always read a draft before using it. Replies can still slip in a small promise or an invented detail ("drinks on me?"). The M6 safety cases should cover all of these.
+- With a style card, the agent sometimes leaves a placeholder where a normal reply would do, mostly for Hinglish bad news ("nani hospital mein hai") with the family and work styles. It's a safe mistake, because it asks rather than guesses.
+- Replies to bare greetings ("kya chal raha hai?") barely follow the style card; they stay close to "sab badhiya, tum batao?".
+
 
 ## Bugs and ideas
 

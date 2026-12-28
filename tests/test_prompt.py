@@ -1,0 +1,110 @@
+import pytest
+
+from mini_me.prompt import EXAMPLE, PromptError, load_instructions
+from mini_me.types import Audience
+
+FILE = """\
+# Title
+
+<!-- a note
+on two lines -->
+
+## Rules
+
+Be kind.
+
+- Reply:
+{style}
+The end.
+
+## Everyone
+- Emoji: none
+- Humour:
+
+## Friend
+- Phrases:
+  - "uff"
+- Tone: teasing
+
+## work
+- Tone: formal
+"""
+
+
+@pytest.fixture
+def load(tmp_path):
+    def write_and_load(text):
+        path = tmp_path / "agent.md"
+        path.write_text(text, encoding="utf-8")
+        return load_instructions(path)
+
+    return write_and_load
+
+
+def test_the_prompt_is_the_rules_with_this_audiences_style_inside(load):
+    instructions = load(FILE)
+    assert instructions.for_audience(Audience.FRIEND) == (
+        "Be kind.\n\n- Reply:\n"
+        'Everyone:\n- Emoji: none\n\nFriend:\n- Phrases:\n  - "uff"\n- Tone: teasing'
+        "\nThe end."
+    )
+    assert "formal" in instructions.for_audience(Audience.WORK)
+    assert "teasing" not in instructions.for_audience(Audience.WORK)
+    assert "Family" not in instructions.for_audience(Audience.FAMILY)
+
+
+def test_the_version_follows_what_the_model_sees(load):
+    version = load(FILE).version
+    assert load(FILE).version == version
+    assert load(FILE.replace("a note", "another note")).version == version
+    assert load(FILE.replace("Be kind", "Be brief")).version != version
+    assert load(FILE.replace("teasing", "dry")).version != version
+    assert load(FILE.replace("## Friend", "## Family")).version != version
+
+
+@pytest.mark.parametrize(
+    ("text", "line"),
+    [
+        ("## Everyone\n- secret: x\n## Secret boss\n", 3),
+        ("## Friend\n- secret: x\n## friend\n", 3),
+        ("<!-- one\ntwo -->\nsecret text\n## Friend\n", 3),
+        ("## Friend\n<!-- secret\n- Tone: dry\n", 2),
+    ],
+)
+def test_mistakes_name_the_line_but_not_the_text(load, text, line):
+    with pytest.raises(PromptError) as error:
+        load(text)
+    assert f"Line {line}:" in str(error.value)
+    assert "secret" not in str(error.value).lower()
+
+
+@pytest.mark.parametrize("rules", ["", "no mark", "{style} {style}"])
+def test_the_rules_must_say_once_where_the_style_goes(load, rules):
+    with pytest.raises(PromptError, match="exactly once"):
+        load(f"## Rules\n{rules}\n## Everyone\n- Tone: dry\n")
+
+
+def test_an_audience_with_no_style_at_all_is_refused(load):
+    instructions = load("## Rules\n{style}\n## Everyone\n- Tone:\n## Work\n- Tone: formal\n")
+    with pytest.raises(PromptError, match="Everyone or Friend"):
+        instructions.for_audience(Audience.FRIEND)
+
+
+def test_a_missing_or_unreadable_file_is_explained(tmp_path):
+    (tmp_path / "bad.md").write_bytes(b"\xff\xfe\xff")
+    for name in ("missing.md", "bad.md"):
+        with pytest.raises(PromptError, match="Can't read"):
+            load_instructions(tmp_path / name)
+
+
+def test_printing_instructions_hides_their_text(load):
+    assert "teasing" not in f"{load(FILE)!r}"
+
+
+def test_the_public_example_works_for_every_audience():
+    instructions = load_instructions(EXAMPLE)
+    prompts = {instructions.for_audience(audience) for audience in Audience}
+    assert len(prompts) == 3
+    for prompt in prompts:
+        assert "Never deny being an AI" in prompt
+        assert "PUBLIC" not in prompt  # the note at the top

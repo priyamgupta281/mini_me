@@ -8,10 +8,16 @@ private/
 *.sqlite*
 *WhatsApp Chat*
 _chat.txt
+*[wW]hats[aA]pp*.md
+*[wW]hats[aA]pp*.txt
+*[wW]hats[aA]pp*.zip
+*.draft.md
 *.jsonl
 *.ndjson
 !tests/**/*.jsonl
-!examples/**/*.jsonl
+# Only the generic instructions are published from examples/
+examples/*
+!examples/agent.md
 
 # Local tooling
 .claude/settings.local.json

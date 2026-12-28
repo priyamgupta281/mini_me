@@ -2,7 +2,7 @@
 
 A local agent that drafts chat replies in my voice. It drafts and I decide: it never sends anything. Models run on your own machine through [Ollama](https://ollama.com).
 
-Early days: you can chat with it, but it doesn't know your style yet. See [PLAN.md](PLAN.md) and [TASK.md](TASK.md).
+Early days: you can chat with it, and it follows instructions you write. See [PLAN.md](PLAN.md) and [TASK.md](TASK.md).
 
 ## Setup (macOS)
 
@@ -27,6 +27,19 @@ uv run mini_me chat
 ```
 
 Type as if you were a friend writing to you, one line per message, and it replies as you. Where only you know the answer, it leaves a placeholder such as `[need: do you want to go?]`. It can still guess wrongly, so read every reply. `/new` starts over, `/exit` quits, and nothing is saved.
+
+Add `--to family` or `--to work` to change who you're writing to; the default is `friend`.
+
+## Make it yours
+
+Everything the agent is told, its rules and your style, is in one Markdown file that's read each time it starts. `examples/agent.md` is a generic version. Copy it and edit the copy:
+
+```bash
+mkdir -p private
+cp -n examples/agent.md private/agent.md
+```
+
+`mini_me` uses `private/agent.md` when it exists, and the generic file when it doesn't. Add `--sample` to use the generic one anyway. Never fill in the copy in `examples/`: it's public.
 
 ## Context length
 

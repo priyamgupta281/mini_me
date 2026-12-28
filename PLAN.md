@@ -1,6 +1,6 @@
 # Development plan
 
-Milestones come from [SPEC.md](SPEC.md) section 9. **Status: awaiting the owner's approval.** M0 is done. C0 and M1 are built and awaiting review.
+Milestones come from [SPEC.md](SPEC.md) section 9. **Status: awaiting the owner's approval.** M0, C0 and M1 are done. M2 is built and awaiting review.
 
 ## 1. The order at a glance
 
@@ -103,11 +103,11 @@ This is what makes the lanes independent, so it goes first and alone. It ships w
 
 | Wave | Task | Files | Needs |
 |---|---|---|---|
-| 1 | 2.1 Style card template and invented persona, with separate casual and work styles | `examples/style.md`, `examples/persona/` | none |
-| 1 | 2.2 Style card loader, with a version hash | `style.py`, test | C0 |
-| 2 | 2.3 Put the style card and fixed examples for the chosen audience into the prompt | `agent.py`, `cli.py`, tests | M1, 2.1, 2.2 |
+| 1 | 2.1 Generic instructions file, with separate friend, family and work styles | `examples/agent.md` | none |
+| 1 | 2.2 Instructions loader, with a version hash | `prompt.py`, test | C0 |
+| 2 | 2.3 Build the prompt at startup from one file, for the chosen audience | `agent.py`, `prompt.py`, `chat.py`, `cli.py`, tests | M1, 2.1, 2.2 |
 
-**Done when:** two different style cards give visibly different replies, and the sample persona works without `private/`.
+**Done when:** two different styles give visibly different replies, and the generic example works without `private/`.
 **Verify:** standard check, then the same message under two invented cards
 
 ### M3. Import and review (data lane)
@@ -161,7 +161,7 @@ Useful once there are too many approved examples to fit in one prompt. If there 
 | 3 | 6.5 `mini_me eval` and report | `evals/report.py`, `cli.py`, test | 6.1 to 6.4 |
 
 **Done when:** I can choose between setups without knowing which is which, then see a score, and all safety cases have been run and reviewed.
-**Verify:** standard check, then `uv run mini_me eval` on the invented persona
+**Verify:** standard check, then `uv run mini_me eval` on the generic example
 
 ### Later (not in this version)
 
@@ -179,7 +179,7 @@ Apart from setup and the decisions, these use real data, so Claude can't do or s
 | Installation and repo setup (0.1 to 0.8) | Now | Everything else |
 | Approve this plan | Now | Setup |
 | Put the example file in `private/` | Done | Real import |
-| Write `private/style.md` from the template | After 2.1 | Real drafts |
+| Write `private/agent.md` from `examples/agent.md` | After 2.1 | Real drafts |
 | Run `import`, then `review`: real examples first, then rewrite 30 to 40 invented ones | After M3 | Real drafts |
 | Use `reply` for a while | After M5 | Useful acceptance numbers |
 | Run `index` | After M4 | Drafts that use retrieval |

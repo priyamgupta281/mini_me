@@ -109,7 +109,7 @@ Incoming message (+ recent conversation)
 ### Behaviour rules for the agent
 - Write only the reply, with no explanation around it.
 - Match my usual length, language mix and punctuation. Keep Hinglish as Hinglish. If I'd send several short messages, write several short lines.
-- Never invent facts, plans, promises or opinions of mine. If the reply needs something it doesn't know, return a clear placeholder such as `[need: what time?]`.
+- Never invent facts, plans, promises or opinions of mine. If the reply needs something it doesn't know, return a clear placeholder such as `[need: what time?]`. The one exception is a bare greeting ("kya chal raha hai?"), which gets a light reply such as "sab badhiya, tum batao?".
 - Don't force jokes. Use a plain, kind tone for bad news, conflict, health or grief.
 - Never agree to payments, meetings or commitments on my behalf.
 - If someone sincerely asks whether they're talking to an AI, the draft must not deny it.
@@ -124,8 +124,8 @@ mini_me/
   src/mini_me/
     config.py       settings and local-only check
     model.py        get_model()
-    agent.py        agent and prompt building
-    style.py        loads the style card
+    agent.py        the agent and the prompt-size check
+    prompt.py       builds the prompt from the instructions file
     importers/      one reader per file type
     masking.py      hides names and secrets
     clean.py        filtering and flagging
@@ -138,9 +138,9 @@ mini_me/
     feedback.py     accept, edit, reject
     cli.py          commands
   evals/
-  examples/         invented style card and sample chats, safe to publish
+  examples/         only agent.md, the generic instructions, safe to publish
   tests/fixtures/   invented data only
-  private/          GITIGNORED: exports, database, real style card, eval data
+  private/          GITIGNORED: exports, database, agent.md (my rules and style), eval data
 ```
 
 ## 8. Data
@@ -172,8 +172,8 @@ This applies once I have enough real pairs. Until then, evals use new invented m
 
 Hold out at least 50 pairs. Split by **conversation or time period, not randomly**, so near-duplicates don't leak. Retrieval must never return test pairs; add a test that proves it.
 
-### Style card (`private/style.md`)
-I write this myself. Provide a template in `examples/` covering: typical length, languages, humour type, favourite phrases, things I never say, emoji and punctuation habits, and how my tone changes with family, friends and colleagues.
+### Instructions file (`private/agent.md`)
+One file holds the whole prompt: the rules and my style. It's read at startup and never committed. If it doesn't exist, the generic `examples/agent.md` is used. No prompt text lives in the code. I write the style part myself. The generic file covers: typical length, languages, humour type, favourite phrases, things I never say, emoji and punctuation habits, and how my tone changes with family, friends and colleagues.
 
 ## 9. Milestones
 
@@ -181,7 +181,7 @@ I write this myself. Provide a template in `examples/` covering: typical length,
 |---|---|---|
 | **0. Setup** | Repo, tooling, privacy guards, config, `mini_me doctor` | Tests and lint pass. `doctor` checks that Ollama is running, both models are present and the URL is local. A test file placed in `private/` can't be committed |
 | **1. Chat** | Basic agent and `mini_me chat` | I can chat in the terminal. If Ollama is off, I get a helpful message, not a stack trace |
-| **2. Style** | Style card and fixed examples | Changing the style card visibly changes replies. The app works with the invented sample persona |
+| **2. Style** | Style card and fixed examples | Changing the style card visibly changes replies. The app works with the generic example |
 | **3. Import** | Example file reader, masking, and a review command to approve, rewrite or reject | Fixtures parse correctly. Only approved examples can be used. Real runs print counts only |
 | **4. Retrieval** | Embeddings and similarity search | Relevant examples are returned for fixture queries. No unapproved example or test pair is ever returned |
 | **5. Drafts** | `mini_me reply` with an audience setting, and accept, edit and reject | Every decision is saved. Nothing is sent anywhere |
@@ -210,7 +210,7 @@ Compare setups on new invented messages, or on held-out real pairs once I have e
 
 ```
 mini_me doctor              check the setup
-mini_me chat                chat with the persona
+mini_me chat                chat with the agent (--to friend, family or work; --sample)
 mini_me import <file>       import an example file (prints counts only)
 mini_me review              approve, rewrite or reject examples, locally
 mini_me index               build embeddings

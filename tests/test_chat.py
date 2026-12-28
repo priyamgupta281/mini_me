@@ -12,7 +12,7 @@ INSTALLED = [{"name": "gemma4:12b"}]
 def run(monkeypatch):
     """Run `mini_me chat` with typed lines and a stand-in model. Returns what the model saw."""
 
-    def start(*typed, reply=lambda: "haan bhai\nkal milte", installed=INSTALLED):
+    def start(*typed, args=(), reply=lambda: "haan bhai\nkal milte", installed=INSTALLED):
         lines, seen = iter(typed), []
 
         def answer(messages, info):
@@ -28,7 +28,7 @@ def run(monkeypatch):
         monkeypatch.setattr(doctor, "fetch_models", lambda settings: installed)
         monkeypatch.setattr(chat, "get_model", lambda settings: FunctionModel(answer))
         monkeypatch.setattr("builtins.input", type_line)
-        return cli.main(["chat"]), seen
+        return cli.main(["chat", *args]), seen
 
     return start
 
@@ -102,3 +102,56 @@ def test_a_bad_setting_is_named(monkeypatch, capsys):
     monkeypatch.setenv("CONTEXT_LENGTH", "0")
     assert cli.main(["chat"]) == 2
     assert "CONTEXT_LENGTH" in capsys.readouterr().err
+
+
+def write_private(folder, text="## Rules\nBe kind.\n{style}\n## Friend\n- Tone: teasing\n"):
+    (folder / "private").mkdir()
+    (folder / "private" / "agent.md").write_text(text)
+
+
+def test_your_file_is_the_whole_prompt(run, tmp_path):
+    write_private(tmp_path)
+    _, [messages] = run("hi")
+    assert messages[0].instructions == "Be kind.\nFriend:\n- Tone: teasing"
+
+
+def test_to_chooses_the_audience(run, tmp_path):
+    write_private(tmp_path, "## Rules\n{style}\n## Friend\n- a: b\n## Work\n- Tone: formal\n")
+    _, [messages] = run("hi", args=["--to", "work"])
+    assert messages[0].instructions == "Work:\n- Tone: formal"
+
+
+def test_edits_apply_at_the_next_start(run, tmp_path):
+    write_private(tmp_path)
+    run("hi")
+    path = tmp_path / "private" / "agent.md"
+    path.write_text(path.read_text().replace("teasing", "dry"))
+    _, [messages] = run("hi")
+    assert "dry" in messages[0].instructions
+
+
+def test_your_file_is_named_but_never_shown(run, tmp_path, capsys):
+    write_private(tmp_path)
+    run("hi")
+    output = capsys.readouterr()
+    assert "Instructions: your private/agent.md, version" in output.out
+    assert "teasing" not in output.out + output.err
+
+
+def test_without_your_file_it_uses_the_example_and_says_so(run, capsys):
+    _, [messages] = run("hi")
+    assert "Never deny being an AI" in messages[0].instructions
+    assert "the generic example, because there is no private/agent.md" in capsys.readouterr().out
+
+
+def test_sample_ignores_your_file(run, tmp_path):
+    write_private(tmp_path)
+    _, [messages] = run("hi", args=["--sample"])
+    assert "teasing" not in messages[0].instructions
+
+
+def test_a_broken_file_stops_the_chat_with_its_line(run, tmp_path, capsys):
+    write_private(tmp_path, "## Boss\n")
+    code, seen = run("hi")
+    assert (code, seen) == (1, [])
+    assert "Problem in private/agent.md: Line 1:" in capsys.readouterr().err
