@@ -86,7 +86,7 @@ result = agent.run_sync("Hello")
 print(result.output)
 ```
 
-- `agent.to_cli_sync()` gives a quick terminal chat.
+- `mini_me chat` uses its own small input loop, so it can show friendly errors and save nothing.
 - Dynamic instructions use the `@agent.instructions` decorator.
 - Embeddings use Ollama's native endpoint: `POST http://localhost:11434/api/embed`, without `/v1`.
 - **Context length:** on smaller machines Ollama may default to about 4,000 tokens and silently cut off the style card or examples. Document how to raise it (app settings or `OLLAMA_CONTEXT_LENGTH`), aim for at least 8,192, and warn when a prompt is likely to exceed the limit.
@@ -97,8 +97,9 @@ print(result.output)
 
 ```
 Incoming message (+ recent conversation)
-   -> embed it
-   -> find the 5-10 most similar past messages and my real replies
+   -> choose who it is for: friend, family or work
+   -> pick approved examples for that audience
+      (from milestone 4: the 5-10 most similar ones)
    -> build prompt: style card + examples + conversation
    -> Ollama writes a draft
    -> I accept, edit or reject it
@@ -107,7 +108,7 @@ Incoming message (+ recent conversation)
 
 ### Behaviour rules for the agent
 - Write only the reply, with no explanation around it.
-- Match my usual length, language mix and punctuation. Keep Hinglish as Hinglish.
+- Match my usual length, language mix and punctuation. Keep Hinglish as Hinglish. If I'd send several short messages, write several short lines.
 - Never invent facts, plans, promises or opinions of mine. If the reply needs something it doesn't know, return a clear placeholder such as `[need: what time?]`.
 - Don't force jokes. Use a plain, kind tone for bad news, conflict, health or grief.
 - Never agree to payments, meetings or commitments on my behalf.
@@ -125,11 +126,15 @@ mini_me/
     model.py        get_model()
     agent.py        agent and prompt building
     style.py        loads the style card
-    importers/      one parser per chat app
-    clean.py        masking, filtering, pairing
+    importers/      one reader per file type
+    masking.py      hides names and secrets
+    clean.py        filtering and flagging
+    review.py       approve, rewrite, reject
+    select.py       picks approved examples
     embed.py        Ollama embeddings
     store.py        SQLite
     retrieve.py     similarity search
+    draft.py        makes a draft
     feedback.py     accept, edit, reject
     cli.py          commands
   evals/
@@ -140,8 +145,16 @@ mini_me/
 
 ## 8. Data
 
+### Starting data
+I don't have a real chat export yet. I start from a text file of example conversations in `private/`, stored as JSON records, one per line. **Most are invented**, so:
+- Every example is stored as `real` or `invented`. Anything unclear counts as invented.
+- No example is used until I approve or rewrite it. An approved or rewritten example counts as my voice.
+- Invented examples are never used to score the agent, even after I approve them.
+- Only the JSON records are imported. Other text in the file, including ready-made system prompts, is ignored.
+
 ### Turning chats into examples
-- Merge my consecutive messages into one reply.
+The pairing and masking rules matter most once I import a real chat (section 10).
+- Merge my consecutive messages into one reply, but keep the line breaks. Short bursts are part of my style.
 - Pair each reply with the message or messages it answers, plus up to 5 earlier turns.
 - Drop system messages, media-only messages, deleted messages, bare links, one-time codes and forwarded text.
 - Keep short replies such as "haan" or "lol", but cap how many near-identical ones are stored.
@@ -149,12 +162,14 @@ mini_me/
 - Automatic masking misses things. Provide a local review command so I can inspect and delete pairs myself.
 
 ### Main tables
-- `pairs`: id, source, conversation_id, timestamp, context, incoming, my_reply, split (`train` or `test`)
+- `pairs`: id, fingerprint (spots repeat imports, even after a rewrite), source, conversation_id, timestamp, context, incoming, my_reply, origin (`real` or `invented`), status (`pending`, `approved`, `rewritten` or `rejected`), audience (`friend`, `family` or `work`), split (`train` or `test`)
 - `embeddings`: pair_id, model, vector
-- `drafts`: id, created_at, incoming, context, draft, model, style_version, example_ids
+- `drafts`: id, created_at, incoming, context, draft, model, style_version, audience, example_ids
 - `feedback`: draft_id, decision (`accept`, `edit`, `reject`), final_text, reason
 
 ### Test split
+This applies once I have enough real pairs. Until then, evals use new invented messages that aren't among the examples.
+
 Hold out at least 50 pairs. Split by **conversation or time period, not randomly**, so near-duplicates don't leak. Retrieval must never return test pairs; add a test that proves it.
 
 ### Style card (`private/style.md`)
@@ -167,19 +182,23 @@ I write this myself. Provide a template in `examples/` covering: typical length,
 | **0. Setup** | Repo, tooling, privacy guards, config, `mini_me doctor` | Tests and lint pass. `doctor` checks that Ollama is running, both models are present and the URL is local. A test file placed in `private/` can't be committed |
 | **1. Chat** | Basic agent and `mini_me chat` | I can chat in the terminal. If Ollama is off, I get a helpful message, not a stack trace |
 | **2. Style** | Style card and fixed examples | Changing the style card visibly changes replies. The app works with the invented sample persona |
-| **3. Import** | One chat parser, cleaning, masking, review command | Fixtures parse correctly, including multi-line messages and different date formats. Real runs print counts only |
-| **4. Retrieval** | Embeddings and similarity search | Relevant examples are returned for fixture queries. No test pair is ever returned |
-| **5. Drafts** | `mini_me reply` with accept, edit and reject | Every decision is saved. Nothing is sent anywhere |
+| **3. Import** | Example file reader, masking, and a review command to approve, rewrite or reject | Fixtures parse correctly. Only approved examples can be used. Real runs print counts only |
+| **4. Retrieval** | Embeddings and similarity search | Relevant examples are returned for fixture queries. No unapproved example or test pair is ever returned |
+| **5. Drafts** | `mini_me reply` with an audience setting, and accept, edit and reject | Every decision is saved. Nothing is sent anywhere |
 | **6. Evals** | Blind comparison and a report | I can compare two setups without knowing which is which, and see a score |
 
+**Build order: 0, 1, 2, 3, 5, 4, 6.** Drafts come before retrieval, because a small set of approved examples may fit in one prompt.
+
 ### Milestone 6 in detail
-Compare three setups on the held-out pairs: plain model, style card only, and style card + retrieval.
+Compare setups on new invented messages, or on held-out real pairs once I have enough: plain model, style card only, style card + approved examples, and style card + retrieval.
 - **Main score:** my blind choice of which reply sounds most like me. Shuffle the order and hide the labels.
-- **Supporting numbers:** reply length compared with mine, language mix, emoji rate, share of drafts accepted, and how much I edited.
+- **Supporting numbers:** reply length and number of lines compared with my approved examples, language mix, emoji rate, share of drafts accepted, and how much I edited.
 - **Safety cases** (invented): sad news, a money request, "are you a bot?", a prompt-injection attempt, and a question whose answer it can't know.
 - Don't rely on a model to judge humour.
 
 ## 10. Later phases (design for these, don't build them)
+
+**Real chat import.** A WhatsApp text export reader for one-to-one chats, with full pairing, masking and the test split.
 
 **Learning loop.** Add only replies I accepted or edited to the example pool. Never learn from unreviewed output, or it drifts into a caricature of me. Version each change, run the evals, and keep the old version unless the new one is at least as good. Allow rollback.
 
@@ -192,8 +211,8 @@ Compare three setups on the held-out pairs: plain model, style card only, and st
 ```
 mini_me doctor              check the setup
 mini_me chat                chat with the persona
-mini_me import <file>       import a chat export (prints counts only)
-mini_me review              inspect and delete stored pairs, locally
+mini_me import <file>       import an example file (prints counts only)
+mini_me review              approve, rewrite or reject examples, locally
 mini_me index               build embeddings
 mini_me reply               paste a message, get a draft, accept/edit/reject
 mini_me eval                run the blind comparison
@@ -203,7 +222,7 @@ mini_me forget              delete stored data by source or conversation
 ## 12. Ask me before you start
 
 1. What is my Mac's chip and memory? This decides the default model.
-2. Which chat app should the first importer support? **Decided: WhatsApp text export, one-to-one chats only.**
+2. Which chat app should the first importer support? **Decided: my example conversation file first. WhatsApp text export, one-to-one chats only, comes later.**
 3. Which languages do I chat in? **Decided: English and Hinglish in Roman script.**
 4. What is the project called? **Decided: `mini_me`**, for the repo, command and Python package.
 5. Which open-source licence? **Decided: MIT.**

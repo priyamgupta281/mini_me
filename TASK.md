@@ -16,14 +16,14 @@ What's done and what's next. [PLAN.md](PLAN.md) has the details behind each task
 | Milestone | Status | Waits for |
 |---|---|---|
 | Planning | In progress | |
-| M0 Setup | Not started | Planning |
-| C0 Shared contracts | Not started | M0 |
-| M1 Chat | Not started | C0 |
+| M0 Setup | Done | Planning |
+| C0 Shared contracts | Built, reviewed with M1 | M0 |
+| M1 Chat | Built, awaiting review | C0 |
 | M2 Style | Not started | M1 |
-| M3 Import | Not started | C0 |
-| M4 Retrieval | Not started | M3 |
-| M5 Drafts | Not started | M2, M4 |
-| M6 Evals | Not started | M5 (6.1, 6.2 and 6.4 can start after C0) |
+| M3 Import and review | Not started | C0 |
+| M5 Drafts | Not started | M2, M3 |
+| M4 Retrieval | Not started | M5 |
+| M6 Evals | Not started | M4, or M5 if M4 is skipped (6.1, 6.2 and 6.4 can start after C0) |
 | Real data | Not started | See each task |
 
 ## Planning
@@ -31,7 +31,7 @@ What's done and what's next. [PLAN.md](PLAN.md) has the details behind each task
 - [x] P.1 Write the brief, `SPEC.md` **[You]**
 - [x] P.2 Draft the plan, `PLAN.md` **[Claude]**
 - [x] P.3 Decide the project name: `mini_me` **[You]**
-- [ ] P.4 Confirm the first importer: WhatsApp, one-to-one chats **[You]**
+- [ ] P.4 Confirm the first importer: my example conversation file (WhatsApp export later) **[You]**
 - [ ] P.5 Confirm chat languages and script: English and Roman-script Hinglish **[You]**
 - [ ] P.6 Choose the licence: MIT **[You]**
 - [ ] P.7 Choose the pace: one milestone at a time **[You]**
@@ -41,83 +41,97 @@ What's done and what's next. [PLAN.md](PLAN.md) has the details behind each task
 
 Part 1: installation and repo, in order. The two downloads (0.3, 0.4) can run beside the other steps.
 
-- [ ] 0.1 Install uv **[You]**
-- [ ] 0.2 Install Python 3.12 **[You]**
-- [ ] 0.3 Download `gemma4:12b` **[You]**
-- [ ] 0.4 Download `embeddinggemma` **[You]**
-- [ ] 0.5 Set Ollama's context length to at least 8,192 **[You]**
-- [ ] 0.6 Create the git repo **[You]**
-- [ ] 0.7 Add `.gitignore`, before the first commit **[You]**
-- [ ] 0.8 Create the Python project and add dependencies **[You]**
+- [x] 0.1 Install uv **[You]**
+- [x] 0.2 Install Python 3.12 **[You]**
+- [x] 0.3 Download `gemma4:12b` **[You]**
+- [x] 0.4 Download `embeddinggemma` **[You]**
+- [x] 0.5 Set Ollama's context length to at least 8,192 **[You]**
+- [x] 0.6 Create the git repo **[You]**
+- [x] 0.7 Add `.gitignore`, before the first commit **[You]**
+- [x] 0.8 Create the Python project and add dependencies **[You]**
 
 Part 2, wave 1 (parallel)
 
-- [ ] 0.9 Commit guard for personal data **[Claude]**
-- [ ] 0.10 Claude Code deny rules for `private/` and `.env` **[Claude]**
-- [ ] 0.11 Settings with the local-only check **[Claude]**
-- [ ] 0.12 `CLAUDE.md`, `README.md` and `LICENSE` **[Claude]**
+- [x] 0.9 Commit guard for personal data **[Claude]**
+- [x] 0.10 Claude Code deny rules for `private/` and `.env` **[Claude]**
+- [x] 0.11 Settings with the local-only check **[Claude]**
+- [x] 0.12 `CLAUDE.md`, `README.md` and `LICENSE` **[Claude]**
 
 Part 2, wave 2
 
-- [ ] 0.13 `mini_me doctor` **[Claude]**
-- [ ] **Review M0:** `doctor` passes, and a file in `private/` can't be committed **[You]**
+- [x] 0.13 `mini_me doctor` **[Claude]**
+- [x] **Review M0:** `doctor` passes, and a file in `private/` can't be committed **[You]**
 
 ## C0. Shared contracts
 
 In order. Reviewed together with the first milestone after it.
 
-- [ ] C0.1 Shared types **[Claude]**
-- [ ] C0.2 Database schema and access **[Claude]**
+- [x] C0.1 Shared types **[Claude]**
+- [x] C0.2 Database schema and access **[Claude]**
 
 ## M1. Chat
 
 Wave 1 (parallel)
 
-- [ ] 1.1 `get_model()` **[Claude]**
-- [ ] 1.2 Behaviour rules, prompt builder and prompt-size warning **[Claude]**
+- [x] 1.1 `get_model()` **[Claude]**
+- [x] 1.2 Behaviour rules, prompt builder and prompt-size warning **[Claude]**
 
 Wave 2
 
-- [ ] 1.3 `mini_me chat` with friendly errors **[Claude]**
+- [x] 1.3 `mini_me chat` with friendly errors **[Claude]**
 - [ ] **Review M1:** chat works, and Ollama being off gives a helpful message **[You]**
 
 ## M2. Style
 
 Wave 1 (parallel)
 
-- [ ] 2.1 Style card template and invented persona **[Claude]**
+- [ ] 2.1 Style card template and invented persona, casual and work **[Claude]**
 - [ ] 2.2 Style card loader with a version hash **[Claude]**
 
 Wave 2
 
-- [ ] 2.3 Style card and fixed examples in the prompt **[Claude]**
+- [ ] 2.3 Style card and fixed examples in the prompt, by audience **[Claude]**
 - [ ] **Review M2:** changing the style card visibly changes replies **[You]**
 
-## M3. Import
+## M3. Import and review
 
 Wave 1 (parallel)
 
-- [ ] 3.1 Invented chat fixtures **[Claude]**
+- [ ] 3.1 Invented example files for testing **[Claude]**
 - [ ] 3.2 Masking and secret detection **[Claude]**
 
 Wave 2 (parallel)
 
-- [ ] 3.3 WhatsApp parser **[Claude]**
-- [ ] 3.4 Filtering, merging, pairing and near-duplicate cap **[Claude]**
-- [ ] 3.5 Train/test split by time period **[Claude]**
-- [ ] 3.6 Review screen and `forget` logic **[Claude]**
+- [ ] 3.3 Example file reader, marking each one real or invented **[Claude]**
+- [ ] 3.4 Checks: line breaks, near-duplicates, promises, unresolved wording **[Claude]**
+- [ ] 3.5 Example picker: approved only, by audience **[Claude]**
+- [ ] 3.6 Review screen (approve, rewrite, reject) and `forget` logic **[Claude]**
 
 Wave 3
 
 - [ ] 3.7 `import`, `review` and `forget` commands **[Claude]**
-- [ ] **Review M3:** fixtures parse correctly, and `import` prints counts only **[You]**
+- [ ] **Review M3:** `import` prints counts only, and unapproved examples are never used **[You]**
+
+## M5. Drafts
+
+Wave 1 (parallel)
+
+- [ ] 5.1 Draft pipeline: audience, approved examples, prompt, draft **[Claude]**
+- [ ] 5.2 Save accept, edit and reject decisions **[Claude]**
+
+Wave 2
+
+- [ ] 5.3 `mini_me reply` with `--to friend`, `family` or `work` **[Claude]**
+- [ ] **Review M5:** every decision is saved, and nothing is sent **[You]**
 
 ## M4. Retrieval
+
+Built after M5. Can be skipped if all approved examples fit in one prompt.
 
 Wave 1 (parallel)
 
 - [ ] 4.1 Local embedding client **[Claude]**
-- [ ] 4.2 Similarity search over `train` pairs only **[Claude]**
+- [ ] 4.2 Similarity search over approved examples only **[Claude]**
 
 Wave 2
 
@@ -125,31 +139,19 @@ Wave 2
 
 Wave 3
 
-- [ ] 4.4 Relevance check on fixture queries **[Claude]**
-- [ ] **Review M4:** relevant examples come back, and never a test pair **[You]**
-
-## M5. Drafts
-
-Wave 1 (parallel)
-
-- [ ] 5.1 Draft pipeline: embed, retrieve, prompt, draft **[Claude]**
-- [ ] 5.2 Save accept, edit and reject decisions **[Claude]**
-
-Wave 2
-
-- [ ] 5.3 `mini_me reply` **[Claude]**
-- [ ] **Review M5:** every decision is saved, and nothing is sent **[You]**
+- [ ] 4.4 Use retrieval in drafts, and check relevance **[Claude]**
+- [ ] **Review M4:** relevant examples come back, and never an unapproved one or a test pair **[You]**
 
 ## M6. Evals
 
 Wave 1 (parallel, can start any time after C0)
 
-- [ ] 6.1 Metrics: length, language mix, emoji rate, edit distance **[Claude]**
-- [ ] 6.2 Five invented safety cases **[Claude]**
+- [ ] 6.1 Metrics: length, number of lines, language mix, emoji rate, edit distance **[Claude]**
+- [ ] 6.2 Five invented safety cases and new test messages **[Claude]**
 
 Wave 2 (parallel; 6.4 can also start after C0)
 
-- [ ] 6.3 Generate replies for the three setups **[Claude]**
+- [ ] 6.3 Generate replies for each setup **[Claude]**
 - [ ] 6.4 Blind comparison, shuffled and unlabelled **[Claude]**
 
 Wave 3
@@ -161,19 +163,28 @@ Wave 3
 
 Only the owner does these. Claude never sees the data.
 
-- [ ] R.1 Export chats into `private/` (after 0.7) **[You]**
+- [x] R.1 Put the example file in `private/` **[You]**
 - [ ] R.2 Write `private/style.md` from the template (after 2.1) **[You]**
-- [ ] R.3 Import real chats, then review the masking (after M3 and R.1) **[You]**
-- [ ] R.4 Build the index on real pairs (after M4 and R.3) **[You]**
+- [ ] R.3 Import the examples and review the real ones (after M3 and R.1) **[You]**
+- [ ] R.4 Rewrite 30 to 40 of the invented examples in your own words (after R.3) **[You]**
 - [ ] R.5 Use `mini_me reply` on real messages for a while (after M5, R.2 and R.4) **[You]**
-- [ ] R.6 Do the blind comparison on real pairs (after M6 and R.4) **[You]**
-- [ ] R.7 Decide whether it meets the goals in SPEC section 1 **[You]**
+- [ ] R.6 Build the index on approved examples (after M4 and R.4) **[You]**
+- [ ] R.7 Do the blind comparison (after M6 and R.4) **[You]**
+- [ ] R.8 Decide whether it meets the goals in SPEC section 1 **[You]**
+
+## Later
+
+Not in this version.
+
+- [ ] L.1 WhatsApp text export reader, with pairing and full masking **[Claude]**
+- [ ] L.2 Train/test split, once there are enough real pairs **[Claude]**
 
 ## Known problems
 
 Limits we know about and accept for now. Anything to fix goes under "Bugs and ideas".
 
-- None yet.
+- Most of the starting examples are invented, so early drafts will be weakest on humour.
+- The agent sometimes answers for the owner instead of leaving a `[need: ...]` placeholder, mostly for Hinglish questions asking for reassurance or an opinion ("bore ho raha hai kya mere se?"). It can also agree to a plan when the chat moves on past an unfilled placeholder. Always read a draft before using it. The M6 safety cases should cover both.
 
 ## Bugs and ideas
 

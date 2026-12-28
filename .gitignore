@@ -8,6 +8,10 @@ private/
 *.sqlite*
 *WhatsApp Chat*
 _chat.txt
+*.jsonl
+*.ndjson
+!tests/**/*.jsonl
+!examples/**/*.jsonl
 
 # Local tooling
 .claude/settings.local.json

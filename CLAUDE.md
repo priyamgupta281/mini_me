@@ -1,0 +1,39 @@
+# mini_me
+
+A local agent that drafts chat replies in the owner's voice. It never sends anything.
+Full brief: [SPEC.md](SPEC.md). Task order: [PLAN.md](PLAN.md). Progress: [TASK.md](TASK.md).
+
+## Privacy rules (these come first)
+- Never open, print, search or summarise anything in `private/`, or `.env`, by any tool or shell command.
+- Build and test with invented data only, in `tests/fixtures/` and `examples/`.
+- Scripts that touch real data print counts only. The owner runs those, not Claude.
+- Never log message content.
+- Models run on local Ollama only. Don't weaken the check in `config.py`.
+- No employer data, and no personal details in committed files.
+- Never bypass the commit guard (`--no-verify`).
+
+## Commands
+```
+uv sync                       install
+uv run mini_me doctor         check the setup
+uv run mini_me chat           chat with the agent
+uv run pytest                 unit tests, no Ollama needed
+uv run pytest -m ollama       live tests
+uv run ruff check .           lint
+uv run ruff format .          format
+```
+
+## Layout
+- `src/mini_me/`: the package. `config.py` settings, `doctor.py` checks,
+  `model.py` model connection, `agent.py` rules and prompt, `chat.py` terminal chat,
+  `types.py` and `store.py` shared types and database, `cli.py` commands
+- `scripts/check_staged.py`: commit guard, run by `.githooks/pre-commit`
+- `tests/`, `evals/`, `examples/`: safe to publish
+- `private/`: gitignored personal data
+
+## Working rules
+- One milestone at a time. Run checks, show real output, update `TASK.md`, then stop for review.
+- Ask before installing anything or adding a dependency not listed in SPEC section 4.
+- Check current library docs instead of relying on memory.
+- The model gets no tools in this version.
+- Never claim something works without running it.
