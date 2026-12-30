@@ -17,6 +17,9 @@ Full brief: [SPEC.md](SPEC.md). Task order: [PLAN.md](PLAN.md). Progress: [TASK.
 uv sync                       install
 uv run mini_me doctor         check the setup
 uv run mini_me chat           chat with the agent
+uv run mini_me import FILE    import examples (owner runs it on real data)
+uv run mini_me review         shows messages: owner only, never Claude
+uv run mini_me forget         delete imported examples
 uv run pytest                 unit tests, no Ollama needed
 uv run pytest -m ollama       live tests
 uv run ruff check .           lint
@@ -26,7 +29,9 @@ uv run ruff format .          format
 ## Layout
 - `src/mini_me/`: the package. `config.py` settings, `doctor.py` checks,
   `model.py` model connection, `agent.py` the agent, `chat.py` terminal chat,
-  `prompt.py` builds the prompt from `private/agent.md` or `examples/agent.md`, `types.py` and `store.py` shared types and database, `cli.py` commands
+  `prompt.py` builds the prompt from `private/agent.md` or `examples/agent.md`, `types.py` and `store.py` shared types and database,
+  `importers/` file readers, `masking.py` hides personal details, `clean.py` builds and checks pairs,
+  `review.py` review screen, `select.py` picks approved examples, `cli.py` commands
 - `scripts/check_staged.py`: commit guard, run by `.githooks/pre-commit`
 - `tests/`, `evals/`: safe to publish
 - `examples/agent.md`: generic instructions, the only file in `examples/` that git accepts.

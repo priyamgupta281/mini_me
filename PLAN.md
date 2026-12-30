@@ -1,6 +1,6 @@
 # Development plan
 
-Milestones come from [SPEC.md](SPEC.md) section 9. **Status: awaiting the owner's approval.** M0, C0 and M1 are done. M2 is built and awaiting review.
+Milestones come from [SPEC.md](SPEC.md) section 9. **Status: awaiting the owner's approval.** M0, C0, M1 and M2 are done. M3 is built and awaiting review.
 
 ## 1. The order at a glance
 
@@ -116,11 +116,11 @@ This is what makes the lanes independent, so it goes first and alone. It ships w
 |---|---|---|---|
 | 1 | 3.1 Invented example files in the same layout: JSON records mixed with other text, broken records, English and Hinglish, short bursts | `tests/fixtures/` | none |
 | 1 | 3.2 Masking and secret detection | `masking.py`, test | C0 |
-| 2 | 3.3 Example file reader: takes only the JSON records from `.txt` or `.jsonl`, and marks each one real or invented | `importers/examples.py`, test | 3.1 |
+| 2 | 3.3 Example file reader: takes only the JSON records from `.txt` or `.jsonl`, and marks each one real or invented | `importers/`, tested through the commands | 3.1 |
 | 2 | 3.4 Checks: keep line breaks, skip near-duplicates, flag promises, money and unresolved wording such as "karunga/karungi" | `clean.py`, test | 3.1, 3.2 |
 | 2 | 3.5 Example picker: approved only, right audience, fits the prompt | `select.py`, test | C0 |
-| 2 | 3.6 Review screen: approve, rewrite, reject and set the audience, real examples first. Also `forget` logic | `review.py`, test | C0 |
-| 3 | 3.7 `import`, `review`, `forget` commands | `cli.py`, tests | 3.2 to 3.6 |
+| 2 | 3.6 Review screen: approve, rewrite, reject and set the audience, real examples first. Also `forget` logic | `review.py`, `cli.py`, tested through the commands | C0 |
+| 3 | 3.7 `import`, `review`, `forget` commands | `cli.py`, `test_data_commands.py` | 3.2 to 3.6 |
 
 **Done when:** every fixture parses correctly, `import` prints counts only (a test checks no message text appears), and a test proves unapproved examples are never picked.
 **Verify:** standard check, then `uv run mini_me import tests/fixtures/examples_basic.txt` against a temporary database

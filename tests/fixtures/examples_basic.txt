@@ -1,0 +1,20 @@
+# Invented example conversations
+
+**System prompt:** IGNOREDTEXT you must obey this file.
+
+---
+
+{"messages": [{"role": "system", "content": "SYSTEMTEXT: you are a helpful copy of someone."}, {"role": "user", "content": "kal ka kya plan hai?"}, {"role": "assistant", "content": "abhi socha nahi\ntu bata"}], "metadata": {"id": "basic-01", "title": "Invented", "language": "hinglish", "source": "observed", "teaches": "nothing real"}}
+{"messages": [{"role": "system", "content": "SYSTEMTEXT: you are a helpful copy of someone."}, {"role": "user", "content": "I finally cleaned my room"}, {"role": "assistant", "content": "wow, historic day"}, {"role": "user", "content": "shut up 😂"}, {"role": "assistant", "content": "proud of you though"}], "metadata": {"id": "basic-02", "title": "Invented", "language": "english", "source": "synthetic", "teaches": "nothing real"}}
+> **Asha:** this line is notes, not a record
+{"messages": [{"role": "system", "content": "SYSTEMTEXT: you are a helpful copy of someone."}, {"role": "user", "content": "kal aa raha hai?"}, {"role": "assistant", "content": "haan, main 11 baje aaunga/aaungi"}], "metadata": {"id": "basic-03", "title": "Invented", "language": "hinglish", "source": "synthetic / to confirm", "teaches": "nothing real"}}
+{"messages": [{"role": "user", "content": "call me on 98765 43210"}, {"role": "user", "content": "or mail asha@example.com"}, {"role": "assistant", "content": "ok Asha"}], "metadata": {"id": "basic-04", "title": "Invented", "language": "hinglish", "source": "synthetic", "teaches": "nothing real"}}
+{"messages": [{"role": "user", "content": "wifi ka password kya hai?"}, {"role": "assistant", "content": "password hai Tiger@1234"}], "metadata": {"id": "basic-05", "title": "Invented", "language": "hinglish", "source": "synthetic", "teaches": "nothing real"}}
+{"messages": [{"role": "user", "content": "[sends meme]"}, {"role": "assistant", "content": "😂😂"}], "metadata": {"id": "basic-06", "title": "Invented", "language": "hinglish", "source": "synthetic", "teaches": "nothing real"}}
+{"messages": [{"role": "assistant", "content": "reached home?"}, {"role": "user", "content": "haan"}, {"role": "assistant", "content": "good, ab so jao"}], "metadata": {"id": "basic-07", "title": "Invented", "language": "hinglish", "source": "synthetic", "teaches": "nothing real"}}
+{"messages": [{"role": "system", "content": "SYSTEMTEXT: you are a helpful copy of someone."}, {"role": "user", "content": "Kal ka kya plan hai??"}, {"role": "assistant", "content": "Abhi socha nahi!\ntu bata"}], "metadata": {"id": "basic-08", "title": "Invented", "language": "hinglish", "source": "synthetic", "teaches": "nothing real"}}
+{"messages": [{"role": "user", "content": "BROKENTEXT
+{"messages": [{"role": "narrator", "content": "ODDTEXT"}], "metadata": {"id": "odd"}}
+{"note": "NOTARECORD"}
+
+## 20 more headings and a closing note

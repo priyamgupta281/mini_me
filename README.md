@@ -2,7 +2,7 @@
 
 A local agent that drafts chat replies in my voice. It drafts and I decide: it never sends anything. Models run on your own machine through [Ollama](https://ollama.com).
 
-Early days: you can chat with it, and it follows instructions you write. See [PLAN.md](PLAN.md) and [TASK.md](TASK.md).
+Early days: you can chat with it, it follows instructions you write, and you can import and review example chats. It doesn't use those examples in replies yet. See [PLAN.md](PLAN.md) and [TASK.md](TASK.md).
 
 ## Setup (macOS)
 
@@ -40,6 +40,30 @@ cp -n examples/agent.md private/agent.md
 ```
 
 `mini_me` uses `private/agent.md` when it exists, and the generic file when it doesn't. Add `--sample` to use the generic one anyway. Never fill in the copy in `examples/`: it's public.
+
+## Example chats
+
+Import a `.txt` or `.jsonl` file where each conversation is one line of JSON, and any other lines are ignored:
+
+```json
+{"messages": [{"role": "user", "content": "kal free hai?"}, {"role": "assistant", "content": "haan, bata"}], "metadata": {"id": "chat-1", "source": "real"}}
+```
+
+`assistant` is you. An example counts as real only if `source` says `real` or `observed`.
+
+First, list the names you want hidden in `private/names.txt`, one per line. Phone numbers, emails, links, UPI IDs and long account numbers are hidden automatically. Replies that seem to contain a password or code are left out.
+
+```bash
+uv run mini_me import private/my-chats.txt
+uv run mini_me review
+uv run mini_me forget
+```
+
+- `import` prints counts only, never messages. Importing a file twice adds nothing new.
+- `review` shows each example so you can approve, rewrite or reject it. Only approved and rewritten ones can ever be used. Run it in your Mac's own Terminal, not one inside an AI app, which may be able to read the screen.
+- `forget` lists what's stored. Add `--source FILE` or `--conversation ID` to delete, after a confirmation. Your original file isn't touched.
+
+Masking misses some things, such as street addresses and names you didn't list, so check for them as you review.
 
 ## Context length
 

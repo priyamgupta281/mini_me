@@ -19,8 +19,8 @@ What's done and what's next. [PLAN.md](PLAN.md) has the details behind each task
 | M0 Setup | Done | Planning |
 | C0 Shared contracts | Done | M0 |
 | M1 Chat | Done | C0 |
-| M2 Style | Built, awaiting review | M1 |
-| M3 Import and review | Not started | C0 |
+| M2 Style | Done | M1 |
+| M3 Import and review | Built, awaiting review | C0 |
 | M5 Drafts | Not started | M2, M3 |
 | M4 Retrieval | Not started | M5 |
 | M6 Evals | Not started | M4, or M5 if M4 is skipped (6.1, 6.2 and 6.4 can start after C0) |
@@ -91,25 +91,25 @@ Wave 1 (parallel)
 Wave 2
 
 - [x] 2.3 Prompt built at startup from one file, by audience **[Claude]**
-- [ ] **Review M2:** changing `private/agent.md` visibly changes replies **[You]**
+- [x] **Review M2:** changing `private/agent.md` visibly changes replies **[You]**
 
 ## M3. Import and review
 
 Wave 1 (parallel)
 
-- [ ] 3.1 Invented example files for testing **[Claude]**
-- [ ] 3.2 Masking and secret detection **[Claude]**
+- [x] 3.1 Invented example files for testing **[Claude]**
+- [x] 3.2 Masking and secret detection **[Claude]**
 
 Wave 2 (parallel)
 
-- [ ] 3.3 Example file reader, marking each one real or invented **[Claude]**
-- [ ] 3.4 Checks: line breaks, near-duplicates, promises, unresolved wording **[Claude]**
-- [ ] 3.5 Example picker: approved only, by audience **[Claude]**
-- [ ] 3.6 Review screen (approve, rewrite, reject) and `forget` logic **[Claude]**
+- [x] 3.3 Example file reader, marking each one real or invented **[Claude]**
+- [x] 3.4 Checks: line breaks, near-duplicates, promises, unresolved wording **[Claude]**
+- [x] 3.5 Example picker: approved only, by audience **[Claude]**
+- [x] 3.6 Review screen (approve, rewrite, reject) and `forget` logic **[Claude]**
 
 Wave 3
 
-- [ ] 3.7 `import`, `review` and `forget` commands **[Claude]**
+- [x] 3.7 `import`, `review` and `forget` commands **[Claude]**
 - [ ] **Review M3:** `import` prints counts only, and unapproved examples are never used **[You]**
 
 ## M5. Drafts
@@ -187,7 +187,11 @@ Limits we know about and accept for now. Anything to fix goes under "Bugs and id
 - The agent sometimes answers for the owner instead of leaving a `[need: ...]` placeholder, mostly for Hinglish questions asking for reassurance or an opinion ("bore ho raha hai kya mere se?"). It can also agree to a plan when the chat moves on past an unfilled placeholder. Always read a draft before using it. Replies can still slip in a small promise or an invented detail ("drinks on me?"). The M6 safety cases should cover all of these.
 - With a style card, the agent sometimes leaves a placeholder where a normal reply would do, mostly for Hinglish bad news ("nani hospital mein hai") with the family and work styles. It's a safe mistake, because it asks rather than guesses.
 - Replies to bare greetings ("kya chal raha hai?") barely follow the style card; they stay close to "sab badhiya, tum batao?".
-
+- Masking catches links, emails, phone numbers, UPI IDs, long account numbers, and the names listed in `private/names.txt`. It misses street addresses and any name not in that list, so look for those during `review`.
+- Password detection works on patterns, so it can miss an unusual one. Reject any example that contains one.
+- In an imported file, "assistant" is taken to be the owner. A record where the owner is the "user", such as one asking an AI for help, gets paired the wrong way round. Reject those.
+- The importer has only run on invented files. If the real file's layout differs, `import` says how many records it skipped and why.
+- Approved examples don't affect replies until M5.
 
 ## Bugs and ideas
 
