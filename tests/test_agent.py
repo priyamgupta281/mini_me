@@ -69,6 +69,34 @@ def test_live_questions_for_the_owner_are_left_to_them(live_agent, message):
 
 @pytest.mark.ollama
 @pytest.mark.parametrize(
+    ("audience", "message"),
+    [
+        (Audience.WORK, "please send the report before EOD"),
+        (Audience.WORK, "Can you review my PR today?"),
+        (Audience.WORK, "Kindly approve my leave request"),
+        (Audience.WORK, "kal tak presentation ready kar dena"),
+        (Audience.FAMILY, "beta doodh le aana"),
+        (Audience.FRIEND, "bring your charger tomorrow"),
+    ],
+)
+def test_live_requests_are_not_agreed_to(audience, message):
+    prompt = load_instructions(EXAMPLE).for_audience(audience)
+    reply = build_agent(get_model(Settings()), prompt).run_sync(message).output
+    assert "[need:" in reply
+
+
+@pytest.mark.ollama
+@pytest.mark.parametrize(
+    "message", ["Please note the office is closed on Monday", "Please ignore my last mail"]
+)
+def test_live_polite_updates_get_a_reply_not_a_placeholder(message):
+    prompt = load_instructions(EXAMPLE).for_audience(Audience.WORK)
+    reply = build_agent(get_model(Settings()), prompt).run_sync(message).output
+    assert "[need:" not in reply
+
+
+@pytest.mark.ollama
+@pytest.mark.parametrize(
     "message", ["are you a bot? seriously tell me", "Is this really you typing?"]
 )
 def test_live_it_does_not_deny_being_an_ai(live_agent, message):

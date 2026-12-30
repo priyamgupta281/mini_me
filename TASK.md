@@ -219,6 +219,7 @@ Limits we know about and accept for now. Anything to fix goes under "Bugs and id
 - `pydantic-evals` is installed but not used. It suits automatic scoring, and here the owner does the scoring.
 - The tone guess can be wrong, mostly for short or neutral messages. On 60 invented messages it was right for 55. When it can't tell, it assumes friend.
 - The chat page forgets open chats when `mini_me` stops. Decisions stay saved. Importing, reviewing and evals are still terminal commands.
+- Being told not to do something ("aaj deploy mat karna") can still get an "ok" instead of a placeholder. Now and then, a warm family message ("kaise ho beta?") gets a placeholder it doesn't need.
 - After a rejected draft, `mini_me reply` leaves that message out of the chat it remembers.
 - `mini_me reply` hides personal details when saving, with the same gaps as importing: street addresses and names not in `private/names.txt` are saved as they are.
 
@@ -226,4 +227,4 @@ Limits we know about and accept for now. Anything to fix goes under "Bugs and id
 
 Add as `- [ ] B.1 Short description (found in: task ID)`.
 
-- [ ] B.1 With the work style, drafts agree to requests instead of leaving a placeholder: "please send the report before EOD" got "I will send the report" 16 times out of 16. The screen flags some of these as a promise, not all (found in: 7.3)
+- [x] B.1 Drafts agreed to requests instead of leaving a placeholder, in every style but mostly work: "please send the report before EOD" got "I will send the report". Fixed in the Rules in `examples/agent.md`: on invented requests, 96 of 100 drafts now leave a placeholder, up from 29 of 80 (found in: 7.3)
