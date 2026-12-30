@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from mini_me.config import Settings
 
 OLLAMA_OFF = "not responding; open the Ollama app or run: ollama serve"
+LOAD_SECONDS = 120  # a first load without a GPU took 35
 
 
 @dataclass
@@ -39,15 +40,39 @@ def fetch_models(settings: Settings) -> list[dict]:
     return call_ollama(settings, "/api/tags")["models"]
 
 
+def _full_name(tag: str) -> str:
+    return tag if ":" in tag else f"{tag}:latest"
+
+
 def check_model(tag: str, installed: list[dict], allow_cloud: bool) -> Check:
-    wanted = tag if ":" in tag else f"{tag}:latest"
-    match = next((m for m in installed if m["name"] == wanted), None)
+    match = next((m for m in installed if m["name"] == _full_name(tag)), None)
     if match is None:
         return Check(f"Model {tag}", False, f"not installed; run: ollama pull {tag}")
     # A cloud model can be copied to an innocent-looking name; Ollama still reports its host.
     if match.get("remote_host") and not allow_cloud:
         return Check(f"Model {tag}", False, "runs in the cloud, not on this machine")
     return Check(f"Model {tag}", True, "installed")
+
+
+def check_context(settings: Settings) -> Check:
+    """Ollama cuts long prompts without saying so, so its limit must be at least ours."""
+    name, needed = "Context length", settings.context_length
+    try:
+        # With no prompt, this only loads the model. Ollama picks the length when it loads.
+        call_ollama(settings, "/api/generate", {"model": settings.chat_model}, LOAD_SECONDS)
+        loaded = call_ollama(settings, "/api/ps")["models"]
+        wanted = _full_name(settings.chat_model)
+        actual = next(m["context_length"] for m in loaded if m["name"] == wanted)
+    except (OSError, ValueError, KeyError, StopIteration):
+        return Check(name, False, f"couldn't load {settings.chat_model} to check it")
+    if actual >= needed:
+        return Check(name, True, f"{actual} tokens")
+    return Check(
+        name,
+        False,
+        f"{actual} tokens, but mini_me needs {needed}; raise it in the Ollama app's settings, "
+        f"or stop Ollama and run: OLLAMA_CONTEXT_LENGTH={needed} ollama serve",
+    )
 
 
 def find_chat_problem(settings: Settings) -> str | None:
@@ -88,7 +113,11 @@ def run_checks(settings: Settings) -> Iterator[Check]:
     else:
         yield Check("Ollama", True, "running")
         for tag in (settings.chat_model, settings.embed_model):
-            yield check_model(tag, installed, settings.allow_cloud)
+            check = check_model(tag, installed, settings.allow_cloud)
+            yield check
+            # A cloud model isn't loaded here, so there's nothing to measure.
+            if tag == settings.chat_model and check.ok and not settings.allow_cloud:
+                yield check_context(settings)
 
     ignored = _git("check-ignore", "-q", str(settings.private_dir / "probe")).returncode == 0
     yield Check("Private folder", ignored, "gitignored" if ignored else "NOT gitignored")

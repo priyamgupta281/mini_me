@@ -43,6 +43,9 @@ def import_examples(settings: Settings, options: argparse.Namespace) -> int:
         with Store(settings.private_dir) as store:
             report = import_file(store, options.file, names)
             totals = summary(store)
+    except FileNotFoundError:
+        print(f"There is no file called {options.file}.", file=sys.stderr)
+        return 1
     except (OSError, UnicodeDecodeError):
         print(f"Can't read {options.file} as a text file.", file=sys.stderr)
         return 1

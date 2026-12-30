@@ -85,7 +85,12 @@ def test_repeated_short_replies_are_capped():
     assert [pair.my_reply for pair in stored()] == ["haan", "Haaan!", "haan 😂", "nahi"]
 
 
-@pytest.mark.parametrize("name", ["missing.txt", "binary.txt", "."])
+def test_a_missing_file_is_explained(capsys):
+    assert main(["import", "missing.txt"]) == 1
+    assert "There is no file called missing.txt" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", ["binary.txt", "."])
 def test_an_unreadable_file_is_explained(tmp_path, capsys, name):
     (tmp_path / "binary.txt").write_bytes(b"\xff\xfe\x00")
     assert main(["import", name]) == 1

@@ -4,9 +4,14 @@ A local agent that drafts chat replies in my voice. It drafts and I decide: it n
 
 Early days: you can chat with it, import and review example chats, and get drafts written in your style. See [PLAN.md](PLAN.md) and [TASK.md](TASK.md).
 
-## Setup (macOS)
+## Setup
 
-You need [uv](https://docs.astral.sh/uv/) and Ollama 0.11.10 or later, running.
+This works on macOS and Linux. You need:
+
+- [uv](https://docs.astral.sh/uv/getting-started/installation/). Open a new terminal after installing it, so the `uv` command is found. It downloads Python for you.
+- [Ollama](https://ollama.com/download) 0.11.10 or later, running.
+- About 10 GB of free disk space: the two models are an 8.3 GB download.
+- Enough memory to hold a model of about 8 GB alongside your other apps. A GPU or an Apple silicon Mac makes replies much faster.
 
 ```bash
 git clone https://github.com/priyamgupta281/mini_me.git
@@ -17,6 +22,8 @@ ollama pull gemma4:12b
 ollama pull embeddinggemma
 uv run mini_me doctor
 ```
+
+Every line from `doctor` should say `[ok]`. If one says `[FAIL]`, it tells you what to do. It loads the model to check it, so the first run can take a minute.
 
 The `git config` line turns on the commit guard, which blocks personal data. Run it in every clone.
 
@@ -160,7 +167,7 @@ Press `q` to skip the rest of a part. The scores are saved in `private/evals/`, 
 
 ## Context length
 
-Ollama picks its context length from available memory, and it can be as low as 4,000 tokens, which silently cuts off long prompts. Use at least 8,192. With a model loaded, `ollama ps` shows the value in use; change it in the Ollama app's settings. `mini_me` warns you when a chat gets too long for 8,192; if you use another value, set `CONTEXT_LENGTH` in `.env` to match.
+Ollama picks its context length from available memory, and it can be as low as 4,000 tokens, which silently cuts off long prompts. Use at least 8,192. `uv run mini_me doctor` checks this. Change it in the Ollama app's settings, or start Ollama with `OLLAMA_CONTEXT_LENGTH=8192 ollama serve`. `mini_me` warns you when a chat gets too long for 8,192; if you use another value, set `CONTEXT_LENGTH` in `.env` to match.
 
 ## Privacy
 
