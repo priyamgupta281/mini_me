@@ -17,7 +17,7 @@ Build a local, open-source agent that drafts chat replies that sound like me: my
 - Sending messages, or connecting to WhatsApp, Slack or any live account
 - Payments of any kind
 - Fine-tuning
-- Web or mobile UI
+- A mobile app, or a web page that other machines can open
 - Multiple agents
 
 ## 2. How to work
@@ -60,6 +60,7 @@ The code will be public. My chats never will be.
 | Embedding model | `embeddinggemma` |
 | Storage | SQLite (standard library) |
 | Similarity search | NumPy cosine similarity over vectors stored in SQLite |
+| Chat page | FastAPI and `uvicorn`, on this machine only, with plain HTML, CSS and JavaScript |
 | Settings | `pydantic-settings` with a `.env` file |
 | Tests and evals | `pytest`, `pydantic-evals` |
 | Lint and format | `ruff` |
@@ -97,7 +98,8 @@ print(result.output)
 
 ```
 Incoming message (+ recent conversation)
-   -> choose who it is for: friend, family or work
+   -> find who it is for: friend, family or work
+      (from private/contacts.txt, or else guessed from the tone)
    -> pick approved examples for that audience
       (from milestone 4: the 5-10 most similar ones)
    -> build prompt: style card + examples + conversation
@@ -135,9 +137,14 @@ mini_me/
     store.py        SQLite
     retrieve.py     similarity search
     draft.py        makes a draft
-    feedback.py     accept, edit, reject
+    feedback.py     saves accept, edit, reject
+    reply.py        the reply screen
+    contacts.py     who is a friend, family or work
+    identify.py     contacts first, then the tone
+    session.py      drafting, shared by the terminal and the page
+    ui/             the chat page and its local server
     cli.py          commands
-  evals/
+    evals/          blind comparison, safety cases and report, invented data only
   examples/         only agent.md, the generic instructions, safe to publish
   tests/fixtures/   invented data only
   private/          GITIGNORED: exports, database, agent.md (my rules and style), eval data
@@ -209,14 +216,15 @@ Compare setups on new invented messages, or on held-out real pairs once I have e
 ## 11. Commands
 
 ```
+mini_me                     open the chat page in the browser
 mini_me doctor              check the setup
-mini_me chat                chat with the agent (--to friend, family or work; --sample)
+mini_me chat                chat with the agent (--to friend, family or work skips the name; --sample)
 mini_me import <file>       import an example file (prints counts only)
 mini_me review              approve, rewrite or reject examples, locally
-mini_me index               build embeddings
+mini_me index               build embeddings (mini_me reply also does this itself)
 mini_me reply               paste a message, get a draft, accept/edit/reject
 mini_me eval                run the blind comparison
-mini_me forget              delete stored data by source or conversation
+mini_me forget              delete examples by source or conversation, or all drafts
 ```
 
 ## 12. Ask me before you start

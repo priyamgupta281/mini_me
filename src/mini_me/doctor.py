@@ -23,11 +23,20 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def fetch_models(settings: Settings) -> list[dict]:
-    """List installed models. Ignores system proxies and redirects, so it stays local."""
+def call_ollama(settings: Settings, path: str, body: dict | None = None, timeout: int = 5) -> dict:
+    """Call Ollama's own API. Ignores system proxies and redirects, so it stays local."""
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
-    with opener.open(f"{settings.ollama_base_url}/api/tags", timeout=5) as response:
-        return json.load(response)["models"]
+    request = urllib.request.Request(
+        settings.ollama_base_url + path,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with opener.open(request, timeout=timeout) as response:
+        return json.load(response)
+
+
+def fetch_models(settings: Settings) -> list[dict]:
+    return call_ollama(settings, "/api/tags")["models"]
 
 
 def check_model(tag: str, installed: list[dict], allow_cloud: bool) -> Check:
@@ -43,11 +52,20 @@ def check_model(tag: str, installed: list[dict], allow_cloud: bool) -> Check:
 
 def find_chat_problem(settings: Settings) -> str | None:
     """Say why chatting can't work right now, or return None if it can."""
+    return _find_problem(settings, settings.chat_model)
+
+
+def find_embed_problem(settings: Settings) -> str | None:
+    """Say why similar examples can't be found right now, or return None if they can."""
+    return _find_problem(settings, settings.embed_model)
+
+
+def _find_problem(settings: Settings, tag: str) -> str | None:
     try:
         installed = fetch_models(settings)
     except (OSError, ValueError, KeyError):
         return f"Ollama: {OLLAMA_OFF}"
-    check = check_model(settings.chat_model, installed, settings.allow_cloud)
+    check = check_model(tag, installed, settings.allow_cloud)
     return None if check.ok else f"{check.name}: {check.detail}"
 
 

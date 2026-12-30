@@ -12,8 +12,11 @@ EXAMPLE = Path(__file__).parents[2] / "examples" / "agent.md"  # generic, safe t
 
 RULES = "rules"
 EVERYONE = "everyone"
-SECTIONS = (RULES, EVERYONE, *Audience)
+EXAMPLES = "examples"
+GUESS = "guess"
+SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, GUESS)
 STYLE_MARK = "{style}"  # where the style sections go in the rules
+EXAMPLES_MARK = "{examples}"  # where the approved examples go in the Examples section
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 UNFILLED = re.compile(r"\s*[-*] [^:]+:\s*")
 
@@ -25,30 +28,57 @@ class PromptError(Exception):
 @dataclass(frozen=True)
 class Instructions:
     sections: dict[str, str] = field(repr=False)
-    version: str  # changes whenever what the model sees changes
+    version: str  # changes whenever what the model sees when it writes a reply changes
 
-    def for_audience(self, audience: Audience) -> str:
-        """The whole prompt: the rules, with the style for this audience in place."""
+    @property
+    def guess(self) -> str:
+        """The prompt for working out who someone is from their messages."""
+        return self.sections[GUESS]
+
+    def for_audience(self, audience: Audience, examples: str = "") -> str:
+        """The whole prompt: the rules, the style for this audience, then any examples."""
         names = (EVERYONE, audience)
         style = [f"{name.title()}:\n{self.sections[name]}" for name in names if self.sections[name]]
         if not style:
             raise PromptError(f"Nothing is filled in under Everyone or {audience.title()}")
-        return self.sections[RULES].replace(STYLE_MARK, "\n\n".join(style))
+        prompt = self.sections[RULES].replace(STYLE_MARK, "\n\n".join(style))
+        if examples:
+            prompt += "\n\n" + self.sections[EXAMPLES].replace(EXAMPLES_MARK, examples)
+        return prompt
+
+
+def choose_file(private_dir: Path, sample: bool = False) -> tuple[Path, str]:
+    """Return the instructions file to use, and a few words on whose it is."""
+    private = private_dir / "agent.md"
+    if sample:
+        return EXAMPLE, "the generic example"
+    if not private.exists():
+        return EXAMPLE, f"the generic example, because there is no {private} yet"
+    return private, f"your {private}"
 
 
 def load_instructions(path: Path) -> Instructions:
+    lines = _read(path)
+    sections = {name: _filled(lines[name]) for name in SECTIONS}
+    sections[RULES] = "\n".join(lines[RULES]).strip()
+    # A file without these sections, such as one copied before they existed, uses the generic ones.
+    for name in (EXAMPLES, GUESS):
+        own = "\n".join(lines[name]).strip()
+        sections[name] = own or "\n".join(_read(EXAMPLE)[name]).strip()
+    for name, mark in ((RULES, STYLE_MARK), (EXAMPLES, EXAMPLES_MARK)):
+        if sections[name].count(mark) != 1:
+            raise PromptError(f"The {name.title()} section must contain {mark} exactly once")
+    content = "\0".join(sections[name] for name in SECTIONS if name != GUESS)
+    return Instructions(sections, hashlib.sha256(content.encode()).hexdigest()[:12])
+
+
+def _read(path: Path) -> dict[str, list[str]]:
     try:
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError):
         raise PromptError(f"Can't read {path} as a text file") from None
 
-    lines = _split(text)
-    sections = {name: _filled(lines[name]) for name in SECTIONS}
-    sections[RULES] = "\n".join(lines[RULES]).strip()
-    if sections[RULES].count(STYLE_MARK) != 1:
-        raise PromptError(f"The Rules section must contain {STYLE_MARK} exactly once")
-    content = "\0".join(sections[name] for name in SECTIONS)
-    return Instructions(sections, hashlib.sha256(content.encode()).hexdigest()[:12])
+    return _split(text)
 
 
 def _split(text: str) -> dict[str, list[str]]:
@@ -63,7 +93,8 @@ def _split(text: str) -> dict[str, list[str]]:
             current = line[3:].strip().lower()
             if current not in SECTIONS:
                 raise PromptError(
-                    f"Line {number}: use only the headings Rules, Everyone, Friend, Family and Work"
+                    f"Line {number}: use only the headings Rules, Everyone, Friend, Family, Work, "
+                    "Examples and Guess"
                 )
             if current in seen:
                 raise PromptError(f"Line {number}: this heading appears twice")

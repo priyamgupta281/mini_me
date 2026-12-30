@@ -8,6 +8,14 @@ import re
 from collections.abc import Collection
 from pathlib import Path
 
+from mini_me.contacts import Contacts
+
+# Contacts are often saved under these, and hiding them everywhere would spoil ordinary messages.
+NOT_NAMES = frozenset(
+    """mom mum mummy maa ma mother dad papa father bhai bhaiya didi sis bro brother sister dada dadi
+    nana nani chacha chachi mama mami mausi bua uncle aunty wife husband boss manager hr""".split()
+)
+
 # In order: earlier patterns take text that later ones would half match.
 MASKS = [
     ("[LINK]", re.compile(r"\b(?:https?://|www\.)\S+", re.I)),
@@ -55,9 +63,10 @@ def mask(text: str, names: Collection[str] = ()) -> str:
 
 
 def load_names(private_dir: Path) -> list[str]:
-    """Names to hide, one per line in private/names.txt. The file is optional."""
+    """Names to hide: private/names.txt, one per line, and everyone in the contacts."""
+    contacts = [n for n in Contacts(private_dir).names() if n.casefold() not in NOT_NAMES]
     try:
         lines = (private_dir / "names.txt").read_text(encoding="utf-8-sig").splitlines()
     except FileNotFoundError:
-        return []
-    return [line.strip() for line in lines if line.strip()]
+        lines = []
+    return list(dict.fromkeys([*(line.strip() for line in lines if line.strip()), *contacts]))

@@ -94,7 +94,7 @@ def make_pairs(
     return pairs
 
 
-def _same(text: str) -> str:
+def simplify(text: str) -> str:
     """A form in which "Haaan!!" and "haan" are equal."""
     letters = "".join(char for char in text.casefold() if char.isalnum())
     return re.sub(r"(.)\1+", r"\1", letters) or text
@@ -102,11 +102,11 @@ def _same(text: str) -> str:
 
 def drop_repeats(pairs: list[Pair], stored: list[Pair], skipped: Counter) -> list[Pair]:
     """Leave out near-identical pairs, and more than a few of the same reply."""
-    seen = {(_same(pair.incoming), _same(pair.my_reply)) for pair in stored}
-    replies = Counter(_same(pair.my_reply) for pair in stored)
+    seen = {(simplify(pair.incoming), simplify(pair.my_reply)) for pair in stored}
+    replies = Counter(simplify(pair.my_reply) for pair in stored)
     kept = []
     for pair in pairs:
-        key = (_same(pair.incoming), _same(pair.my_reply))
+        key = (simplify(pair.incoming), simplify(pair.my_reply))
         if key in seen or replies[key[1]] >= MAX_SAME_REPLY:
             skipped["replies: already here, or nearly the same"] += 1
             continue

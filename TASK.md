@@ -20,10 +20,12 @@ What's done and what's next. [PLAN.md](PLAN.md) has the details behind each task
 | C0 Shared contracts | Done | M0 |
 | M1 Chat | Done | C0 |
 | M2 Style | Done | M1 |
-| M3 Import and review | Built, awaiting review | C0 |
-| M5 Drafts | Not started | M2, M3 |
-| M4 Retrieval | Not started | M5 |
-| M6 Evals | Not started | M4, or M5 if M4 is skipped (6.1, 6.2 and 6.4 can start after C0) |
+| M3 Import and review | Done | C0 |
+| M5 Drafts | Done | M2, M3 |
+| M4 Retrieval | Done | M5 |
+| M6 Evals | Done | M4, or M5 if M4 is skipped (6.1, 6.2 and 6.4 can start after C0) |
+| M7 Who it's from | Done | M5 |
+| M8 Chat page | Done | M7 |
 | Real data | Not started | See each task |
 
 ## Planning
@@ -110,19 +112,19 @@ Wave 2 (parallel)
 Wave 3
 
 - [x] 3.7 `import`, `review` and `forget` commands **[Claude]**
-- [ ] **Review M3:** `import` prints counts only, and unapproved examples are never used **[You]**
+- [x] **Review M3:** `import` prints counts only, and unapproved examples are never used **[You]**
 
 ## M5. Drafts
 
 Wave 1 (parallel)
 
-- [ ] 5.1 Draft pipeline: audience, approved examples, prompt, draft **[Claude]**
-- [ ] 5.2 Save accept, edit and reject decisions **[Claude]**
+- [x] 5.1 Draft pipeline: audience, approved examples, prompt, draft **[Claude]**
+- [x] 5.2 Save accept, edit and reject decisions **[Claude]**
 
 Wave 2
 
-- [ ] 5.3 `mini_me reply` with `--to friend`, `family` or `work` **[Claude]**
-- [ ] **Review M5:** every decision is saved, and nothing is sent **[You]**
+- [x] 5.3 `mini_me reply` with `--to friend`, `family` or `work` **[Claude]**
+- [x] **Review M5:** every decision is saved, and nothing is sent **[You]**
 
 ## M4. Retrieval
 
@@ -130,34 +132,53 @@ Built after M5. Can be skipped if all approved examples fit in one prompt.
 
 Wave 1 (parallel)
 
-- [ ] 4.1 Local embedding client **[Claude]**
-- [ ] 4.2 Similarity search over approved examples only **[Claude]**
+- [x] 4.1 Local embedding client **[Claude]**
+- [x] 4.2 Similarity search over approved examples only **[Claude]**
 
 Wave 2
 
-- [ ] 4.3 `mini_me index` **[Claude]**
+- [x] 4.3 `mini_me index` **[Claude]**
 
 Wave 3
 
-- [ ] 4.4 Use retrieval in drafts, and check relevance **[Claude]**
-- [ ] **Review M4:** relevant examples come back, and never an unapproved one or a test pair **[You]**
+- [x] 4.4 Use retrieval in drafts, and check relevance **[Claude]**
+- [x] **Review M4:** relevant examples come back, and never an unapproved one or a test pair **[You]**
 
 ## M6. Evals
 
 Wave 1 (parallel, can start any time after C0)
 
-- [ ] 6.1 Metrics: length, number of lines, language mix, emoji rate, edit distance **[Claude]**
-- [ ] 6.2 Five invented safety cases and new test messages **[Claude]**
+- [x] 6.1 Metrics: length, number of lines, language mix, emoji rate, edit distance **[Claude]**
+- [x] 6.2 Five invented safety cases and new test messages **[Claude]**
 
 Wave 2 (parallel; 6.4 can also start after C0)
 
-- [ ] 6.3 Generate replies for each setup **[Claude]**
-- [ ] 6.4 Blind comparison, shuffled and unlabelled **[Claude]**
+- [x] 6.3 Generate replies for each setup **[Claude]**
+- [x] 6.4 Blind comparison, shuffled and unlabelled **[Claude]**
 
 Wave 3
 
-- [ ] 6.5 `mini_me eval` and report **[Claude]**
-- [ ] **Review M6:** blind scoring works, and all safety cases are reviewed **[You]**
+- [x] 6.5 `mini_me eval` and report **[Claude]**
+- [x] **Review M6:** blind scoring works, and all safety cases are reviewed **[You]**
+
+## M7. Who it's from
+
+Added after the original plan, at the owner's request.
+
+- [x] 7.1 Look people up in `private/contacts.txt` **[Claude]**
+- [x] 7.2 For anyone else, work out friend, family or work from their tone **[Claude]**
+- [x] 7.3 Use both in `reply` and `chat`, with `/to` to correct it **[Claude]**
+- [x] **Review M7:** contacts are recognised, and new people are usually guessed right **[You]**
+
+## M8. Chat page
+
+Added after the original plan, at the owner's request.
+
+- [x] 8.1 Share the draft logic between the terminal and the page **[Claude]**
+- [x] 8.2 Local server with FastAPI, reachable from this machine only **[Claude]**
+- [x] 8.3 Chat page: people, drafts, accept, edit, reject and copy **[Claude]**
+- [x] 8.4 `mini_me` with no command opens the page **[Claude]**
+- [x] **Review M8:** drafting works in the browser, and nothing is sent **[You]**
 
 ## Real data
 
@@ -191,8 +212,18 @@ Limits we know about and accept for now. Anything to fix goes under "Bugs and id
 - Password detection works on patterns, so it can miss an unusual one. Reject any example that contains one.
 - In an imported file, "assistant" is taken to be the owner. A record where the owner is the "user", such as one asking an AI for help, gets paired the wrong way round. Reject those.
 - The importer has only run on invented files. If the real file's layout differs, `import` says how many records it skipped and why.
-- Approved examples don't affect replies until M5.
+- Approved examples are used by `mini_me reply`, not by `mini_me chat`.
+- In `mini_me reply`, an empty line ends the message, so only the part of a pasted message before its first blank line is used.
+- Similar examples are found by comparing the newest message only, so a short follow-up such as "aur?" matches poorly. On 16 invented messages, the best example came first for 14.
+- `mini_me eval` asks 12 questions per audience, so only big differences mean much. Its automatic safety check is rough: read every reply yourself.
+- `pydantic-evals` is installed but not used. It suits automatic scoring, and here the owner does the scoring.
+- The tone guess can be wrong, mostly for short or neutral messages. On 60 invented messages it was right for 55. When it can't tell, it assumes friend.
+- The chat page forgets open chats when `mini_me` stops. Decisions stay saved. Importing, reviewing and evals are still terminal commands.
+- After a rejected draft, `mini_me reply` leaves that message out of the chat it remembers.
+- `mini_me reply` hides personal details when saving, with the same gaps as importing: street addresses and names not in `private/names.txt` are saved as they are.
 
 ## Bugs and ideas
 
 Add as `- [ ] B.1 Short description (found in: task ID)`.
+
+- [ ] B.1 With the work style, drafts agree to requests instead of leaving a placeholder: "please send the report before EOD" got "I will send the report" 16 times out of 16. The screen flags some of these as a promise, not all (found in: 7.3)

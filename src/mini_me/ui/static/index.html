@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>mini_me</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <aside id="side">
+    <header class="brand"><img src="/static/logo.svg" alt="" width="34" height="34"><span>mini_me</span></header>
+    <button id="new" class="wide" type="button">New chat</button>
+    <nav id="people" aria-label="People"></nav>
+    <p class="promise">Stays on this Mac. Nothing is sent: you copy the reply yourself.</p>
+  </aside>
+
+  <main>
+    <header class="bar">
+      <button id="menu" class="quiet" type="button" aria-controls="side" aria-expanded="false">People</button>
+      <h1 id="title">New chat</h1>
+      <div id="kind" role="group" aria-label="Who they are" hidden></div>
+      <button id="restart" class="quiet" type="button" hidden>Start over</button>
+    </header>
+
+    <p id="problem" role="alert" hidden></p>
+
+    <section id="welcome">
+      <img src="/static/logo.svg" alt="" width="92" height="92">
+      <h2>Who wrote to you?</h2>
+      <form id="who">
+        <input id="name" autocomplete="off" maxlength="100" placeholder="Their name" aria-label="Their name">
+        <button class="main" type="submit">Start</button>
+      </form>
+      <p>If they're not in your contacts, or you leave this empty, mini_me goes by their tone.</p>
+    </section>
+
+    <section id="chat" aria-live="polite" hidden></section>
+
+    <form id="compose" hidden>
+      <textarea id="message" rows="1" placeholder="Paste their message" aria-label="Their message"></textarea>
+      <button class="main" type="submit">Draft</button>
+    </form>
+  </main>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

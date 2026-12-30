@@ -28,7 +28,8 @@ def run(monkeypatch):
         monkeypatch.setattr(doctor, "fetch_models", lambda settings: installed)
         monkeypatch.setattr(chat, "get_model", lambda settings: FunctionModel(answer))
         monkeypatch.setattr("builtins.input", type_line)
-        return cli.main(["chat", *args]), seen
+        who = () if "--to" in args else ("--to", "friend")
+        return cli.main(["chat", *who, *args]), seen
 
     return start
 

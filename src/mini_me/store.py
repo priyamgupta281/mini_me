@@ -3,7 +3,7 @@
 import hashlib
 import json
 import sqlite3
-from collections.abc import Collection, Iterable
+from collections.abc import Collection, Iterable, Mapping
 from datetime import datetime
 from pathlib import Path
 
@@ -212,6 +212,26 @@ class Store:
                 (source, source, conversation_id, conversation_id),
             ).rowcount
 
+    def add_embeddings(self, model: str, vectors: Mapping[int, bytes]) -> None:
+        """Store one vector per pair id, replacing any already there."""
+        with self._db:
+            self._db.executemany(
+                "INSERT OR REPLACE INTO embeddings (pair_id, model, vector) VALUES (?, ?, ?)",
+                ((pair_id, model, vector) for pair_id, vector in vectors.items()),
+            )
+
+    def get_embeddings(self, model: str) -> dict[int, bytes]:
+        """Vectors by pair id, whatever the pair's status. Callers must check that themselves."""
+        rows = self._db.execute(
+            "SELECT pair_id, vector FROM embeddings WHERE model = ? ORDER BY pair_id", (model,)
+        )
+        return {row["pair_id"]: row["vector"] for row in rows}
+
+    def delete_other_embeddings(self, model: str) -> None:
+        """Delete vectors made by any other model."""
+        with self._db:
+            self._db.execute("DELETE FROM embeddings WHERE model != ?", (model,))
+
     def add_draft(self, draft: Draft) -> int:
         """Store a draft and return its id."""
         with self._db:
@@ -230,6 +250,23 @@ class Store:
                     json.dumps(draft.example_ids),
                 ),
             ).lastrowid
+
+    def get_decisions(self, audience: Audience) -> list[tuple[str, Decision, str | None]]:
+        """Each draft for this audience, what I decided, and what I'd send instead."""
+        rows = self._db.execute(
+            """SELECT draft, decision, final_text FROM drafts JOIN feedback ON draft_id = id
+               WHERE audience = ? ORDER BY id""",
+            (audience,),
+        )
+        return [(row["draft"], Decision(row["decision"]), row["final_text"]) for row in rows]
+
+    def count_drafts(self) -> int:
+        return self._db.execute("SELECT COUNT(*) FROM drafts").fetchone()[0]
+
+    def delete_drafts(self) -> int:
+        """Delete every draft and the decision on it, and return how many went."""
+        with self._db:
+            return self._db.execute("DELETE FROM drafts").rowcount
 
     def add_feedback(
         self,

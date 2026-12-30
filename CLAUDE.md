@@ -15,11 +15,15 @@ Full brief: [SPEC.md](SPEC.md). Task order: [PLAN.md](PLAN.md). Progress: [TASK.
 ## Commands
 ```
 uv sync                       install
+uv run mini_me                open the chat page (Claude: only with a temporary PRIVATE_DIR)
 uv run mini_me doctor         check the setup
 uv run mini_me chat           chat with the agent
 uv run mini_me import FILE    import examples (owner runs it on real data)
 uv run mini_me review         shows messages: owner only, never Claude
-uv run mini_me forget         delete imported examples
+uv run mini_me index          prepare approved examples for searching (counts only)
+uv run mini_me reply          draft a reply (Claude: only with a temporary PRIVATE_DIR)
+uv run mini_me eval           blind comparison (Claude: only with a temporary PRIVATE_DIR)
+uv run mini_me forget         delete imported examples or saved drafts
 uv run pytest                 unit tests, no Ollama needed
 uv run pytest -m ollama       live tests
 uv run ruff check .           lint
@@ -31,9 +35,14 @@ uv run ruff format .          format
   `model.py` model connection, `agent.py` the agent, `chat.py` terminal chat,
   `prompt.py` builds the prompt from `private/agent.md` or `examples/agent.md`, `types.py` and `store.py` shared types and database,
   `importers/` file readers, `masking.py` hides personal details, `clean.py` builds and checks pairs,
-  `review.py` review screen, `select.py` picks approved examples, `cli.py` commands
+  `review.py` review screen, `select.py` picks approved examples,
+  `embed.py` makes vectors, `retrieve.py` finds similar examples,
+  `draft.py` makes a draft, `contacts.py` reads the contacts file,
+  `identify.py` finds who someone is, `feedback.py` saves the decision, `session.py` drafting shared by
+  `reply.py` (terminal) and `ui/` (local FastAPI server and page), `cli.py` commands
 - `scripts/check_staged.py`: commit guard, run by `.githooks/pre-commit`
-- `tests/`, `evals/`: safe to publish
+- `src/mini_me/evals/`: blind comparison, safety cases and report. Invented messages only
+- `tests/`: safe to publish
 - `examples/agent.md`: generic instructions, the only file in `examples/` that git accepts.
   Keep rule changes in step: edit this one, and tell the owner what to copy into theirs
 - `private/`: gitignored personal data

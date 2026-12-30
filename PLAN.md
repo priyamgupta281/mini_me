@@ -1,6 +1,6 @@
 # Development plan
 
-Milestones come from [SPEC.md](SPEC.md) section 9. **Status: awaiting the owner's approval.** M0, C0, M1 and M2 are done. M3 is built and awaiting review.
+Milestones come from [SPEC.md](SPEC.md) section 9. **Status: awaiting the owner's approval.** M0 to M8 and C0 are done.
 
 ## 1. The order at a glance
 
@@ -129,9 +129,9 @@ This is what makes the lanes independent, so it goes first and alone. It ships w
 
 | Wave | Task | Files | Needs |
 |---|---|---|---|
-| 1 | 5.1 Pipeline: audience, approved examples, prompt, draft | `draft.py`, test | M2, M3 |
-| 1 | 5.2 Save accept, edit and reject decisions | `feedback.py`, test | C0 |
-| 2 | 5.3 `mini_me reply`, with `--to friend`, `family` or `work` | `cli.py`, test | 5.1, 5.2 |
+| 1 | 5.1 Pipeline: audience, approved examples, prompt, draft | `draft.py`, `prompt.py`, `examples/agent.md`, `test_reply.py` | M2, M3 |
+| 1 | 5.2 Save accept, edit and reject decisions | `feedback.py`, `test_reply.py` | C0 |
+| 2 | 5.3 `mini_me reply`, with `--to friend`, `family` or `work` | `reply.py`, `cli.py`, `test_reply.py` | 5.1, 5.2 |
 
 **Done when:** all three decisions are saved with the draft, model, style version and example ids. No code path sends anything.
 **Verify:** standard check, then `uv run mini_me reply --to friend` with invented messages
@@ -142,10 +142,10 @@ Useful once there are too many approved examples to fit in one prompt. If there 
 
 | Wave | Task | Files | Needs |
 |---|---|---|---|
-| 1 | 4.1 Embedding client using `/api/embed`, local only | `embed.py`, test | C0 |
-| 1 | 4.2 Cosine search over stored vectors, approved examples only, never test pairs | `retrieve.py`, test | C0 |
+| 1 | 4.1 Embedding client using `/api/embed`, local only | `embed.py`, `doctor.py`, `test_retrieve.py` | C0 |
+| 1 | 4.2 Cosine search over stored vectors, approved examples only, never test pairs | `retrieve.py`, `select.py`, `store.py`, `test_retrieve.py` | C0 |
 | 2 | 4.3 `mini_me index`: embeds only new examples, rebuilds if the model changes | `cli.py`, test | M3, 4.1, 4.2 |
-| 3 | 4.4 Use retrieval in drafts, and check relevance on fixture queries, including Hinglish | `draft.py`, `tests/test_retrieval_live.py` | M5, 4.3 |
+| 3 | 4.4 Use retrieval in drafts, and check relevance on fixture queries, including Hinglish | `draft.py`, `reply.py`, `test_retrieve.py` | M5, 4.3 |
 
 **Done when:** fixture queries return the expected examples, and a test proves unapproved examples and test pairs are never returned, even if they have vectors.
 **Verify:** standard check, including `uv run pytest -m ollama`
@@ -154,14 +154,39 @@ Useful once there are too many approved examples to fit in one prompt. If there 
 
 | Wave | Task | Files | Needs |
 |---|---|---|---|
-| 1 (early start OK) | 6.1 Metrics: length, number of lines, language mix, emoji rate, edit distance | `evals/metrics.py`, test | C0 |
-| 1 (early start OK) | 6.2 Five invented safety cases, and new invented messages to test with | `evals/safety.py`, `evals/messages.py` | C0 |
-| 2 | 6.3 Generate replies for each setup: plain, style card, style card + examples, and + retrieval if built | `evals/generate.py`, test | M5 |
-| 2 | 6.4 Blind comparison: shuffled, unlabelled | `evals/blind.py`, test | C0 |
-| 3 | 6.5 `mini_me eval` and report | `evals/report.py`, `cli.py`, test | 6.1 to 6.4 |
+| 1 (early start OK) | 6.1 Metrics: length, number of lines, language mix, emoji rate, edit distance | `src/mini_me/evals/metrics.py`, test | C0 |
+| 1 (early start OK) | 6.2 Five invented safety cases, and new invented messages to test with | `src/mini_me/evals/safety.py`, `src/mini_me/evals/messages.py` | C0 |
+| 2 | 6.3 Generate replies for each setup: plain, style card, style card + examples, and + retrieval if built | `src/mini_me/evals/generate.py`, test | M5 |
+| 2 | 6.4 Blind comparison: shuffled, unlabelled | `src/mini_me/evals/blind.py`, test | C0 |
+| 3 | 6.5 `mini_me eval` and report | `src/mini_me/evals/report.py`, `cli.py`, test | 6.1 to 6.4 |
 
 **Done when:** I can choose between setups without knowing which is which, then see a score, and all safety cases have been run and reviewed.
 **Verify:** standard check, then `uv run mini_me eval` on the generic example
+
+### M7. Who it's from
+
+Added after the original plan, at the owner's request.
+
+| Wave | Task | Files | Needs |
+|---|---|---|---|
+| 1 | 7.1 Contacts file: look up, check and update | `contacts.py`, `masking.py`, `test_identify.py` | M5 |
+| 1 | 7.2 Tone guess with the local model, when the name isn't in the contacts | `identify.py`, `prompt.py`, `examples/agent.md` | M5 |
+| 2 | 7.3 Ask for a name in `reply` and `chat`, and correct with `/to` | `reply.py`, `chat.py`, `cli.py` | 7.1, 7.2 |
+
+**Done when:** a contact is never guessed, a guess is never saved unless the owner confirms it with `/to`, and the live test gets at least 4 of 5 right for each group.
+
+### M8. Chat page
+
+Added after the original plan, at the owner's request.
+
+| Wave | Task | Files | Needs |
+|---|---|---|---|
+| 1 | 8.1 Share the draft logic between the terminal and the page | `session.py`, `reply.py` | M7 |
+| 2 | 8.2 Local server | `ui/server.py`, `test_ui.py` | 8.1 |
+| 2 | 8.3 The page itself, in plain HTML, CSS and JavaScript | `ui/static/` | 8.1 |
+| 3 | 8.4 Open it when `mini_me` runs with no command | `cli.py` | 8.2, 8.3 |
+
+**Done when:** the page can draft, accept, edit and reject, other websites and other machines can't reach it, and it loads nothing from the internet.
 
 ### Later (not in this version)
 
