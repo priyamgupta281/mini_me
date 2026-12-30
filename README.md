@@ -9,6 +9,8 @@ Early days: you can chat with it, import and review example chats, and get draft
 You need [uv](https://docs.astral.sh/uv/) and Ollama 0.11.10 or later, running.
 
 ```bash
+git clone https://github.com/priyamgupta281/mini_me.git
+cd mini_me
 uv sync
 git config core.hooksPath .githooks
 ollama pull gemma4:12b
@@ -42,16 +44,51 @@ Type as if you were a friend writing to you, one line per message, and it replie
 
 It first asks who you're writing as. See [Who it's from](#who-its-from).
 
+## What goes in `private/`
+
+Everything personal lives in `private/`, a folder git ignores. It isn't in the download, so create it first:
+
+```bash
+mkdir -p private
+```
+
+| File | What you put in it | Details |
+|---|---|---|
+| `agent.md` | Your rules and how you write | [Make it yours](#make-it-yours) |
+| `contacts.txt` | Who is a friend, family or work | [Who it's from](#who-its-from) |
+| `names.txt` | Other names to hide in examples | [Example chats](#example-chats) |
+| `my-chats.txt`, or any name | Example chats to import | [Example chats](#example-chats) |
+
+All are optional, but replies only sound like you once `agent.md` is filled in. `mini_me` adds its own database and test scores to the same folder.
+
 ## Make it yours
 
 Everything the agent is told, its rules and your style, is in one Markdown file that's read each time it starts. `examples/agent.md` is a generic version. Copy it and edit the copy:
 
 ```bash
-mkdir -p private
 cp -n examples/agent.md private/agent.md
 ```
 
 `mini_me` uses `private/agent.md` when it exists, and the generic file when it doesn't. Add `--sample` to use the generic one anyway. Never fill in the copy in `examples/`: it's public.
+
+Fill in the `Everyone`, `Friend`, `Family` and `Work` sections. Leave `Rules` as it is: it stops the agent making promises for you or denying it's an AI.
+
+### Let an AI app write it
+
+An AI app that already knows how you write, such as Muse, can fill in those four sections. Give it this prompt, followed by the four sections copied from `examples/agent.md`:
+
+```text
+Describe how I write chat messages by filling in the template below.
+- Keep every "##" heading and every label before a colon exactly as it is. Add no other headings.
+- Write a short answer after each colon. If you aren't sure, leave it empty.
+- Describe only how I write: languages, spelling, length, tone, humour, emoji, favourite phrases.
+- Leave out names, places, phone numbers, facts about my life, and quotes from my chats.
+- Reply with only the filled-in template.
+```
+
+Paste the answer over the same four sections in `private/agent.md`, and read it through before you use it. Then run `uv run mini_me chat` to try it.
+
+Such an app is not local: whatever you share with it goes to the company that runs it, including other people's messages. To keep everything on your machine, fill in the sections yourself.
 
 ## Example chats
 
