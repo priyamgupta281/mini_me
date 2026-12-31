@@ -52,6 +52,7 @@ textarea:focus-visible { outline: 2px solid var(--mini); outline-offset: -1px; }
 .draft > img { align-self: end; }
 .ghost { max-width: 100%; background: var(--ghost); border: 2px dashed var(--ghost-line); border-bottom-right-radius: 6px; }
 textarea.ghost { width: 100%; resize: vertical; border-radius: 20px 20px 6px 20px; }
+textarea.note { grid-column: 1; resize: vertical; }
 .draft .about, .draft .look { grid-column: 1; margin: 0; font-size: 13px; color: var(--soft); text-align: right; }
 .draft .look { color: var(--alert); }
 .actions { grid-column: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }

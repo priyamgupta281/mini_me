@@ -98,6 +98,13 @@ async function writeDraft(text) {
   draw();
   if (!worked) $("message").value = text; // nothing typed is lost
   fitMessage();
+  if (worked) document.querySelector(".note")?.focus();
+}
+
+async function writeFromNote(text) {
+  if (!text.trim()) return;
+  // If it fails, the note is still in chat.note.
+  await run(async () => { chats[kind] = await ask(`/api/chats/${kind}/note`, { text }); });
 }
 
 async function decide(decision, text = "") {
@@ -172,20 +179,19 @@ function drawDraft(draft) {
     ? `You answered this before, on ${earlier}. Is it still true?`
     : `Draft for ${kind}, ${draft.examples ? `using ${count}` : "with no examples yet"}`);
   const actions = make("div", "actions");
+  const blank = draft.needs_owner && !earlier; // nothing in it worth editing
   row.append(bubble, mini(), about);
   if (draft.needs_owner) {
     row.append(make("p", "look", earlier
       ? "Personal details were hidden when this was saved. Fill in the [brackets]."
-      : "Only you know this part. Write the reply yourself."));
+      : "Only you know this part. A few words are enough."));
   } else if (draft.flags.length) {
     row.append(make("p", "look", `Look twice: ${draft.flags.join(", ")}`));
   }
 
   const edit = () => {
     const box = make("textarea", "ghost");
-    const blank = draft.needs_owner && !earlier;
-    box.value = blank ? "" : draft.text;
-    box.placeholder = blank ? draft.text : "";
+    box.value = draft.text;
     box.rows = Math.max(2, draft.text.split("\n").length);
     box.setAttribute("aria-label", "Your version");
     bubble.replaceWith(box);
@@ -195,10 +201,40 @@ function drawDraft(draft) {
     );
     box.focus();
   };
-  actions.append(button("Reject", () => decide("reject"), "quiet"));
-  if (draft.needs_owner) actions.append(button("Write it", edit, "main"));
-  else actions.append(button("Edit", edit), button("Accept and copy", () => decide("accept"), "main"));
+  const chat = chats[kind];
+  const addNote = () => {
+    const box = make("textarea", "note");
+    box.value = chat.note || "";
+    box.placeholder = "What do you want to say? Like: kal subah";
+    box.rows = 1;
+    box.setAttribute("aria-label", "What you want to say, in a few words");
+    box.oninput = () => { chat.note = box.value; };
+    box.onkeydown = (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        writeFromNote(box.value);
+      }
+    };
+    actions.before(box);
+    actions.replaceChildren(
+      blank ? button("Reject", () => decide("reject"), "quiet")
+        : button("Cancel", () => { chat.note = ""; draw(); }, "quiet"),
+      button("Use as is", () => box.value.trim() && decide("edit", box.value)),
+      button("Write it for me", () => writeFromNote(box.value), "main"),
+    );
+    return box;
+  };
   row.append(actions);
+  if (blank || chat.note) {
+    addNote();
+    return row;
+  }
+  actions.append(
+    button("Reject", () => decide("reject"), "quiet"),
+    button("Add a note", () => addNote().focus()),
+  );
+  if (draft.needs_owner) actions.append(button("Edit", edit, "main"));
+  else actions.append(button("Edit", edit), button("Accept and copy", () => decide("accept"), "main"));
   return row;
 }
 

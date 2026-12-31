@@ -130,10 +130,11 @@ uv run mini_me reply
 Type `friend`, `family` or `work`, then paste a message you received and press Enter on an empty line. `mini_me` writes a draft using your style and the approved examples most like that message, up to 8, for that audience. Then choose:
 
 - `a` accept it as it is
+- `n` note: type a few words in English or Hinglish, such as `kal subah`, and `mini_me` writes the full reply in your style
 - `e` edit: type your own version
 - `x` reject it, with a reason if you like
 
-Each decision is saved in `private/`, with personal details hidden the same way as in an import. Nothing is sent: you copy the reply yourself. If a draft has a `[need: ...]` placeholder, you have to edit it. When you're asked that again, in the same or other words, `mini_me` suggests your earlier answer with its date, and you still decide. Answers are shared within friend, family or work, so one you gave a friend can come up for another friend. Reject it if it isn't right this time. It remembers the chat as you go, so type `/new` before a message from someone else.
+Each decision is saved in `private/`, with personal details hidden the same way as in an import. Nothing is sent: you copy the reply yourself. If a draft has a `[need: ...]` placeholder, only you know the answer: add a note, or write the reply yourself. In the chat page, the box for a note opens by itself, and **Use as is** skips the rewriting. Your note isn't saved, only the final reply. A rewrite can still add or change something, so read it before you accept. When you're asked that again, in the same or other words, `mini_me` suggests your earlier answer with its date, and you still decide. Answers are shared within friend, family or work, so one you gave a friend can come up for another friend. Reject it if it isn't right this time. It remembers the chat as you go, so type `/new` before a message from someone else.
 
 ### Friend, family or work
 

@@ -55,8 +55,11 @@ class Desk:
     def __exit__(self, *_) -> None:
         self.store.__exit__()
 
-    def write(self, chat: Chat, message: str) -> Draft:
-        """Draft a reply to a new message, or write it again after a correction."""
+    def write(self, chat: Chat, message: str, note: str = "") -> Draft:
+        """Draft a reply to a new message, or write it again after a correction.
+
+        `note` is what to say, in the owner's few words. It isn't saved.
+        """
         similarity = None
         if self.can_search:
             try:
@@ -72,8 +75,11 @@ class Desk:
             message,
             chat.turns,
             similarity,
+            note,
         )
-        chat.draft = replace(self._recall(draft), question=fingerprint(message))
+        if not note:  # the owner is answering now, so an older answer isn't needed
+            draft = self._recall(draft)
+        chat.draft = replace(draft, question=fingerprint(message))
         return chat.draft
 
     def _recall(self, draft: Draft) -> Draft:

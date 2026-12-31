@@ -77,6 +77,16 @@ class Office:
         self.desk().write(self.chats[audience], text)
         return self.show(audience)
 
+    def rewrite(self, audience: Audience, note: str) -> dict:
+        """Write the waiting draft again from the owner's few words."""
+        chat = self.chats[audience]
+        if not chat.draft:
+            raise HTTPException(409, "There's no draft waiting.")
+        if not (note := tidy(note)):
+            raise HTTPException(422, "Type a few words first.")
+        self.desk().write(chat, chat.draft.incoming, note)
+        return self.show(audience)
+
     def decide(self, audience: Audience, choice: Choice) -> dict:
         chat, text = self.chats[audience], tidy(choice.text)
         if not chat.draft:
@@ -166,6 +176,10 @@ def build_app(settings: Settings) -> FastAPI:
     @app.post("/api/chats/{audience}/draft")
     async def write(audience: Audience, message: Message):
         return await work(office.write, audience, message.text)
+
+    @app.post("/api/chats/{audience}/note")
+    async def rewrite(audience: Audience, note: Message):
+        return await work(office.rewrite, audience, note.text)
 
     @app.post("/api/chats/{audience}/decision")
     async def decide(audience: Audience, choice: Choice):
