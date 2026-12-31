@@ -35,7 +35,9 @@ To change models, copy `.env.example` to `.env`.
 uv run mini_me
 ```
 
-This opens the chat page in your browser, at `http://127.0.0.1:8420`. Pick a person or type a name, paste their message, and `mini_me` drafts your reply. A dashed bubble is only a draft. Accept or edit it and it turns solid, is saved, and is copied for you to paste into your chat app.
+This opens the chat page in your browser, at `http://127.0.0.1:8420`. Pick Friend, Family or Work, paste the message, and `mini_me` drafts your reply. A dashed bubble is only a draft. Accept or edit it and it turns solid, is saved, and is copied for you to paste into your chat app.
+
+Each of the three has one chat, and earlier messages in it help with the next draft. Press **New chat** before pasting a message from someone else. If you've answered the same question before, for anyone in that group, it suggests that answer with its date.
 
 The page runs on your own machine. Other machines and other websites can't reach it, and it loads nothing from the internet. It does show your messages, so don't open it in a browser that an AI can read. Press Ctrl-C in the terminal to stop it.
 
@@ -136,6 +138,8 @@ Say who it's from, then paste a message you received and press Enter on an empty
 Each decision is saved in `private/`, with personal details hidden the same way as in an import. Nothing is sent: you copy the reply yourself. If a draft has a `[need: ...]` placeholder, you have to edit it. When the same person asks that again, in the same or other words, `mini_me` suggests your earlier answer with its date, and you still decide. Reject it if it's no longer true. If you type a name much like one you already use, it asks whether you meant that one. It remembers the chat as you go, so type `/new` before a message from someone else.
 
 ### Who it's from
+
+This is for the terminal commands. In the chat page, you pick Friend, Family or Work yourself.
 
 List people in `private/contacts.txt`, one per line, as `friend`, `family` or `work`:
 

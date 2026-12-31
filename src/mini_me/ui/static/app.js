@@ -3,9 +3,9 @@
 
 const $ = (id) => document.getElementById(id);
 const KINDS = ["friend", "family", "work"];
-let contacts = [];
-let chats = [];
-let current = null; // the open chat, or null on the first screen
+const WHO = { friend: "a friend", family: "family", work: "work" };
+let chats = {}; // one for each kind
+let kind = "friend"; // the one on screen
 let busy = false;
 let toastTimer;
 
@@ -61,15 +61,10 @@ async function run(task) {
   }
 }
 
-function keep(chat) {
-  chats[chat.id] = chat;
-  current = chat;
-}
-
-async function loadHome() {
-  const home = await ask("/api/home");
-  contacts = home.contacts;
-  chats = home.chats;
+function show(chosen) {
+  kind = chosen;
+  draw();
+  $("message").focus();
 }
 
 function toast(text) {
@@ -95,71 +90,23 @@ async function copyAgain(text) {
 
 // --- what the buttons do
 
-function goHome() {
-  current = null;
-  closeMenu();
-  draw();
-  $("name").value = "";
-  $("similar").hidden = true;
-  $("name").focus();
-}
-
-async function openChat(name, sure = false) {
-  let similar;
-  const worked = await run(async () => {
-    const answer = await ask("/api/chats", { name, sure });
-    similar = answer.similar;
-    if (!similar) keep(answer);
-  });
-  closeMenu();
-  if (!worked) return;
-  if (similar) askSimilar(name, similar);
-  else {
-    $("similar").hidden = true;
-    $("message").focus();
-  }
-}
-
-// Two spellings of one person would keep separate answers, but only the owner knows if they are one.
-function askSimilar(name, similar) {
-  const choices = make("div");
-  choices.append(
-    button(`Yes, ${similar}`, () => openChat(similar), "main"),
-    button(`No, ${name} is someone else`, () => openChat(name, true)),
-  );
-  $("similar").replaceChildren(make("span", "", `Did you mean ${similar}?`), choices);
-  $("similar").hidden = false;
-  choices.firstChild.focus();
-}
-
 async function writeDraft(text) {
-  const chat = current;
+  const chat = chats[kind];
   chat.waiting = text;
-  const worked = await run(async () => keep(await ask(`/api/chats/${chat.id}/draft`, { text })));
+  const worked = await run(async () => { chats[kind] = await ask(`/api/chats/${kind}/draft`, { text }); });
   chat.waiting = "";
   draw();
   if (!worked) $("message").value = text; // nothing typed is lost
   fitMessage();
 }
 
-function setKind(audience) {
-  const { id, name } = current;
-  run(async () => {
-    keep(await ask(`/api/chats/${id}/audience`, { audience }));
-    if (name) {
-      await loadHome();
-      toast(`Saved ${name} in your contacts as ${audience}.`);
-    }
-  });
-}
-
 async function decide(decision, text = "") {
-  const { id, draft } = current;
+  const { draft } = chats[kind];
   const final = decision === "accept" ? draft.text : text.trim();
   const copying = decision === "reject" ? null : copy(final);
   const worked = await run(async () => {
-    keep(await ask(`/api/chats/${id}/decision`, { decision, text }));
-    current.fresh = decision !== "reject";
+    chats[kind] = await ask(`/api/chats/${kind}/decision`, { decision, text });
+    chats[kind].fresh = decision !== "reject";
   });
   if (!worked) return;
   if (decision === "reject") toast("Rejected. Paste a message to try again.");
@@ -168,73 +115,34 @@ async function decide(decision, text = "") {
   $("message").focus();
 }
 
-function closeMenu() {
-  $("side").classList.remove("open");
-  $("menu").setAttribute("aria-expanded", "false");
-}
-
 // --- drawing
 
 function draw() {
-  drawPeople();
-  $("welcome").hidden = Boolean(current);
-  $("chat").hidden = $("compose").hidden = $("restart").hidden = !current;
-  $("title").textContent = current ? current.name || "Someone new" : "New chat";
-  drawKind();
-  if (current) drawChat();
-  for (const element of document.querySelectorAll("form button, #new, #restart")) {
-    element.disabled = busy;
-  }
-}
-
-function drawPeople() {
-  const rows = contacts.map((contact) => ({ ...contact }));
-  for (const chat of chats) {
-    const same = (row) => chat.name && row.name.toLowerCase() === chat.name.toLowerCase();
-    const row = rows.find(same);
-    if (row) row.chat = chat;
-    else rows.unshift({ name: chat.name || "Someone new", audience: chat.audience, chat });
-  }
-  $("people").replaceChildren(...rows.map((row) => {
-    const open = () => {
-      if (!row.chat) return openChat(row.name);
-      current = row.chat;
-      closeMenu();
-      draw();
-    };
-    const element = button("", open, row.audience || "");
-    element.append(make("span", "", row.name), make("small", "", row.audience || ""));
-    if (current && row.chat === current) element.setAttribute("aria-current", "true");
+  $("kind").replaceChildren(...KINDS.map((name) => {
+    const element = button(name, () => show(name), name);
+    element.setAttribute("aria-pressed", String(name === kind));
     return element;
   }));
-}
-
-function drawKind() {
-  const box = $("kind");
-  const chosen = current && (current.draft?.audience || current.audience);
-  box.hidden = !current;
-  if (!current) return;
-  box.className = current.certain ? "" : "guess";
-  const label = current.certain ? "" : chosen ? "Best guess:" : "Going by tone, or choose:";
-  box.replaceChildren(make("small", "", label), ...KINDS.map((kind) => {
-    const element = button(kind, () => setKind(kind), kind);
-    element.setAttribute("aria-pressed", String(kind === chosen));
-    return element;
-  }));
+  if (chats[kind]) drawChat();
+  for (const element of document.querySelectorAll("form button, #restart")) {
+    element.disabled = busy || !chats[kind];
+  }
 }
 
 function drawChat() {
-  const { turns, draft, waiting, fresh } = current;
+  const { turns, draft, waiting, fresh } = chats[kind];
   const parts = turns.map((turn) => make("div", `bubble ${turn.mine ? "mine" : "them"}`, turn.text));
   if (fresh && parts.length) parts.at(-1).classList.add("solid");
-  current.fresh = false;
+  chats[kind].fresh = false;
   const last = turns.at(-1);
   if (last?.mine) parts.push(button("Copy", () => copyAgain(last.text), "quiet copy"));
   const incoming = waiting || draft?.incoming;
   if (incoming) parts.push(make("div", "bubble them", incoming));
   if (busy && incoming) parts.push(drawThinking());
   else if (draft) parts.push(drawDraft(draft));
-  if (!parts.length) parts.push(make("p", "empty", "Paste what they wrote, and mini_me drafts your reply."));
+  if (!parts.length) {
+    parts.push(make("p", "empty", `Paste a message from ${WHO[kind]}, and mini_me drafts your reply.\nIt stays on this machine, and nothing is sent.`));
+  }
   $("chat").replaceChildren(...parts);
   $("chat").scrollTop = $("chat").scrollHeight;
 }
@@ -262,7 +170,7 @@ function drawDraft(draft) {
   const earlier = draft.answered_at && new Date(draft.answered_at).toLocaleDateString(undefined, { dateStyle: "long" });
   const about = make("p", "about", earlier
     ? `You answered this before, on ${earlier}. Is it still true?`
-    : `Draft for ${draft.audience}, ${draft.examples ? `using ${count}` : "with no examples yet"}`);
+    : `Draft for ${kind}, ${draft.examples ? `using ${count}` : "with no examples yet"}`);
   const actions = make("div", "actions");
   row.append(bubble, mini(), about);
   if (draft.needs_owner) {
@@ -302,20 +210,11 @@ function fitMessage() {
 
 // --- start
 
-$("new").onclick = goHome;
-$("restart").onclick = () => run(async () => keep(await ask(`/api/chats/${current.id}/restart`, {})));
-$("menu").onclick = () => {
-  const open = $("side").classList.toggle("open");
-  $("menu").setAttribute("aria-expanded", String(open));
-};
-$("who").onsubmit = (event) => {
-  event.preventDefault();
-  openChat($("name").value);
-};
+$("restart").onclick = () => run(async () => { chats[kind] = await ask(`/api/chats/${kind}/restart`, {}); });
 $("compose").onsubmit = (event) => {
   event.preventDefault();
   const text = $("message").value.trim();
-  if (!text || busy) return;
+  if (!text || busy || !chats[kind]) return;
   $("message").value = "";
   writeDraft(text);
 };
@@ -326,7 +225,5 @@ $("message").onkeydown = (event) => {
     $("compose").requestSubmit();
   }
 };
-document.onkeydown = (event) => { if (event.key === "Escape") closeMenu(); };
-document.querySelector("main").onclick = (event) => { if (event.target !== $("menu")) closeMenu(); };
 
-run(loadHome).then(() => $("name").focus());
+run(async () => { chats = await ask("/api/home"); }).then(() => $("message").focus());

@@ -22,7 +22,7 @@ from mini_me.config import Settings
 from mini_me.contacts import ContactsError
 from mini_me.doctor import find_chat_problem
 from mini_me.draft import TooLongError
-from mini_me.identify import Person, find_similar_name, is_name
+from mini_me.identify import Person
 from mini_me.session import Chat, Desk, SetupError, needs_owner
 from mini_me.types import Audience, Decision, Speaker
 
@@ -40,17 +40,8 @@ HEADERS = {
 }
 
 
-class NewChat(BaseModel):
-    name: str = Field(default="", max_length=100)
-    sure: bool = False  # the owner says it isn't a similar name they already use
-
-
 class Message(BaseModel):
     text: str = Field(max_length=50_000)
-
-
-class Correction(BaseModel):
-    audience: Audience
 
 
 class Choice(BaseModel):
@@ -60,11 +51,12 @@ class Choice(BaseModel):
 
 
 class Office:
-    """The desk and the open chats. Used from one worker thread only, so drafts take turns."""
+    """The desk and one chat each for friend, family and work. Used from one worker thread only,
+    so drafts take turns."""
 
     def __init__(self, settings: Settings):
         self.settings = settings
-        self.chats: list[Chat] = []  # an id is a place in this list; gone when the app stops
+        self.chats = {audience: _new_chat(audience) for audience in Audience}
         self._desk: Desk | None = None
 
     def desk(self) -> Desk:
@@ -78,54 +70,17 @@ class Office:
             self._desk.__exit__()
 
     def home(self) -> dict:
-        desk = self.desk()
-        people = desk.contacts().people()
-        return {
-            "contacts": [{"name": name, "audience": audience} for name, audience in people],
-            "chats": [self.show(number) for number in range(len(self.chats))],
-            "instructions": desk.whose,
-        }
+        self.desk().contacts()  # its names are hidden when saving, so say now if it's broken
+        return {audience: self.show(audience) for audience in Audience}
 
-    def open(self, name: str, sure: bool = False) -> dict:
-        """The chat with this person, or a new one. Nameless chats are always new.
-
-        For a name much like a known one, returns that one instead, so the page can ask.
-        """
-        name = " ".join(name.split())
-        if not is_name(name):
-            raise HTTPException(422, "That doesn't look like a name. Paste the message next.")
-        for number, chat in enumerate(self.chats):
-            if name and chat.person.name.casefold() == name.casefold():
-                return self.show(number)
-        desk = self.desk()
-        contacts = desk.contacts()
-        known = [*contacts.names(), *(c.person.name for c in self.chats), *desk.past_people()]
-        if not sure and (similar := find_similar_name(name, filter(None, known))):
-            return {"similar": similar}
-        audience = contacts.find(name)
-        self.chats.append(Chat(Person(name, audience, certain=audience is not None)))
-        return self.show(len(self.chats) - 1)
-
-    def find(self, number: int) -> Chat:
-        if not 0 <= number < len(self.chats):
-            raise HTTPException(404, "That chat is gone, because mini_me was restarted.")
-        return self.chats[number]
-
-    def write(self, number: int, text: str) -> dict:
+    def write(self, audience: Audience, text: str) -> dict:
         if not (text := tidy(text)):
             raise HTTPException(422, "Paste a message first.")
-        self.desk().write(self.find(number), text)
-        return self.show(number)
+        self.desk().write(self.chats[audience], text)
+        return self.show(audience)
 
-    def correct(self, number: int, audience: Audience) -> dict:
-        chat = self.find(number)
-        self.desk().correct(chat, audience)
-        if chat.draft:
-            self.desk().write(chat, chat.draft.incoming)
-        return self.show(number)
-
-    def decide(self, number: int, choice: Choice) -> dict:
-        chat, text = self.find(number), tidy(choice.text)
+    def decide(self, audience: Audience, choice: Choice) -> dict:
+        chat, text = self.chats[audience], tidy(choice.text)
         if not chat.draft:
             raise HTTPException(409, "There's no draft waiting.")
         if choice.decision is Decision.ACCEPT and needs_owner(chat.draft):
@@ -133,36 +88,33 @@ class Office:
         if choice.decision is Decision.EDIT and not text:
             raise HTTPException(422, "Write your reply first.")
         self.desk().decide(chat, choice.decision, text=text, reason=choice.reason.strip())
-        return self.show(number)
+        return self.show(audience)
 
-    def restart(self, number: int) -> dict:
-        """Forget what was said, but not who it is."""
-        person = self.find(number).person
-        kept = Person(person.name, person.audience if person.certain else None, person.certain)
-        self.chats[number] = Chat(kept)
-        return self.show(number)
+    def restart(self, audience: Audience) -> dict:
+        """Forget what was said, before a message from someone else."""
+        self.chats[audience] = _new_chat(audience)
+        return self.show(audience)
 
-    def show(self, number: int) -> dict:
+    def show(self, audience: Audience) -> dict:
         """What the page needs to draw a chat."""
-        chat = self.chats[number]
-        person, draft = chat.person, chat.draft
+        chat = self.chats[audience]
+        draft = chat.draft
         return {
-            "id": number,
-            "name": person.name,
-            "audience": person.audience,
-            "certain": person.certain,
             "turns": [{"mine": t.speaker is Speaker.ME, "text": t.text} for t in chat.turns],
             "draft": draft
             and {
                 "incoming": draft.incoming,
                 "text": draft.text,
-                "audience": draft.audience,
                 "examples": len(draft.example_ids),
                 "flags": flags(draft.text),
                 "needs_owner": needs_owner(draft),
                 "answered_at": draft.answered_at,
             },
         }
+
+
+def _new_chat(audience: Audience) -> Chat:
+    return Chat(Person(audience=audience, certain=True), shared=True)
 
 
 def build_app(settings: Settings) -> FastAPI:
@@ -219,25 +171,17 @@ def build_app(settings: Settings) -> FastAPI:
     async def home():
         return await work(office.home)
 
-    @app.post("/api/chats")
-    async def open_chat(new: NewChat):
-        return await work(office.open, new.name, new.sure)
+    @app.post("/api/chats/{audience}/draft")
+    async def write(audience: Audience, message: Message):
+        return await work(office.write, audience, message.text)
 
-    @app.post("/api/chats/{number}/draft")
-    async def write(number: int, message: Message):
-        return await work(office.write, number, message.text)
+    @app.post("/api/chats/{audience}/decision")
+    async def decide(audience: Audience, choice: Choice):
+        return await work(office.decide, audience, choice)
 
-    @app.post("/api/chats/{number}/audience")
-    async def correct(number: int, correction: Correction):
-        return await work(office.correct, number, correction.audience)
-
-    @app.post("/api/chats/{number}/decision")
-    async def decide(number: int, choice: Choice):
-        return await work(office.decide, number, choice)
-
-    @app.post("/api/chats/{number}/restart")
-    async def restart(number: int):
-        return await work(office.restart, number)
+    @app.post("/api/chats/{audience}/restart")
+    async def restart(audience: Audience):
+        return await work(office.restart, audience)
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return app

@@ -283,13 +283,16 @@ class Store:
             )
         ]
 
-    def get_answers(self, person: str) -> list[Answer]:
-        """Every decision on a message from this person, newest first."""
+    def get_answers(
+        self, *, person: str | None = None, audience: Audience | None = None
+    ) -> list[Answer]:
+        """Decisions, newest first. Filters left out match everything."""
         rows = self._db.execute(
             """SELECT incoming, final_text, question, created_at
                FROM drafts JOIN feedback ON draft_id = id
-               WHERE person = ? ORDER BY id DESC""",
-            (person,),
+               WHERE (? IS NULL OR person = ?) AND (? IS NULL OR audience = ?)
+               ORDER BY id DESC""",
+            (person, person, audience, audience),
         )
         return [
             Answer(

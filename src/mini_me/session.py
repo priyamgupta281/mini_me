@@ -34,6 +34,7 @@ class Chat:
     person: Person = field(default_factory=Person)
     turns: list[Turn] = field(default_factory=list)  # what was really said, oldest first
     draft: Draft | None = None  # waiting for a decision
+    shared: bool = False  # earlier answers come from anyone of the same audience
     id: str = field(default_factory=lambda: NAMELESS + uuid4().hex)
 
     @property
@@ -104,13 +105,16 @@ class Desk:
         """Swap a draft that only asks the owner for their earlier answer, if there is one."""
         if not needs_owner(draft):
             return draft
+        if chat.shared:
+            past = self.store.get_answers(audience=draft.audience)
+        else:
+            past = self.store.get_answers(person=chat.whose)
         try:
             answer = find_earlier(
-                self.store,
+                past,
                 self.settings,
                 self.model,
                 self.instructions,
-                chat.whose,
                 draft.incoming,
                 self._names(chat),
                 self.can_search,

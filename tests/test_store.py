@@ -172,7 +172,7 @@ def test_an_older_database_is_upgraded_and_keeps_its_drafts(private, version, ad
     for _ in range(2):  # the second time, there's nothing to upgrade
         with Store(private) as store:
             assert store.get_decisions(DRAFT.audience) == [("haan", Decision.ACCEPT, "haan")]
-            assert store.get_answers("asha") == []
+            assert store.get_answers(person="asha") == []
 
 
 def test_an_unknown_database_version_is_refused(private):

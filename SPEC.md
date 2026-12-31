@@ -99,7 +99,7 @@ print(result.output)
 ```
 Incoming message (+ recent conversation)
    -> find who it is for: friend, family or work
-      (from private/contacts.txt, or else guessed from the tone)
+      (I pick it in the page. In the terminal: private/contacts.txt, or else guessed from the tone)
    -> pick approved examples for that audience
       (from milestone 4: the 5-10 most similar ones)
    -> build prompt: style card + examples + conversation
