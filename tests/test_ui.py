@@ -9,9 +9,11 @@ from fastapi.testclient import TestClient
 from pydantic_ai.exceptions import ModelAPIError
 from pydantic_ai.messages import ModelResponse, TextPart
 from pydantic_ai.models.function import FunctionModel
+from test_listen import recording
 
 from mini_me import cli, doctor, session
 from mini_me.config import Settings
+from mini_me.listen import MAX_BYTES
 from mini_me.ui import server
 
 LOCAL = "http://127.0.0.1:8420"
@@ -139,6 +141,27 @@ def test_a_note_needs_words_and_a_draft_and_a_failure_keeps_the_draft(post, mode
     model.fail = True
     post("/friend/note", 502, text="haan")
     assert client.get("/api/home").json()["friend"]["draft"]["text"] == "haan bhai"
+
+
+def test_a_spoken_note_comes_back_as_text_and_isnt_saved(client, model):
+    model.reply = "kal subah"
+    response = client.post("/api/voice", content=recording())
+    assert response.json() == {"text": "kal subah"}
+    assert saved() == []
+    assert client.get("/api/home").json()["friend"]["draft"] is None
+
+
+def test_a_recording_that_cant_be_used_is_explained(client):
+    for content, status, reason in (
+        (b"", 422, "format"),
+        (recording(loudness=0), 422, "didn't hear"),
+        (b"x" * (MAX_BYTES + 1), 413, "too long"),
+    ):
+        response = client.post("/api/voice", content=content)
+        assert response.status_code == status
+        assert reason in response.json()["detail"]
+    headers = {"origin": "https://evil.test"}
+    assert client.post("/api/voice", content=recording(), headers=headers).status_code == 403
 
 
 def test_an_earlier_answer_is_suggested_with_its_date(post, model):

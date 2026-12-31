@@ -14,8 +14,9 @@ RULES = "rules"
 EVERYONE = "everyone"
 EXAMPLES = "examples"
 NOTE = "note"
+VOICE = "voice"
 SAME = "same"
-SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, NOTE, SAME)
+SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, NOTE, VOICE, SAME)
 UNUSED = "guess"  # older copies still have this section, so it's allowed but ignored
 STYLE_MARK = "{style}"  # where the style sections go in the rules
 EXAMPLES_MARK = "{examples}"  # where the approved examples go in the Examples section
@@ -36,6 +37,11 @@ class Instructions:
     def same(self) -> str:
         """The prompt for telling whether two messages ask the same thing."""
         return self.sections[SAME]
+
+    @property
+    def voice(self) -> str:
+        """The prompt for writing down what the owner said."""
+        return self.sections[VOICE]
 
     def for_audience(self, audience: Audience, examples: str = "") -> str:
         """The whole prompt: the rules, the style for this audience, then any examples."""
@@ -72,7 +78,7 @@ def load_instructions(path: Path) -> Instructions:
     sections = {name: _filled(lines[name]) for name in SECTIONS}
     sections[RULES] = "\n".join(lines[RULES]).strip()
     # A file without these sections, such as one copied before they existed, uses the generic ones.
-    for name in (EXAMPLES, NOTE, SAME):
+    for name in (EXAMPLES, NOTE, VOICE, SAME):
         own = "\n".join(lines[name]).strip()
         sections[name] = own or "\n".join(_read(EXAMPLE)[name]).strip()
     for name, mark in (
@@ -83,7 +89,7 @@ def load_instructions(path: Path) -> Instructions:
     ):
         if sections[name].count(mark) != 1:
             raise PromptError(f"The {name.title()} section must contain {mark} exactly once")
-    content = "\0".join(sections[name] for name in SECTIONS if name != SAME)
+    content = "\0".join(sections[name] for name in SECTIONS if name not in (VOICE, SAME))
     return Instructions(sections, hashlib.sha256(content.encode()).hexdigest()[:12])
 
 
@@ -109,7 +115,7 @@ def _split(text: str) -> dict[str, list[str]]:
             if current not in sections:
                 raise PromptError(
                     f"Line {number}: use only the headings Rules, Everyone, Friend, Family, Work, "
-                    "Examples, Note and Same"
+                    "Examples, Note, Voice and Same"
                 )
             if current in seen:
                 raise PromptError(f"Line {number}: this heading appears twice")

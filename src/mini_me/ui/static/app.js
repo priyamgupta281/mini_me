@@ -8,6 +8,8 @@ let chats = {}; // one for each kind
 let kind = "friend"; // the one on screen
 let busy = false;
 let toastTimer;
+let recording = null; // set while the microphone is on
+const MAX_SECONDS = 30;
 
 function make(tag, className = "", text = "") {
   const element = document.createElement(tag);
@@ -29,8 +31,8 @@ async function ask(path, body) {
   try {
     response = await fetch(path, body && {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      headers: { "Content-Type": body instanceof Blob ? body.type : "application/json" },
+      body: body instanceof Blob ? body : JSON.stringify(body),
     });
   } catch {
     throw new Error("mini_me has stopped. Start it again in the terminal, then reload this page.");
@@ -122,9 +124,87 @@ async function decide(decision, text = "") {
   $("message").focus();
 }
 
+// --- speaking a note
+
+// Turns the microphone on, and calls `started`. Resolves once it's off, to a WAV file, or to null if
+// it was cancelled.
+async function record(started) {
+  let microphone;
+  try {
+    microphone = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (error) {
+    throw new Error(error.name === "NotFoundError"
+      ? "No microphone was found."
+      : "mini_me can't use the microphone. Allow it for this page in your browser, then try again.");
+  }
+  const parts = [];
+  const recorder = new MediaRecorder(microphone);
+  recorder.ondataavailable = (event) => parts.push(event.data);
+  const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+  let cancelled = false;
+  const stop = () => recorder.state !== "inactive" && recorder.stop();
+  recording = { stop, cancel: () => { cancelled = true; stop(); } };
+  const timer = setTimeout(stop, MAX_SECONDS * 1000);
+  recorder.start();
+  started();
+  await stopped;
+  clearTimeout(timer);
+  microphone.getTracks().forEach((track) => track.stop());
+  recording = null;
+  return cancelled ? null : toWav(new Blob(parts, { type: recorder.mimeType }));
+}
+
+// What the model takes: one channel, 16-bit, 16,000 samples a second.
+async function toWav(blob) {
+  const rate = 16000;
+  const data = await blob.arrayBuffer();
+  const sound = await new OfflineAudioContext(1, 1, rate).decodeAudioData(data).catch(() => {
+    throw new Error("Nothing was recorded. Check your microphone and try again.");
+  });
+  const length = Math.min(sound.length, rate * MAX_SECONDS);
+  const view = new DataView(new ArrayBuffer(44 + length * 2));
+  const write = (at, text) => [...text].forEach((letter, i) => view.setUint8(at + i, letter.charCodeAt(0)));
+  write(0, "RIFF"); view.setUint32(4, 36 + length * 2, true); write(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  write(36, "data"); view.setUint32(40, length * 2, true);
+  const samples = sound.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, samples[i])) * 32767, true);
+  }
+  return new Blob([view], { type: "audio/wav" });
+}
+
+async function speak(microphone, box) {
+  if (recording) {
+    recording.stop();
+    return;
+  }
+  const chat = chats[kind];
+  microphone.disabled = true; // until the browser has asked for permission
+  const started = () => {
+    if (!box.isConnected) { recording.cancel(); return; } // they moved on while it was asking
+    microphone.disabled = false;
+    microphone.textContent = "Stop";
+    microphone.classList.add("live");
+    box.placeholder = "Listening…";
+  };
+  let failure;
+  const sound = await record(started).catch((error) => { failure = error; });
+  if (!sound && !failure) return;
+  await run(async () => {
+    if (failure) throw failure;
+    const { text } = await ask("/api/voice", sound);
+    chat.note = [chat.note?.trim(), text].filter(Boolean).join(" ");
+  });
+  document.querySelector(".note")?.focus();
+}
+
 // --- drawing
 
 function draw() {
+  recording?.cancel(); // its button is about to go
   $("kind").replaceChildren(...KINDS.map((name) => {
     const element = button(name, () => show(name), name);
     element.setAttribute("aria-pressed", String(name === kind));
@@ -215,10 +295,12 @@ function drawDraft(draft) {
         writeFromNote(box.value);
       }
     };
+    const microphone = button("Speak", () => speak(microphone, box));
     actions.before(box);
     actions.replaceChildren(
       blank ? button("Reject", () => decide("reject"), "quiet")
         : button("Cancel", () => { chat.note = ""; draw(); }, "quiet"),
+      ...(navigator.mediaDevices && window.MediaRecorder ? [microphone] : []),
       button("Use as is", () => box.value.trim() && decide("edit", box.value)),
       button("Write it for me", () => writeFromNote(box.value), "main"),
     );
