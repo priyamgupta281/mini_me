@@ -137,6 +137,7 @@ mini_me/
     store.py        SQLite
     retrieve.py     similarity search
     draft.py        makes a draft
+    listen.py       writes down a spoken note, with the same local model
     feedback.py     saves accept, edit, reject
     reply.py        the reply screen
     identify.py     asks whether it's a friend, family or work

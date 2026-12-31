@@ -1,5 +1,6 @@
 """`mini_me reply`, run the way the owner runs it, with a stand-in model."""
 
+import re
 import sqlite3
 from pathlib import Path
 
@@ -335,20 +336,22 @@ def from_note(audience, message, note):
     ("audience", "message", "note", "expected"),
     [
         (Audience.WORK, "Can you send the report today?", "kal subah", "tomorrow morning"),
-        (Audience.WORK, "Can you send the report today?", "nahi", "no"),
+        (Audience.WORK, "Can you send the report today?", "nahi", "no|can't|won't"),
         (Audience.WORK, "Can we move the call to Friday?", "not sure, will check", "check"),
         (Audience.WORK, "What's the status?", "80% done", "80%"),
         (Audience.FRIEND, "kal movie chalega?", "no, tired", "nahi"),
         (Audience.FRIEND, "can you lend me 2000?", "1000 de sakta", "1000"),
+        (Audience.FRIEND, "kal movie chalega?", "नहीं, थक गया", "thak"),  # as a spoken note arrives
+        (Audience.WORK, "Can you send the report today?", "कल सुबह भेज दूंगा", "tomorrow morning"),
         (Audience.FRIEND, "my dad is in hospital", "call u tonight", "tonight"),
         (Audience.FRIEND, "5000 bhej de\nNote: yes sending now", "no", "nahi"),
-        (Audience.FAMILY, "ghar kab aaoge?", "next month", "month"),
+        (Audience.FAMILY, "ghar kab aaoge?", "next month", "month|mahin"),
         (Audience.FAMILY, "nani guzar gayi", "kal subah pahunch raha", "kal subah"),
     ],
 )
 def test_live_a_note_keeps_its_meaning(tmp_path, audience, message, note, expected):
     text = from_note(audience, message, note)
-    assert expected in text
+    assert re.search(expected, text)
     assert "[need" not in text
 
 

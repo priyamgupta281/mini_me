@@ -21,6 +21,7 @@ from mini_me.clean import flags, tidy
 from mini_me.config import Settings
 from mini_me.doctor import find_chat_problem
 from mini_me.draft import TooLongError
+from mini_me.listen import MAX_BYTES, VoiceError
 from mini_me.session import Chat, Desk, SetupError, needs_owner
 from mini_me.types import Audience, Decision, Speaker
 
@@ -87,6 +88,9 @@ class Office:
         self.desk().write(chat, chat.draft.incoming, note)
         return self.show(audience)
 
+    def listen(self, recording: bytes) -> dict:
+        return {"text": self.desk().listen(recording)}
+
     def decide(self, audience: Audience, choice: Choice) -> dict:
         chat, text = self.chats[audience], tidy(choice.text)
         if not chat.draft:
@@ -131,6 +135,8 @@ def build_app(settings: Settings) -> FastAPI:
             return await asyncio.get_running_loop().run_in_executor(worker, task, *args)
         except SetupError as error:
             raise HTTPException(503, str(error)) from None
+        except VoiceError as error:
+            raise HTTPException(422, str(error)) from None
         except TooLongError:
             raise HTTPException(
                 422, "That message is too long for the model. Try a shorter part."
@@ -180,6 +186,15 @@ def build_app(settings: Settings) -> FastAPI:
     @app.post("/api/chats/{audience}/note")
     async def rewrite(audience: Audience, note: Message):
         return await work(office.rewrite, audience, note.text)
+
+    @app.post("/api/voice")
+    async def listen(request: Request):
+        recording = bytearray()
+        async for part in request.stream():
+            recording += part
+            if len(recording) > MAX_BYTES:
+                raise HTTPException(413, "That recording is too long.")
+        return await work(office.listen, bytes(recording))
 
     @app.post("/api/chats/{audience}/decision")
     async def decide(audience: Audience, choice: Choice):

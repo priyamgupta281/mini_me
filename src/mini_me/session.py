@@ -11,6 +11,7 @@ from mini_me.doctor import find_chat_problem, find_embed_problem
 from mini_me.draft import make_draft
 from mini_me.embed import EmbedError
 from mini_me.feedback import save_decision
+from mini_me.listen import transcribe
 from mini_me.model import get_model
 from mini_me.prompt import PromptError, choose_file, load_instructions
 from mini_me.recall import as_draft, find_earlier, fingerprint
@@ -81,6 +82,10 @@ class Desk:
             draft = self._recall(draft)
         chat.draft = replace(draft, question=fingerprint(message))
         return chat.draft
+
+    def listen(self, recording: bytes) -> str:
+        """Write down what the owner said. Neither the sound nor the words are saved."""
+        return transcribe(self.model, self.instructions, recording)
 
     def _recall(self, draft: Draft) -> Draft:
         """Swap a draft that only asks the owner for their earlier answer, if there is one."""

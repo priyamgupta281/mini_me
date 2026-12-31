@@ -100,6 +100,12 @@ def test_an_older_copy_gets_the_generic_note_wording(load):
     assert "short note" in load(FILE).for_note(Audience.WORK)
 
 
+def test_your_own_voice_wording_is_used_without_changing_the_version(load):
+    assert "speech" in load(FILE).voice
+    own = load(FILE + "## Voice\nWrite it down.\n")
+    assert (own.voice, own.version) == ("Write it down.", load(FILE).version)
+
+
 def test_the_note_section_must_say_where_the_style_goes(load):
     with pytest.raises(PromptError, match="Note section must contain {style}"):
         load(FILE + "## Note\n{examples}\n")
