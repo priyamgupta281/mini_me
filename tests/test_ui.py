@@ -117,6 +117,30 @@ def test_a_placeholder_cant_be_accepted(post, model):
     assert len(saved()) == 1
 
 
+def test_a_note_writes_the_waiting_draft_again(post, model):
+    model.reply = "[need: are you free?]"
+    post("/work/draft", text="free?")
+    model.reply = "Yes, I'm free."
+    draft = post("/work/note", text="haan")["draft"]
+    assert (draft["incoming"], draft["text"], draft["needs_owner"]) == (
+        "free?",
+        "Yes, I'm free.",
+        False,
+    )
+    assert model.seen[-1] == ["Message: free?\nNote: haan"]
+    post("/work/decision", decision="accept")
+    assert saved() == [("work", "accept", "free?", "Yes, I'm free.", None)]
+
+
+def test_a_note_needs_words_and_a_draft_and_a_failure_keeps_the_draft(post, model, client):
+    assert "no draft" in post("/friend/note", 409, text="haan")["detail"]
+    post("/friend/draft", text="free?")
+    assert "few words" in post("/friend/note", 422, text=" ")["detail"]
+    model.fail = True
+    post("/friend/note", 502, text="haan")
+    assert client.get("/api/home").json()["friend"]["draft"]["text"] == "haan bhai"
+
+
 def test_an_earlier_answer_is_suggested_with_its_date(post, model):
     model.reply = "[need: which gym?]"
     assert post("/friend/draft", text="which gym?")["draft"]["answered_at"] is None

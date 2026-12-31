@@ -13,8 +13,9 @@ EXAMPLE = Path(__file__).parents[2] / "examples" / "agent.md"  # generic, safe t
 RULES = "rules"
 EVERYONE = "everyone"
 EXAMPLES = "examples"
+NOTE = "note"
 SAME = "same"
-SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, SAME)
+SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, NOTE, SAME)
 UNUSED = "guess"  # older copies still have this section, so it's allowed but ignored
 STYLE_MARK = "{style}"  # where the style sections go in the rules
 EXAMPLES_MARK = "{examples}"  # where the approved examples go in the Examples section
@@ -38,14 +39,22 @@ class Instructions:
 
     def for_audience(self, audience: Audience, examples: str = "") -> str:
         """The whole prompt: the rules, the style for this audience, then any examples."""
+        prompt = self.sections[RULES].replace(STYLE_MARK, self._style(audience))
+        if examples:
+            prompt += "\n\n" + self.sections[EXAMPLES].replace(EXAMPLES_MARK, examples)
+        return prompt
+
+    def for_note(self, audience: Audience, examples: str = "") -> str:
+        """The whole prompt for turning the owner's few words into a reply."""
+        prompt = self.sections[NOTE].replace(STYLE_MARK, self._style(audience))
+        return prompt.replace(EXAMPLES_MARK, examples or "(none yet)")
+
+    def _style(self, audience: Audience) -> str:
         names = (EVERYONE, audience)
         style = [f"{name.title()}:\n{self.sections[name]}" for name in names if self.sections[name]]
         if not style:
             raise PromptError(f"Nothing is filled in under Everyone or {audience.title()}")
-        prompt = self.sections[RULES].replace(STYLE_MARK, "\n\n".join(style))
-        if examples:
-            prompt += "\n\n" + self.sections[EXAMPLES].replace(EXAMPLES_MARK, examples)
-        return prompt
+        return "\n\n".join(style)
 
 
 def choose_file(private_dir: Path, sample: bool = False) -> tuple[Path, str]:
@@ -63,10 +72,15 @@ def load_instructions(path: Path) -> Instructions:
     sections = {name: _filled(lines[name]) for name in SECTIONS}
     sections[RULES] = "\n".join(lines[RULES]).strip()
     # A file without these sections, such as one copied before they existed, uses the generic ones.
-    for name in (EXAMPLES, SAME):
+    for name in (EXAMPLES, NOTE, SAME):
         own = "\n".join(lines[name]).strip()
         sections[name] = own or "\n".join(_read(EXAMPLE)[name]).strip()
-    for name, mark in ((RULES, STYLE_MARK), (EXAMPLES, EXAMPLES_MARK)):
+    for name, mark in (
+        (RULES, STYLE_MARK),
+        (EXAMPLES, EXAMPLES_MARK),
+        (NOTE, STYLE_MARK),
+        (NOTE, EXAMPLES_MARK),
+    ):
         if sections[name].count(mark) != 1:
             raise PromptError(f"The {name.title()} section must contain {mark} exactly once")
     content = "\0".join(sections[name] for name in SECTIONS if name != SAME)
@@ -95,7 +109,7 @@ def _split(text: str) -> dict[str, list[str]]:
             if current not in sections:
                 raise PromptError(
                     f"Line {number}: use only the headings Rules, Everyone, Friend, Family, Work, "
-                    "Examples and Same"
+                    "Examples, Note and Same"
                 )
             if current in seen:
                 raise PromptError(f"Line {number}: this heading appears twice")

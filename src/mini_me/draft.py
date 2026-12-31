@@ -31,11 +31,16 @@ def make_draft(
     incoming: str,
     context: Sequence[Turn] = (),
     similarity: Mapping[int, float] | None = None,
+    note: str = "",
 ) -> Draft:
     """Write a draft. Earlier turns are dropped before the message, and examples before those."""
+    # `note` is what the owner wants to say, in a few words.
     # `similarity` scores stored pairs against this message; without it, all that fit are used.
     # The wording around the examples is counted even if there turn out to be none.
-    fixed = instructions.for_audience(audience, " ") + incoming
+    build_prompt = instructions.for_note if note else instructions.for_audience
+    # One line, so the message can't pass off its own text as the note.
+    request = f"Message: {incoming}\nNote: {' '.join(note.split())}" if note else incoming
+    fixed = build_prompt(audience, " ") + request
     room = settings.context_length - MAX_REPLY_TOKENS - estimate_tokens(fixed)
     if room < 0:
         raise TooLongError
@@ -44,8 +49,8 @@ def make_draft(
         context = context[1:]
 
     examples = pick_examples(store, audience, room - _size(context), similarity)
-    prompt = instructions.for_audience(audience, "\n\n".join(map(as_text, examples)))
-    result = build_agent(model, prompt).run_sync(incoming, message_history=_history(context))
+    prompt = build_prompt(audience, "\n\n".join(map(as_text, examples)))
+    result = build_agent(model, prompt).run_sync(request, message_history=_history(context))
     text = tidy(result.output)
     if not text:
         raise UnexpectedModelBehavior("Empty reply")

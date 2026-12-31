@@ -23,8 +23,9 @@ Paste a message you received, then press Enter on an empty line. You get a draft
 or reject. Your decision is saved on this Mac. Nothing is sent: you copy the reply yourself.
 /new starts a new chat, /to family (or friend, work) corrects who it's for, /exit quits."""
 KEYS = """\
-a accept   e edit   x reject   q quit without saving this one
-/to friend, /to family or /to work writes it again for them"""
+a accept   n note   e edit   x reject   q quit without saving this one
+/to friend, /to family or /to work writes it again for them
+n takes a few words, such as "kal subah", and writes the reply from them"""
 
 
 def reply(settings: Settings, audience: Audience | None) -> int:
@@ -75,9 +76,10 @@ def _set_audience(chat: Chat, audience: Audience) -> None:
 
 
 def _answer(desk: Desk, chat: Chat, incoming: str) -> None:
-    """Draft, and draft again for as long as the owner corrects who it's for."""
+    """Draft, and draft again for as long as the owner corrects who it's for or adds a note."""
+    note = ""
     while True:
-        draft = desk.write(chat, incoming)
+        draft = desk.write(chat, incoming, note)
         used = len(draft.example_ids)
         if draft.answered_at:
             day = f"{draft.answered_at.astimezone():%d %B %Y}"
@@ -92,21 +94,29 @@ def _answer(desk: Desk, chat: Chat, incoming: str) -> None:
         change = _decide(desk, chat)
         if not change:
             return
-        _set_audience(chat, change)
+        if isinstance(change, Audience):
+            _set_audience(chat, change)
+        else:
+            note = change
 
 
-def _decide(desk: Desk, chat: Chat) -> Audience | None:
-    """Ask until there's a decision, and save it. Or return who to write it for instead."""
+def _decide(desk: Desk, chat: Chat) -> Audience | str | None:
+    """Ask until there's a decision, and save it. Or return who to write it for, or a note."""
     while True:
         key = input("> ").strip().lower()
         if change := read_change(key):
             return change
         if key == "a":
             if needs_owner(chat.draft):
-                print("Only you can fill in the part in [brackets]. Press e to write the reply.")
+                print("Only you can fill in the [brackets]. Press n for a note, or e to write it.")
                 continue
             desk.decide(chat, Decision.ACCEPT)
             print("Saved. Copy the draft and send it yourself.")
+        elif key == "n":
+            if note := input("What do you want to say? ").strip():
+                return note
+            print(KEYS)
+            continue
         elif key == "e":
             print(
                 "Type the reply as you'd send it, then an empty line. Empty straight away cancels."

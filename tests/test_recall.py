@@ -95,6 +95,11 @@ def test_only_replaces_a_draft_that_asks_the_owner(desk, model):
     assert desk.write(chat(), QUESTION).text == "an AI helps me write these"
 
 
+def test_a_note_is_used_instead_of_an_earlier_answer(desk):
+    answer(desk)
+    assert not desk.write(chat(), QUESTION, "changed gyms").answered_at
+
+
 def test_the_newest_decision_wins(desk):
     answer(desk)
     answer(desk, text="I switched to another one")
