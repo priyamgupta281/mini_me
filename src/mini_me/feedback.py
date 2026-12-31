@@ -21,9 +21,11 @@ def save_decision(
     *,
     final_text: str | None = None,
     reason: str | None = None,
-) -> None:
-    """Save the draft with its decision. `final_text` is what the owner will send, if anything."""
+) -> int:
+    """Save the draft with its decision, and return its id.
 
+    `final_text` is what the owner will send, if anything.
+    """
     draft_id = store.add_draft(
         replace(
             draft,
@@ -38,3 +40,4 @@ def save_decision(
         final_text=make_safe(final_text) if final_text else None,
         reason=make_safe(reason) if reason else None,
     )
+    return draft_id
