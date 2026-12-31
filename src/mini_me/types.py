@@ -66,6 +66,13 @@ class Pair:
     split: Split = Split.TRAIN
     id: int | None = None  # set by the database
 
+    @property
+    def saved_id(self) -> int:
+        """The id of a pair read from the database."""
+        if self.id is None:
+            raise ValueError("This pair hasn't been saved yet")
+        return self.id
+
 
 @dataclass(frozen=True, kw_only=True)
 class Example:

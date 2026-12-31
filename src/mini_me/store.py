@@ -245,7 +245,7 @@ class Store:
     def add_draft(self, draft: Draft) -> int:
         """Store a draft and return its id."""
         with self._db:
-            return self._db.execute(
+            added = self._db.execute(
                 """INSERT INTO drafts (created_at, incoming, context, draft, model,
                        style_version, audience, example_ids, question)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -261,6 +261,8 @@ class Store:
                     draft.question,
                 ),
             ).lastrowid
+        assert added is not None  # always set after an insert
+        return added
 
     def get_decisions(
         self, audience: Audience, *, leave_out: str = ""

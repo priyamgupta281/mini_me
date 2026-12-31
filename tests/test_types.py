@@ -1,6 +1,10 @@
+from dataclasses import replace
 from datetime import UTC, datetime
 
-from mini_me.types import Audience, Draft, Example, Origin, Pair, Speaker, Status, Turn
+import pytest
+
+from mini_me.session import Chat, Desk
+from mini_me.types import Audience, Decision, Draft, Example, Origin, Pair, Speaker, Status, Turn
 
 TURN = Turn(speaker=Speaker.OTHER, text="secret words")
 PAIR = Pair(
@@ -30,3 +34,14 @@ def test_new_pairs_are_invented_and_unapproved():
 def test_printing_never_shows_message_text():
     for item in (TURN, PAIR, DRAFT, Example(pair=PAIR)):
         assert "secret" not in f"{item!r} {item}"
+
+
+def test_an_unsaved_pair_has_no_id_to_use():
+    assert replace(PAIR, id=3).saved_id == 3
+    with pytest.raises(ValueError, match="hasn't been saved"):
+        _ = PAIR.saved_id
+
+
+def test_deciding_without_a_draft_says_so():
+    with pytest.raises(ValueError, match="no draft"):
+        Desk.decide(None, Chat(Audience.FRIEND), Decision.ACCEPT)

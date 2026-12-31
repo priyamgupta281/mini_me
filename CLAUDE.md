@@ -30,6 +30,7 @@ uv run pytest                 unit tests, no Ollama needed
 uv run pytest -m ollama       live tests
 uv run ruff check .           lint
 uv run ruff format .          format
+uv run mypy                   check types
 ```
 
 ## Layout

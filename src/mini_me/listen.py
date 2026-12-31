@@ -47,7 +47,7 @@ def transcribe(model: Model, instructions: Instructions, recording: bytes) -> st
     return text
 
 
-def _ask(agent: Agent, request: str | list, *tries: ModelSettings) -> str:
+def _ask(agent: Agent[None, str], request: str | list, *tries: ModelSettings) -> str:
     """The first answer with words in it, or nothing.
 
     The model can run on without a word. At temperature 0 it does so every time for some sentences,

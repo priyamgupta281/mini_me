@@ -64,6 +64,7 @@ The code will be public. My chats never will be.
 | Settings | `pydantic-settings` with a `.env` file |
 | Tests and evals | `pytest`, `pydantic-evals` |
 | Lint and format | `ruff` |
+| Type checks | `mypy` |
 
 **Why no vector database:** a few thousand messages is small enough to search in memory. It also avoids SQLite extension problems on macOS. Revisit only if search becomes slow.
 
