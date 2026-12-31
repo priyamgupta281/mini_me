@@ -10,7 +10,6 @@ from pydantic import ValidationError
 
 from mini_me import chat
 from mini_me.config import CLOUD_WARNING, Settings
-from mini_me.contacts import ContactsError
 from mini_me.doctor import find_embed_problem, run_checks
 from mini_me.embed import EmbedError
 from mini_me.evals.report import evaluate
@@ -158,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("doctor", help="check the setup").set_defaults(run=doctor)
     chatting = commands.add_parser("chat", help="chat with the agent")
     chatting.add_argument(
-        "--to", choices=list(Audience), help="skip the name, and treat everyone as this"
+        "--to", choices=list(Audience), help="skip the question, and use this for every chat"
     )
     chatting.add_argument(
         "--sample",
@@ -177,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     replying = commands.add_parser("reply", help="draft a reply to a message you received")
     replying.add_argument(
-        "--to", choices=list(Audience), help="skip the name, and treat everyone as this"
+        "--to", choices=list(Audience), help="skip the question, and use this for every chat"
     )
     replying.set_defaults(run=start_reply)
     evaluating = commands.add_parser("eval", help="see which setup sounds most like you")
@@ -204,9 +203,6 @@ def main(argv: list[str] | None = None) -> int:
         print(CLOUD_WARNING, file=sys.stderr)
     try:
         return args.run(settings, args)
-    except ContactsError as error:
-        print(f"Problem in {settings.private_dir / 'contacts.txt'}: {error}", file=sys.stderr)
-        return 1
     except (sqlite3.Error, RuntimeError) as error:
         print(f"Database problem: {error}", file=sys.stderr)
         return 1

@@ -53,7 +53,7 @@ CREATE TABLE drafts (
     style_version TEXT NOT NULL,
     audience TEXT NOT NULL CHECK (audience IN ('friend', 'family', 'work')),
     example_ids TEXT NOT NULL,
-    person TEXT,
+    person TEXT, -- no longer used
     question TEXT
 ) STRICT;
 CREATE TABLE feedback (
@@ -247,8 +247,8 @@ class Store:
         with self._db:
             return self._db.execute(
                 """INSERT INTO drafts (created_at, incoming, context, draft, model,
-                       style_version, audience, example_ids, person, question)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                       style_version, audience, example_ids, question)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     draft.created_at.isoformat(),
                     draft.incoming,
@@ -258,7 +258,6 @@ class Store:
                     draft.style_version,
                     draft.audience,
                     json.dumps(draft.example_ids),
-                    draft.person,
                     draft.question,
                 ),
             ).lastrowid
@@ -274,25 +273,13 @@ class Store:
         )
         return [(row["draft"], Decision(row["decision"]), row["final_text"]) for row in rows]
 
-    def get_people(self) -> list[str]:
-        """Everyone with a saved decision, as they were saved."""
-        return [
-            row[0]
-            for row in self._db.execute(
-                "SELECT DISTINCT person FROM drafts WHERE person IS NOT NULL"
-            )
-        ]
-
-    def get_answers(
-        self, *, person: str | None = None, audience: Audience | None = None
-    ) -> list[Answer]:
-        """Decisions, newest first. Filters left out match everything."""
+    def get_answers(self, audience: Audience) -> list[Answer]:
+        """Decisions for this audience, newest first."""
         rows = self._db.execute(
             """SELECT incoming, final_text, question, created_at
                FROM drafts JOIN feedback ON draft_id = id
-               WHERE (? IS NULL OR person = ?) AND (? IS NULL OR audience = ?)
-               ORDER BY id DESC""",
-            (person, person, audience, audience),
+               WHERE audience = ? ORDER BY id DESC""",
+            (audience,),
         )
         return [
             Answer(

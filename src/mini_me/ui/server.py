@@ -19,10 +19,8 @@ from pydantic_ai.exceptions import AgentRunError
 
 from mini_me.clean import flags, tidy
 from mini_me.config import Settings
-from mini_me.contacts import ContactsError
 from mini_me.doctor import find_chat_problem
 from mini_me.draft import TooLongError
-from mini_me.identify import Person
 from mini_me.session import Chat, Desk, SetupError, needs_owner
 from mini_me.types import Audience, Decision, Speaker
 
@@ -56,7 +54,7 @@ class Office:
 
     def __init__(self, settings: Settings):
         self.settings = settings
-        self.chats = {audience: _new_chat(audience) for audience in Audience}
+        self.chats = {audience: Chat(audience) for audience in Audience}
         self._desk: Desk | None = None
 
     def desk(self) -> Desk:
@@ -70,7 +68,7 @@ class Office:
             self._desk.__exit__()
 
     def home(self) -> dict:
-        self.desk().contacts()  # its names are hidden when saving, so say now if it's broken
+        self.desk()  # so a setup problem shows now, not after a message
         return {audience: self.show(audience) for audience in Audience}
 
     def write(self, audience: Audience, text: str) -> dict:
@@ -92,7 +90,7 @@ class Office:
 
     def restart(self, audience: Audience) -> dict:
         """Forget what was said, before a message from someone else."""
-        self.chats[audience] = _new_chat(audience)
+        self.chats[audience] = Chat(audience)
         return self.show(audience)
 
     def show(self, audience: Audience) -> dict:
@@ -113,10 +111,6 @@ class Office:
         }
 
 
-def _new_chat(audience: Audience) -> Chat:
-    return Chat(Person(audience=audience, certain=True), shared=True)
-
-
 def build_app(settings: Settings) -> FastAPI:
     office = Office(settings)
     worker = ThreadPoolExecutor(max_workers=1)
@@ -127,8 +121,6 @@ def build_app(settings: Settings) -> FastAPI:
             return await asyncio.get_running_loop().run_in_executor(worker, task, *args)
         except SetupError as error:
             raise HTTPException(503, str(error)) from None
-        except ContactsError as error:
-            raise HTTPException(503, f"Problem in contacts.txt: {error}") from None
         except TooLongError:
             raise HTTPException(
                 422, "That message is too long for the model. Try a shorter part."

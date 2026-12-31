@@ -87,7 +87,6 @@ class Draft:
     created_at: datetime
     context: tuple[Turn, ...] = field(default=(), repr=False)
     example_ids: tuple[int, ...] = ()
-    person: str | None = field(default=None, repr=False)  # who asked, to find it again
     question: str | None = field(default=None, repr=False)  # fingerprint of the full message
     answered_at: datetime | None = None  # set when this is the owner's own earlier answer
     id: int | None = None  # set by the database

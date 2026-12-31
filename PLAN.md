@@ -165,7 +165,7 @@ Useful once there are too many approved examples to fit in one prompt. If there 
 
 ### M7. Who it's from
 
-Added after the original plan, at the owner's request.
+Added after the original plan, at the owner's request. Later removed (B.6 in TASK.md): you now pick friend, family or work.
 
 | Wave | Task | Files | Needs |
 |---|---|---|---|

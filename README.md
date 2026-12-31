@@ -51,7 +51,7 @@ uv run mini_me chat
 
 Type as if you were a friend writing to you, one line per message, and it replies as you. Where only you know the answer, it leaves a placeholder such as `[need: do you want to go?]`. It can still guess wrongly, so read every reply. `/new` starts over, `/exit` quits, and nothing is saved.
 
-It first asks who you're writing as. See [Who it's from](#who-its-from).
+It first asks whether you're writing as a friend, family or work. See [Friend, family or work](#friend-family-or-work).
 
 ## What goes in `private/`
 
@@ -64,8 +64,7 @@ mkdir -p private
 | File | What you put in it | Details |
 |---|---|---|
 | `agent.md` | Your rules and how you write | [Make it yours](#make-it-yours) |
-| `contacts.txt` | Who is a friend, family or work | [Who it's from](#who-its-from) |
-| `names.txt` | Other names to hide in examples | [Example chats](#example-chats) |
+| `names.txt` | Names to hide in saved examples and replies | [Example chats](#example-chats) |
 | `my-chats.txt`, or any name | Example chats to import | [Example chats](#example-chats) |
 
 All are optional, but replies only sound like you once `agent.md` is filled in. `mini_me` adds its own database and test scores to the same folder.
@@ -109,7 +108,7 @@ Import a `.txt` or `.jsonl` file where each conversation is one line of JSON, an
 
 `assistant` is you. An example counts as real only if `source` says `real` or `observed`.
 
-First, list the names you want hidden in `private/names.txt`, one per line. People in `private/contacts.txt` are hidden too. Phone numbers, emails, links, UPI IDs and long account numbers are hidden automatically. Replies that seem to contain a password or code are left out.
+First, list the names you want hidden in `private/names.txt`, one per line. They're hidden in imported examples and in the replies you save. Leave out words such as Mom or Bhai, or they'll be hidden everywhere too. Phone numbers, emails, links, UPI IDs and long account numbers are hidden automatically. Replies that seem to contain a password or code are left out.
 
 ```bash
 uv run mini_me import private/my-chats.txt
@@ -129,31 +128,21 @@ Masking misses some things, such as street addresses and names you didn't list, 
 uv run mini_me reply
 ```
 
-Say who it's from, then paste a message you received and press Enter on an empty line. `mini_me` writes a draft using your style and the approved examples most like that message, up to 8, for that audience (`friend`, `family` or `work`). Then choose:
+Type `friend`, `family` or `work`, then paste a message you received and press Enter on an empty line. `mini_me` writes a draft using your style and the approved examples most like that message, up to 8, for that audience. Then choose:
 
 - `a` accept it as it is
 - `e` edit: type your own version
 - `x` reject it, with a reason if you like
 
-Each decision is saved in `private/`, with personal details hidden the same way as in an import. Nothing is sent: you copy the reply yourself. If a draft has a `[need: ...]` placeholder, you have to edit it. When the same person asks that again, in the same or other words, `mini_me` suggests your earlier answer with its date, and you still decide. Reject it if it's no longer true. If you type a name much like one you already use, it asks whether you meant that one. It remembers the chat as you go, so type `/new` before a message from someone else.
+Each decision is saved in `private/`, with personal details hidden the same way as in an import. Nothing is sent: you copy the reply yourself. If a draft has a `[need: ...]` placeholder, you have to edit it. When you're asked that again, in the same or other words, `mini_me` suggests your earlier answer with its date, and you still decide. Answers are shared within friend, family or work, so one you gave a friend can come up for another friend. Reject it if it isn't right this time. It remembers the chat as you go, so type `/new` before a message from someone else.
 
-### Who it's from
+### Friend, family or work
 
-This is for the terminal commands. In the chat page, you pick Friend, Family or Work yourself.
+`reply` and `chat` ask this at the start of each chat. In the chat page, you pick it at the top.
 
-List people in `private/contacts.txt`, one per line, as `friend`, `family` or `work`:
+Type `/to friend`, `/to family` or `/to work` at any time to change it. In `reply`, that also rewrites the draft in front of you.
 
-```text
-Asha = friend
-Mom = family
-Ravi = work
-```
-
-Type a name and `mini_me` looks it up. If it isn't there, or you press Enter to skip, the local model judges from the tone of their messages, and tells you what it decided. It can be wrong, above all with short messages.
-
-Type `/to friend`, `/to family` or `/to work` at any time to set it yourself. In `reply`, that also rewrites the draft in front of you and saves the person to your contacts. A guess is never saved on its own.
-
-To skip the name and treat everyone the same, add `--to friend`, `--to family` or `--to work` to the command.
+To skip the question, add `--to friend`, `--to family` or `--to work` to the command.
 
 Newly approved examples are picked up each time `reply` starts. To prepare them ahead of time, run `uv run mini_me index`, which prints counts only.
 

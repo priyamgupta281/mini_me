@@ -37,7 +37,7 @@ def model(monkeypatch):
     monkeypatch.setattr(doctor, "fetch_models", lambda settings: [{"name": "gemma4:12b"}])
     monkeypatch.setattr(session, "get_model", lambda settings: FunctionModel(model))
     Path("private").mkdir()
-    Path("private/contacts.txt").write_text("Ravi = work\nAsha = friend\n")
+    Path("private/names.txt").write_text("Ravi\nAsha\n")
     return model
 
 
@@ -161,12 +161,6 @@ def test_the_page_loads_and_explains_when_ollama_is_off(client, monkeypatch):
     assert "open the Ollama app" in response.json()["detail"]
     monkeypatch.setattr(doctor, "fetch_models", lambda settings: [{"name": "gemma4:12b"}])
     assert client.get("/api/home").status_code == 200  # a reload is enough once it's on
-
-
-def test_a_broken_contacts_file_names_the_line(client):
-    Path("private/contacts.txt").write_text("Secret\n")
-    detail = client.get("/api/home").json()["detail"]
-    assert "Line 1:" in detail and "Secret" not in detail
 
 
 @pytest.mark.parametrize(

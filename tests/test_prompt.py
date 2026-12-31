@@ -84,6 +84,11 @@ def test_the_rules_must_say_once_where_the_style_goes(load, rules):
         load(f"## Rules\n{rules}\n## Everyone\n- Tone: dry\n")
 
 
+def test_a_guess_section_from_an_older_copy_is_ignored(load):
+    before, after = load(FILE), load(FILE + "## Guess\nSay who it is.\n")
+    assert after == before
+
+
 def test_an_audience_with_no_style_at_all_is_refused(load):
     instructions = load("## Rules\n{style}\n## Everyone\n- Tone:\n## Work\n- Tone: formal\n")
     with pytest.raises(PromptError, match="Everyone or Friend"):
