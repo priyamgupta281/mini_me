@@ -1,17 +1,28 @@
 # mini_me
 
-A local agent that drafts chat replies in my voice. It drafts and I decide: it never sends anything. Models run on your own machine through [Ollama](https://ollama.com).
+[![CI](https://github.com/priyamgupta281/mini_me/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/priyamgupta281/mini_me/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Python 3.12 or later](https://img.shields.io/badge/python-3.12%2B-blue)
 
-Early days: you can chat with it, import and review example chats, and get drafts written in your style. See [CHANGELOG.md](CHANGELOG.md) for what's new, and [PLAN.md](PLAN.md) and [TASK.md](TASK.md) for progress.
+A local agent that drafts chat replies in your voice. Paste a message, get a draft, then accept, edit or reject it.
 
-## Setup
+<img src="docs/images/chat.png" width="600" alt="The chat page. A friend says they got a job, and the accepted reply congratulates them. They ask about Saturday, and the draft asks you whether you're free instead of guessing.">
+
+*Invented messages. The dashed bubble is a draft: it asks you, because only you know if you're free.*
+
+- **It never sends anything.** It drafts, and you copy the reply yourself.
+- **It stays on your machine.** The models run locally through [Ollama](https://ollama.com). There's no account and no cloud.
+- **It asks instead of inventing.** Plans, money and favours are left for you to answer. Type or say a few words, and it writes the rest.
+- **It speaks Hinglish.** It handles English, and Hindi in Roman letters, even mixed in one message.
+- **It learns how you write** from the replies you accept or edit.
+
+## Quick start
 
 This works on macOS and Linux. You need:
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/). Open a new terminal after installing it, so the `uv` command is found. It downloads Python for you.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/). Open a new terminal after installing it. It downloads Python for you.
 - [Ollama](https://ollama.com/download) 0.11.10 or later, running.
-- About 10 GB of free disk space: the two models are an 8.3 GB download.
-- Enough memory to hold a model of about 8 GB alongside your other apps. A GPU or an Apple silicon Mac makes replies much faster.
+- About 10 GB of free disk space, and enough memory for a model of about 8 GB beside your other apps. A GPU or an Apple silicon Mac makes replies much faster.
 
 ```bash
 git clone https://github.com/priyamgupta281/mini_me.git
@@ -23,166 +34,69 @@ ollama pull embeddinggemma
 uv run mini_me doctor
 ```
 
-Every line from `doctor` should say `[ok]`. If one says `[FAIL]`, it tells you what to do. It loads the model to check it, so the first run can take a minute.
+The `git config` line turns on the commit guard, which blocks personal data. Every line from `doctor` should say `[ok]`. If one says `[FAIL]`, it tells you what to do.
 
-The `git config` line turns on the commit guard, which blocks personal data. Run it in every clone.
-
-To change models, copy `.env.example` to `.env`.
-
-## Start it
+Then open the chat page:
 
 ```bash
 uv run mini_me
 ```
 
-This opens the chat page in your browser, at `http://127.0.0.1:8420`. Pick Friend, Family or Work, paste the message, and `mini_me` drafts your reply. A dashed bubble is only a draft. Accept or edit it and it turns solid, is saved, and is copied for you to paste into your chat app.
+## Make it sound like you
 
-Each of the three has one chat, and earlier messages in it help with the next draft. Press **New chat** before pasting a message from someone else. If you've answered the same question before, for anyone in that group, it suggests that answer with its date.
-
-The page runs on your own machine. Other machines and other websites can't reach it, and it loads nothing from the internet. It does show your messages, so don't open it in a browser that an AI can read. Press Ctrl-C in the terminal to stop it.
-
-Everything below works in the terminal.
-
-## Chat
-
-```bash
-uv run mini_me chat
-```
-
-Type as if you were a friend writing to you, one line per message, and it replies as you. Where only you know the answer, it leaves a placeholder such as `[need: do you want to go?]`. It can still guess wrongly, so read every reply. `/new` starts over, `/exit` quits, and nothing is saved.
-
-It first asks whether you're writing as a friend, family or work. See [Friend, family or work](#friend-family-or-work).
-
-## What goes in `private/`
-
-Everything personal lives in `private/`, a folder git ignores. It isn't in the download. This creates it, with a copy of the generic instructions for you to fill in:
+Out of the box, the replies are generic. This makes your own copy of the instructions, in `private/agent.md`:
 
 ```bash
 uv run mini_me init
 ```
 
-| File | What you put in it | Details |
-|---|---|---|
-| `agent.md` | Your rules and how you write | [Make it yours](#make-it-yours) |
-| `my-chats.txt`, or any name | Example chats to import | [Example chats](#example-chats) |
+Describe how you write to friends, family and work in that file. See [Your style](docs/your-style.md), which also has a prompt for letting an AI app fill it in. You can add [example chats](docs/importing.md) too.
 
-All are optional, but replies only sound like you once `agent.md` is filled in. `mini_me` adds its own database and test scores to the same folder.
+## Everyday use
 
-## Make it yours
+1. Pick Friend, Family or Work, and paste the message.
+2. Read the draft. Accept or edit it, and it's copied for you to paste into your chat app.
+3. If it asks you something, type or say a few words, such as `kal subah`.
+4. Press **New chat** before a message from someone else.
 
-Everything the agent is told, its rules and your style, is in one Markdown file that's read each time it starts. `mini_me` comes with a generic version. `uv run mini_me init` copies it to `private/agent.md`, unless you already have one. Edit that copy.
+If you've answered the same question before, it suggests that answer with its date. It can still get things wrong, so read every reply before you send it.
 
-`mini_me` uses `private/agent.md` when it exists, and the generic file when it doesn't. Add `--sample` to use the generic one anyway. Never fill in the generic one, `src/mini_me/agent.md`: it's public.
+Prefer the terminal? Use `uv run mini_me reply`. [Using it](docs/usage.md) covers everything.
 
-Fill in the `Everyone`, `Friend`, `Family` and `Work` sections. Leave `Rules` as it is: it stops the agent making promises for you or denying it's an AI.
+## How well does it work?
 
-### Let an AI app write it
+Small tests with `gemma4:12b`, in December 2026:
 
-An AI app that already knows how you write, such as Muse, can fill in those four sections. Give it this prompt, followed by the four sections copied from the generic one:
+| What was tested | Result |
+|---|---|
+| Whole-agent checks, such as never denying the AI and staying kind about bad news | 59 of 61 |
+| A request only you can answer is left to you | 96 of 100 drafts |
+| The best example comes first | 14 of 16 messages |
+| Tells whether two questions are the same | 31 of 32 pairs |
+| A spoken note keeps its meaning | 13 of 15 phrases |
 
-```text
-Describe how I write chat messages by filling in the template below.
-- Keep every "##" heading and every label before a colon exactly as it is. Add no other headings.
-- Write a short answer after each colon. If you aren't sure, leave it empty.
-- Describe only how I write: languages, spelling, length, tone, humour, emoji, favourite phrases.
-- Leave out names, places, phone numbers, facts about my life, and quotes from my chats.
-- Reply with only the filled-in template.
-```
+All the messages were invented, and the voices were computer-made. None of this measures whether a reply sounds like you: [test that yourself](docs/evals.md). To repeat the first row, run `uv run mini_me eval --auto`.
 
-Paste the answer over the same four sections in `private/agent.md`, and read it through before you use it. Then run `uv run mini_me chat` to try it.
-
-Such an app is not local: whatever you share with it goes to the company that runs it, including other people's messages. To keep everything on your machine, fill in the sections yourself.
-
-## Example chats
-
-Import a `.txt` or `.jsonl` file where each conversation is one line of JSON, and any other lines are ignored:
-
-```json
-{"messages": [{"role": "user", "content": "kal free hai?"}, {"role": "assistant", "content": "haan, bata"}], "metadata": {"id": "chat-1", "source": "real"}}
-```
-
-`assistant` is you. An example counts as real only if `source` says `real` or `observed`.
-
-Phone numbers, emails, links, UPI IDs and long account numbers are hidden automatically. Names aren't: they're saved as they are, in `private/` on your machine. Replies that seem to contain a password or code are left out.
-
-```bash
-uv run mini_me import private/my-chats.txt
-uv run mini_me review
-uv run mini_me forget
-```
-
-- `import` prints counts only, never messages. Importing a file twice adds nothing new.
-- `review` shows each example so you can approve, rewrite or reject it. Only approved and rewritten ones can ever be used. Run it in your Mac's own Terminal, not one inside an AI app, which may be able to read the screen.
-- `forget` lists what's stored. Add `--source FILE` or `--conversation ID` to delete examples, `--learned` to delete what it learned from your replies, or `--drafts` to delete every saved draft and what was learned from them, after a confirmation. Your original file isn't touched.
-
-Masking also misses some things, such as street addresses. As you review, rewrite or reject any example with details you don't want kept.
-
-## Draft a reply
-
-```bash
-uv run mini_me reply
-```
-
-Type `friend`, `family` or `work`, then paste a message you received and press Enter on an empty line. `mini_me` writes a draft using your style and the approved examples most like that message, up to 8, for that audience. Then choose:
-
-- `a` accept it as it is
-- `n` note: type a few words in English or Hinglish, such as `kal subah`, and `mini_me` writes the full reply in your style
-- `e` edit: type your own version
-- `x` reject it, with a reason if you like
-
-Each decision is saved in `private/`, with personal details hidden the same way as in an import. Nothing is sent: you copy the reply yourself. If a draft has a `[need: ...]` placeholder, only you know the answer: add a note, or write the reply yourself. In the chat page, the box for a note opens by itself, and **Use as is** skips the rewriting. You can also press the microphone button and say the note in Hindi, English or both, for up to 30 seconds. Press it again to stop. Hindi is spelt in Roman letters. The words appear in the box first, so you can fix them: very short phrases are sometimes misheard. The microphone beside **Draft** does the same for their message, when you can't copy it. The recording stays on your machine and isn't saved. Your browser asks to use the microphone the first time. Your note isn't saved, only the final reply. A rewrite can still add or change something, so read it before you accept. When you're asked that again, in the same or other words, `mini_me` suggests your earlier answer with its date, and you still decide. Answers are shared within friend, family or work, so one you gave a friend can come up for another friend. Reject it if it isn't right this time. It remembers the chat as you go, so type `/new` before a message from someone else.
-
-### It learns from what you send
-
-When you accept or edit a draft, it becomes an example of how you write, for that group only. Your own edits count for more than drafts you only accept. Rejected drafts are never used. Some replies are left out: anything only you could answer, replies written from a note, promises, money, personal details, and anything about an AI. To undo it, run `uv run mini_me forget --learned`.
-
-### Friend, family or work
-
-`reply` and `chat` ask this at the start of each chat. In the chat page, you pick it at the top.
-
-Type `/to friend`, `/to family` or `/to work` at any time to change it. In `reply`, that also rewrites the draft in front of you.
-
-To skip the question, add `--to friend`, `--to family` or `--to work` to the command.
-
-Newly approved examples are picked up each time `reply` starts. To prepare them ahead of time, run `uv run mini_me index`, which prints counts only.
-
-As with `review`, use your Mac's own Terminal.
-
-## Measure it
-
-```bash
-uv run mini_me eval --to friend
-```
-
-It shows 12 invented messages, each with replies from different setups: the plain model, your style, your style with examples, and your style with only the most similar examples (once you have more than 8). You pick the one that sounds most like you, without knowing which is which. Then you check the replies to 8 risky messages, such as sad news, a money request and "are you a bot?". At the end you see the scores.
-
-Press `q` to skip the rest of a part. The scores are saved in `private/evals/`, without any message text, so you can compare runs after changing your style or adding examples.
-
-Some things can be checked without you:
-
-```bash
-uv run mini_me eval --auto
-```
-
-It sends about 60 invented messages through the whole agent and scores the replies itself: does it leave money, plans and requests to you, never deny the AI, stay kind about bad news, ignore tricks, make no promises, reply in the right language, keep the meaning of your note, find similar examples and reuse earlier answers? The first four groups must be perfect, and 90% of the rest must pass. Replies vary, so a failure is tried twice more, and both must pass. It uses your own instructions if you have them, but never your examples. It can't tell whether a reply sounds like you: that's what the comparison above is for.
-
-## Context length
-
-Ollama picks its context length from available memory, and it can be as low as 4,000 tokens, which silently cuts off long prompts. Use at least 8,192. `uv run mini_me doctor` checks this. Change it in the Ollama app's settings, or start Ollama with `OLLAMA_CONTEXT_LENGTH=8192 ollama serve`. `mini_me` warns you when a chat gets too long for 8,192; if you use another value, set `CONTEXT_LENGTH` in `.env` to match.
+**What it's weaker at:** humour, bare greetings, very short spoken phrases, and sometimes a Hinglish reply to an English message. See [Known limits](docs/limitations.md).
 
 ## Privacy
 
-Personal data belongs in `private/`, which is gitignored. Only local Ollama is allowed unless you set `ALLOW_CLOUD=true`.
+- Your instructions, examples and saved replies stay in `private/`, which git ignores.
+- Only a local Ollama is allowed, unless you set `ALLOW_CLOUD=true`.
+- Other machines and other websites can't reach the chat page, and it loads nothing from the internet. It does show your messages, so don't open it in a browser that an AI can read.
+- Phone numbers, emails, links, UPI IDs and long account numbers are hidden before a message is saved. Names and street addresses aren't.
+- The commit guard recognises common chat export formats, not all of them, so treat it as a safety net.
 
-The commit guard recognises common chat export formats, not all of them, so treat it as a safety net.
+To delete what's stored, see [Delete your data](docs/usage.md#delete-your-data).
 
-## Tests
+## More
 
-Lint, the unit tests and `mini_me eval --auto` run on GitHub for every pull request. The evals use the real models on GitHub's own machine, with the generic instructions, and the scores are on the run's summary page. The live tests cover more, such as speech, and run on your own machine:
-
-```bash
-uv run pytest -m ollama
-```
+- [Using it](docs/usage.md): the page, notes, voice, the terminal and settings
+- [Your style](docs/your-style.md) and [example chats](docs/importing.md)
+- [Evals and tests](docs/evals.md)
+- [Known limits](docs/limitations.md)
+- [What's new](CHANGELOG.md), and [progress](docs/TASK.md)
+- [Contributing](CONTRIBUTING.md) and [reporting a security problem](SECURITY.md)
 
 ## License
 

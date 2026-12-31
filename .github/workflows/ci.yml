@@ -15,10 +15,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
-    name: tests  # the rule on main requires this name
-    runs-on: ubuntu-latest
+  checks:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -37,3 +44,12 @@ jobs:
           uv pip install --python installed dist/*.whl
           installed/bin/mini_me init
           test -s private/agent.md
+
+  tests:
+    name: tests  # the rule on main requires this name
+    needs: checks
+    if: always()  # a skipped job would count as passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.checks.result }}" = success

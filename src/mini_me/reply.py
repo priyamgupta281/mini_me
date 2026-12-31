@@ -20,7 +20,7 @@ except ImportError:  # not on Windows
 
 INTRO = """\
 Paste a message you received, then press Enter on an empty line. You get a draft to accept, edit
-or reject. Your decision is saved on this Mac. Nothing is sent: you copy the reply yourself.
+or reject. Your decision is saved on this computer. Nothing is sent: you copy the reply yourself.
 /new starts a new chat, /to family (or friend, work) corrects who it's for, /exit quits."""
 KEYS = """\
 a accept   n note   e edit   x reject   q quit without saving this one

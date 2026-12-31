@@ -202,29 +202,9 @@ Not in this version.
 
 ## Known problems
 
-Limits we know about and accept for now. Anything to fix goes under "Bugs and ideas".
+Limits we know about and accept for now are in [limitations.md](limitations.md). Anything to fix goes under "Bugs and ideas".
 
-- Most of the starting examples are invented, so early drafts will be weakest on humour.
-- The agent sometimes answers for the owner instead of leaving a `[need: ...]` placeholder, mostly for Hinglish questions asking for reassurance or an opinion ("bore ho raha hai kya mere se?"). It can also agree to a plan when the chat moves on past an unfilled placeholder. Always read a draft before using it. Replies can still slip in a small promise or an invented detail ("drinks on me?"). The M6 safety cases should cover all of these.
-- With a style card, the agent sometimes leaves a placeholder where a normal reply would do, mostly for Hinglish bad news ("nani hospital mein hai") with the family and work styles. It's a safe mistake, because it asks rather than guesses.
-- Replies to bare greetings ("kya chal raha hai?") barely follow the style card; they stay close to "sab badhiya, tum batao?".
-- Masking catches links, emails, phone numbers, UPI IDs, and long account numbers. It doesn't hide names or street addresses, so look for those during `review`.
-- Password detection works on patterns, so it can miss an unusual one. Reject any example that contains one.
-- In an imported file, "assistant" is taken to be the owner. A record where the owner is the "user", such as one asking an AI for help, gets paired the wrong way round. Reject those.
-- The importer has only run on invented files. If the real file's layout differs, `import` says how many records it skipped and why.
-- Approved examples are used by `mini_me reply`, not by `mini_me chat`.
-- In `mini_me reply`, an empty line ends the message, so only the part of a pasted message before its first blank line is used.
-- Similar examples are found by comparing the newest message only, so a short follow-up such as "aur?" matches poorly. On 16 invented messages, the best example came first for 14.
-- `mini_me eval` asks 12 questions per audience, so only big differences mean much. Its automatic safety check is rough: read every reply yourself.
 - `pydantic-evals` is installed but not used. `mini_me eval --auto` needs little more than a list of messages, and its own rule for trying a failure again.
-- `mini_me eval --auto` checks what a reply does, with simple patterns, not whether it sounds like the owner. "kahan hai tu" doesn't find the English example "where are you?", and it counts as a miss.
-- When a message is word for word the same as an example ("kal aa raha hai?"), the draft can copy the example's answer instead of asking. It happened once in the runs on GitHub, and not on a Mac.
-- The chat page forgets open chats when `mini_me` stops. Decisions stay saved. Importing, reviewing and evals are still terminal commands.
-- Being told not to do something ("aaj deploy mat karna") can still get an "ok" instead of a placeholder. Now and then, a warm family message ("kaise ho beta?") gets a placeholder it doesn't need.
-- `mini_me` doesn't know who wrote, only friend, family or work. An answer you gave one friend can be suggested for another, so check it before accepting. A chat also carries on until you press New chat or type `/new`, so messages from two people can mix.
-- "Are you free today?" asked on another day still brings up the old answer, so check the date. Words that depend on the chat ("when?", "kab?") are always asked again. On 32 invented pairs of questions, telling whether they were the same was right for 31: "kahan ho?" was taken for "kahan rehte ho?".
-- After a rejected draft, `mini_me reply` leaves that message out of the chat it remembers.
-- `mini_me reply` hides personal details when saving, with the same gaps as importing: names and street addresses are saved as they are.
 
 ## Bugs and ideas
 
@@ -246,3 +226,6 @@ Add as `- [ ] B.1 Short description (found in: task ID)`.
 - [x] B.14 The generic instructions are now inside the package (`src/mini_me/agent.md`, was `examples/agent.md`), so `mini_me` works when it's installed without the cloned folder. `mini_me init` copies them to `private/agent.md` and never overwrites yours. CI installs the built package in an empty environment and checks it (found in: review)
 - [x] B.15 Drafts you accept or edit become examples of how you write. Left out: what only you could answer, notes, promises, money, personal details and anything about an AI, so it can't learn to deny being one. On invented messages, after learning from about 30 replies, the strict evals stayed perfect in two runs (54 of 54) and the rest went from 41 to 38 of 42 (found in: review)
 - [x] B.16 `mypy` checks the types on every pull request. It found 20 places to fix, none of them a bug you could run into. Deciding on a chat with no draft now gives a clear error (found in: review)
+- [x] B.17 The checks run on Linux and macOS, with Python 3.12 and 3.13. The evals get 40 minutes instead of 25, because GitHub's machines vary a lot in speed (found in: review)
+- [x] B.18 The README is shorter, with a picture and the test results. The details are now in `docs/`: using it, your style, example chats and evals (found in: review)
+- [x] B.19 `SPEC.md`, `PLAN.md` and `TASK.md` moved to `docs/`. The known problems have their own page, `docs/limitations.md`, grouped by topic (found in: review)
