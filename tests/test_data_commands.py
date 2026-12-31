@@ -124,7 +124,7 @@ def test_review_shows_nothing_until_enter_is_pressed(answer, capsys):
     answer(KeyboardInterrupt())
     assert main(["review"]) == 0
     output = capsys.readouterr().out
-    assert "own Terminal app" in output
+    assert "own terminal app" in output
     assert "plan" not in output
 
 
