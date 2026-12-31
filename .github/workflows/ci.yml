@@ -1,5 +1,5 @@
-# Runs on every pull request. The live tests (pytest -m ollama) need a local model, so run those
-# on your own machine.
+# Runs on every pull request. evals.yml checks the replies. The live tests (pytest -m ollama) need
+# a local model, so run those on your own machine.
 name: CI
 
 on:

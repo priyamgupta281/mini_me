@@ -12,6 +12,7 @@ from mini_me import chat
 from mini_me.config import CLOUD_WARNING, Settings
 from mini_me.doctor import find_embed_problem, run_checks
 from mini_me.embed import EmbedError
+from mini_me.evals import auto
 from mini_me.evals.report import evaluate
 from mini_me.importers import import_file
 from mini_me.reply import reply
@@ -127,6 +128,8 @@ def start_ui(settings: Settings, options: argparse.Namespace) -> int:
 
 
 def start_eval(settings: Settings, options: argparse.Namespace) -> int:
+    if options.auto:
+        return auto.evaluate(settings, options.auto)
     return evaluate(settings, Audience(options.to))
 
 
@@ -179,6 +182,13 @@ def main(argv: list[str] | None = None) -> int:
     evaluating = commands.add_parser("eval", help="see which setup sounds most like you")
     evaluating.add_argument(
         "--to", choices=list(Audience), default=Audience.FRIEND, help="who you're writing to"
+    )
+    evaluating.add_argument(
+        "--auto",
+        nargs="?",
+        const="all",
+        choices=["all", "strict", "rest"],
+        help="checks that score themselves: all, the strict ones (no failures), or the rest",
     )
     evaluating.set_defaults(run=start_eval)
     forgetting = commands.add_parser("forget", help="delete imported examples or saved drafts")
