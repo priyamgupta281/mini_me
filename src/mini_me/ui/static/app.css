@@ -56,6 +56,9 @@ textarea.note { grid-column: 1; resize: vertical; }
 .draft .about, .draft .look { grid-column: 1; margin: 0; font-size: 13px; color: var(--soft); text-align: right; }
 .draft .look { color: var(--alert); }
 .actions { grid-column: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.mic { flex: none; width: 42px; height: 42px; padding: 0; display: inline-grid; place-items: center; }
+.mic::before { content: ""; width: 20px; height: 20px; background: currentColor; mask: url("/static/mic.svg") center / contain no-repeat; }
+.mic.live::before { mask-image: url("/static/stop.svg"); }
 .live { background: var(--alert); border-color: var(--alert); color: var(--page); font-weight: 600; }
 .thinking { display: inline-flex; gap: 6px; padding: 16px 18px; }
 .thinking i { width: 8px; height: 8px; border-radius: 50%; background: var(--ghost-line); animation: hop 1s infinite; }
@@ -75,7 +78,5 @@ textarea.note { grid-column: 1; resize: vertical; }
   #kind { order: 1; width: 100%; }
   #kind button { flex: 1; }
   .bubble, .draft { max-width: 90%; width: auto; }
-  #compose { flex-wrap: wrap; justify-content: flex-end; }
-  #compose textarea { flex: 1 0 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

@@ -128,6 +128,13 @@ async function decide(decision, text = "") {
 
 // --- speaking
 
+// Shows the button as "Speak" or "Stop". The icon comes from app.css, and the word is for tooltips and screen readers.
+function setMicrophone(element, name) {
+  element.title = name;
+  element.setAttribute("aria-label", name);
+  element.classList.toggle("live", name === "Stop");
+}
+
 // Turns the microphone on, and calls `started`. Resolves once it's off, to a WAV file, or to null if
 // it was cancelled.
 async function record(started) {
@@ -191,8 +198,7 @@ async function speak(microphone, box, add) {
     asking = false;
     if (!box.isConnected) { recording.cancel(); return; } // they moved on while it was asking
     microphone.disabled = false;
-    microphone.textContent = "Stop";
-    microphone.classList.add("live");
+    setMicrophone(microphone, "Stop");
     box.placeholder = "Listening…";
   };
   let failure;
@@ -212,8 +218,7 @@ const join = (before, text) => [before?.trim(), text].filter(Boolean).join(" ");
 
 function draw() {
   recording?.cancel(); // its button is about to go, or its chat isn't on screen
-  $("speak").textContent = "Speak";
-  $("speak").classList.remove("live");
+  setMicrophone($("speak"), "Speak");
   $("message").placeholder = "Paste their message";
   $("kind").replaceChildren(...KINDS.map((name) => {
     const element = button(name, () => show(name), name);
@@ -305,10 +310,11 @@ function drawDraft(draft) {
         writeFromNote(box.value);
       }
     };
-    const microphone = button("Speak", async () => {
+    const microphone = button("", async () => {
       await speak(microphone, box, (text) => { chat.note = join(chat.note, text); });
       document.querySelector(".note")?.focus();
-    });
+    }, "mic");
+    setMicrophone(microphone, "Speak");
     actions.before(box);
     actions.replaceChildren(
       blank ? button("Reject", () => decide("reject"), "quiet")
