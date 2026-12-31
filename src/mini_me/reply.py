@@ -8,7 +8,7 @@ from mini_me.clean import flags, tidy
 from mini_me.config import Settings
 from mini_me.doctor import find_chat_problem
 from mini_me.draft import TooLongError
-from mini_me.identify import Person, ask_who, read_change
+from mini_me.identify import ask_audience, read_change
 from mini_me.review import WARNING
 from mini_me.session import Chat, Desk, SetupError, needs_owner
 from mini_me.types import Audience, Decision
@@ -21,15 +21,14 @@ except ImportError:  # not on Windows
 INTRO = """\
 Paste a message you received, then press Enter on an empty line. You get a draft to accept, edit
 or reject. Your decision is saved on this Mac. Nothing is sent: you copy the reply yourself.
-/new switches to another person, /to family (or friend, work) corrects who it is, /exit quits."""
+/new starts a new chat, /to family (or friend, work) corrects who it's for, /exit quits."""
 KEYS = """\
 a accept   e edit   x reject   q quit without saving this one
 /to friend, /to family or /to work writes it again for them"""
-WHO = "\nWho is it from? Type a name, or press Enter to skip: "
 
 
 def reply(settings: Settings, audience: Audience | None) -> int:
-    """With an audience, everyone is treated as that. Without one, it's worked out per person."""
+    """Without an audience, it asks at the start of each chat."""
     try:
         desk = Desk(settings, audience)
     except SetupError as error:
@@ -46,13 +45,13 @@ def reply(settings: Settings, audience: Audience | None) -> int:
 
 
 def _talk(desk: Desk, audience: Audience | None) -> None:
-    chat = _start(desk, audience)
+    chat = _start(audience)
     while (incoming := _read("them> ")) != "/exit":
         if incoming == "/new":
             print("Started a new chat.")
-            chat = _start(desk, audience)
+            chat = _start(audience)
         elif change := read_change(incoming):
-            _correct(desk, chat, change)
+            _set_audience(chat, change)
         elif incoming:
             try:
                 _answer(desk, chat, incoming)
@@ -64,26 +63,21 @@ def _talk(desk: Desk, audience: Audience | None) -> None:
                 print(reason or "The model gave no usable reply. Try again.", file=sys.stderr)
 
 
-def _start(desk: Desk, audience: Audience | None) -> Chat:
-    if audience:
-        print(f"Writing to: {audience}.")
-        return Chat(Person(audience=audience, certain=True))
-    return Chat(ask_who(desk.contacts(), WHO, desk.past_people()))
+def _start(audience: Audience | None) -> Chat:
+    chat = Chat(audience or ask_audience())
+    print(f"Writing to: {chat.audience}.")
+    return chat
 
 
-def _correct(desk: Desk, chat: Chat, audience: Audience) -> None:
-    saved = desk.correct(chat, audience)
-    print(
-        f"Saved in {desk.contacts().path} as {audience}." if saved else f"Writing to: {audience}."
-    )
+def _set_audience(chat: Chat, audience: Audience) -> None:
+    chat.audience = audience
+    print(f"Writing to: {audience}.")
 
 
 def _answer(desk: Desk, chat: Chat, incoming: str) -> None:
     """Draft, and draft again for as long as the owner corrects who it's for."""
     while True:
         draft = desk.write(chat, incoming)
-        if chat.person.note:
-            print(chat.person.note)
         used = len(draft.example_ids)
         if draft.answered_at:
             day = f"{draft.answered_at.astimezone():%d %B %Y}"
@@ -98,7 +92,7 @@ def _answer(desk: Desk, chat: Chat, incoming: str) -> None:
         change = _decide(desk, chat)
         if not change:
             return
-        _correct(desk, chat, change)
+        _set_audience(chat, change)
 
 
 def _decide(desk: Desk, chat: Chat) -> Audience | None:

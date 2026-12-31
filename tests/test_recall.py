@@ -1,4 +1,4 @@
-"""Suggesting the owner's earlier answer when the same person asks again. Invented messages only."""
+"""Suggesting the owner's earlier answer when a question is asked again. Invented messages only."""
 
 from datetime import date
 from pathlib import Path
@@ -10,7 +10,6 @@ from pydantic_ai.models.function import FunctionModel
 
 from mini_me import doctor, recall, session
 from mini_me.config import Settings
-from mini_me.identify import Person
 from mini_me.prompt import EXAMPLE, load_instructions
 from mini_me.recall import EARLIER
 from mini_me.session import Chat, Desk
@@ -65,12 +64,12 @@ def search(desk, monkeypatch):
     return close
 
 
-def chat(name="Asha"):
-    return Chat(Person(name, Audience.FRIEND, certain=True))
+def chat(audience=Audience.FRIEND):
+    return Chat(audience)
 
 
-def answer(desk, message=QUESTION, text=ANSWER, who=None, decision=Decision.EDIT):
-    who = who or chat()
+def answer(desk, message=QUESTION, text=ANSWER, decision=Decision.EDIT):
+    who = chat()
     desk.write(who, message)
     desk.decide(who, decision, text=text)
 
@@ -78,31 +77,16 @@ def answer(desk, message=QUESTION, text=ANSWER, who=None, decision=Decision.EDIT
 def test_an_edited_reply_is_suggested_next_time(desk):
     assert desk.write(chat(), QUESTION).text == ASK
     answer(desk)
-    draft = desk.write(chat("asha"), "Which gym do you go to")
+    draft = desk.write(chat(), "Which gym do you go to")
     assert (draft.text, draft.model, draft.example_ids) == (ANSWER, EARLIER, ())
     assert draft.answered_at.astimezone().date() == date.today()
 
 
-def test_it_works_within_one_chat_without_a_name(desk):
-    nameless = chat("")
-    answer(desk, who=nameless)
-    assert desk.write(nameless, QUESTION).text == ANSWER
-    assert desk.write(chat(""), QUESTION).text == ASK
-
-
-def test_someone_elses_answer_is_never_suggested(desk):
+def test_answers_are_shared_within_an_audience_only(desk):
     answer(desk)
-    assert desk.write(chat("Ravi"), QUESTION).text == ASK
-
-
-def test_a_shared_chat_uses_answers_from_the_same_kind_of_person(desk):
-    answer(desk)  # to Asha, a friend, in the terminal
-    friend, work = (
-        Chat(Person(audience=kind, certain=True), shared=True)
-        for kind in (Audience.FRIEND, Audience.WORK)
-    )
-    assert desk.write(friend, QUESTION).text == ANSWER
-    assert desk.write(work, QUESTION).text == ASK
+    assert desk.write(chat(), QUESTION).text == ANSWER
+    for other in (Audience.FAMILY, Audience.WORK):
+        assert desk.write(chat(other), QUESTION).text == ASK
 
 
 def test_only_replaces_a_draft_that_asks_the_owner(desk, model):
@@ -132,20 +116,20 @@ def test_repeated_letters_are_the_same_word(desk, message):
 
 
 @pytest.fixture
-def contacts():
-    Path("private/contacts.txt").write_text("Asha = friend\nRavi = work\nLob = friend\n")
+def names():
+    Path("private/names.txt").write_text("Asha\nRavi\nLob\n")
 
 
-def test_questions_about_different_people_are_kept_apart(desk, search, contacts):
-    answer(desk, "how is Ravi doing?", "he's fine", who=chat("Meera"))
-    assert desk.write(chat("Meera"), "how is Ravi doing").text == "he's fine"
-    assert desk.write(chat("Meera"), "how is Asha doing?").text == ASK
-    assert desk.write(chat("Meera"), "how is everyone doing?").text == ASK
+def test_questions_about_different_people_are_kept_apart(desk, search, names):
+    answer(desk, "how is Ravi doing?", "he's fine")
+    assert desk.write(chat(), "how is Ravi doing").text == "he's fine"
+    assert desk.write(chat(), "how is Asha doing?").text == ASK
+    assert desk.write(chat(), "how is everyone doing?").text == ASK
 
 
-def test_a_word_that_is_also_a_name_still_matches(desk, contacts):
-    answer(desk, "lob", who=chat("Lob"))
-    assert desk.write(chat("Lob"), "Lobb").text == ANSWER
+def test_a_word_that_is_also_a_name_still_matches(desk, names):
+    answer(desk, "lob")
+    assert desk.write(chat(), "Lobb").text == ANSWER
 
 
 def test_repeated_digits_are_not_the_same_number(desk):
@@ -161,7 +145,7 @@ def test_follow_ups_and_secret_messages_are_left_out(desk):
     assert desk.write(chat(), QUESTION).text == ASK
 
 
-def test_hidden_details_come_back_as_tags_and_cant_be_accepted(desk):
+def test_hidden_details_come_back_as_tags_and_cant_be_accepted(desk, names):
     answer(desk, text="ask Asha, 98765 43210")
     draft = desk.write(chat(), QUESTION)
     assert draft.text == "ask [NAME], [PHONE]"
@@ -233,4 +217,4 @@ def live(tmp_path_factory):
 def test_live_only_the_same_question_gets_the_earlier_answer(live, message, expected):
     draft = live.write(chat(), message)
     assert (draft.text if draft.answered_at else None) == expected
-    assert not live.write(chat("Ravi"), message).answered_at
+    assert not live.write(chat(Audience.WORK), message).answered_at

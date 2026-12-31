@@ -99,7 +99,7 @@ print(result.output)
 ```
 Incoming message (+ recent conversation)
    -> find who it is for: friend, family or work
-      (I pick it in the page. In the terminal: private/contacts.txt, or else guessed from the tone)
+      (I pick it, in the page or the terminal)
    -> pick approved examples for that audience
       (from milestone 4: the 5-10 most similar ones)
    -> build prompt: style card + examples + conversation
@@ -139,8 +139,7 @@ mini_me/
     draft.py        makes a draft
     feedback.py     saves accept, edit, reject
     reply.py        the reply screen
-    contacts.py     who is a friend, family or work
-    identify.py     contacts first, then the tone
+    identify.py     asks whether it's a friend, family or work
     session.py      drafting, shared by the terminal and the page
     ui/             the chat page and its local server
     cli.py          commands
@@ -171,7 +170,7 @@ The pairing and masking rules matter most once I import a real chat (section 10)
 ### Main tables
 - `pairs`: id, fingerprint (spots repeat imports, even after a rewrite), source, conversation_id, timestamp, context, incoming, my_reply, origin (`real` or `invented`), status (`pending`, `approved`, `rewritten` or `rejected`), audience (`friend`, `family` or `work`), split (`train` or `test`)
 - `embeddings`: pair_id, model, vector
-- `drafts`: id, created_at, incoming, context, draft, model, style_version, audience, example_ids, person (who asked, so the same answer can be suggested to them again), question (a fingerprint of the message, to spot a repeat even when its names are hidden)
+- `drafts`: id, created_at, incoming, context, draft, model, style_version, audience, example_ids, person (no longer used), question (a fingerprint of the message, to spot a repeat even when its names are hidden)
 - `feedback`: draft_id, decision (`accept`, `edit`, `reject`), final_text, reason
 
 ### Test split

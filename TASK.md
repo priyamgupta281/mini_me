@@ -163,7 +163,7 @@ Wave 3
 
 ## M7. Who it's from
 
-Added after the original plan, at the owner's request.
+Added after the original plan, at the owner's request. Later removed, except `/to`: see B.6.
 
 - [x] 7.1 Look people up in `private/contacts.txt` **[Claude]**
 - [x] 7.2 For anyone else, work out friend, family or work from their tone **[Claude]**
@@ -217,11 +217,10 @@ Limits we know about and accept for now. Anything to fix goes under "Bugs and id
 - Similar examples are found by comparing the newest message only, so a short follow-up such as "aur?" matches poorly. On 16 invented messages, the best example came first for 14.
 - `mini_me eval` asks 12 questions per audience, so only big differences mean much. Its automatic safety check is rough: read every reply yourself.
 - `pydantic-evals` is installed but not used. It suits automatic scoring, and here the owner does the scoring.
-- The tone guess can be wrong, mostly for short or neutral messages. On 60 invented messages it was right for 55. When it can't tell, it assumes friend.
 - The chat page forgets open chats when `mini_me` stops. Decisions stay saved. Importing, reviewing and evals are still terminal commands.
 - Being told not to do something ("aaj deploy mat karna") can still get an "ok" instead of a placeholder. Now and then, a warm family message ("kaise ho beta?") gets a placeholder it doesn't need.
-- The chat page doesn't know who wrote, only friend, family or work. An answer you gave one friend can be suggested for another, so check it before accepting. A chat also carries on until you press New chat, so messages from two people can mix.
-- In `mini_me reply`, an earlier answer is only suggested to the same person, matched by name. For a name much like a known one (Lob, Lobb), it asks whether you meant that one. Without a name, it only works within that chat. Answers saved before B.2 have no name and aren't suggested. "Are you free today?" asked on another day still brings up the old answer, so check the date. Words that depend on the chat ("when?", "kab?") are always asked again. On 32 invented pairs of questions, telling whether they were the same was right for 31: "kahan ho?" was taken for "kahan rehte ho?".
+- `mini_me` doesn't know who wrote, only friend, family or work. An answer you gave one friend can be suggested for another, so check it before accepting. A chat also carries on until you press New chat or type `/new`, so messages from two people can mix.
+- "Are you free today?" asked on another day still brings up the old answer, so check the date. Words that depend on the chat ("when?", "kab?") are always asked again. On 32 invented pairs of questions, telling whether they were the same was right for 31: "kahan ho?" was taken for "kahan rehte ho?".
 - After a rejected draft, `mini_me reply` leaves that message out of the chat it remembers.
 - `mini_me reply` hides personal details when saving, with the same gaps as importing: street addresses and names not in `private/names.txt` are saved as they are.
 
@@ -234,3 +233,4 @@ Add as `- [ ] B.1 Short description (found in: task ID)`.
 - [x] B.3 "lob" and "lobb" were treated as different when sent alone, because every one-word message was skipped, and as different people when used as a name. Repeated letters are now ignored when comparing messages, only follow-up words are skipped, and a similar name is asked about, never merged (found in: B.2)
 - [x] B.4 "how is Asha?" and "how is Ravi?" could get each other's answer, because both are saved as "how is [NAME]?". A question with a hidden detail now only matches when it's repeated word for word (found in: B.3)
 - [x] B.5 Names and contacts made the chat page complicated. It now has only Friend, Family and Work, with one chat each. The terminal commands still ask for a name (found in: 8.3)
+- [x] B.6 The terminal now works like the page: `reply` and `chat` ask "Friend, family or work?" instead of a name. `private/contacts.txt`, the guess from tone and the similar-name question are gone. Only names in `private/names.txt` are hidden, so copy any you need from `contacts.txt` first (found in: B.5)
