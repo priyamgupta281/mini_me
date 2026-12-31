@@ -1,9 +1,28 @@
-# Runs the evals that score themselves on every pull request, with the real models on GitHub's own
-# machine. All messages are invented, and no key or paid service is needed.
+# Runs the evals that score themselves on every pull request that could change a reply, with the real
+# models on GitHub's own machines. All messages are invented, and no key or paid service is needed.
+# To run them on any other branch: gh workflow run evals.yml --ref BRANCH
 name: Evals
 
 on:
   pull_request:
+    paths:
+      - src/mini_me/**
+      # What the evals never load. A test checks this list, and a new file counts until it's added.
+      - "!src/mini_me/assistant.py"
+      - "!src/mini_me/chat.py"
+      - "!src/mini_me/cli.py"
+      - "!src/mini_me/identify.py"
+      - "!src/mini_me/reply.py"
+      - "!src/mini_me/review.py"
+      - "!src/mini_me/evals/blind.py"
+      - "!src/mini_me/evals/generate.py"
+      - "!src/mini_me/evals/messages.py"
+      - "!src/mini_me/evals/report.py"
+      - "!src/mini_me/importers/**"
+      - "!src/mini_me/ui/**"
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/evals.yml
   workflow_dispatch:
 
 permissions:
@@ -30,9 +49,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [strict, rest]
+        part: [strict-1, strict-2, rest-1, rest-2]
     runs-on: ubuntu-24.04
-    timeout-minutes: 40  # usually 8 to 22, depending on the machine
+    timeout-minutes: 25  # usually 5 to 14, depending on the machine
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

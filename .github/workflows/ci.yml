@@ -16,17 +16,16 @@ concurrency:
 
 jobs:
   checks:
-    name: ${{ matrix.os }}, Python ${{ matrix.python }}
-    strategy:
+    name: ubuntu-latest, Python ${{ matrix.python }}
+    strategy: &pythons
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         python: ["3.12", "3.13"]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
+    env: &env
       UV_PYTHON: ${{ matrix.python }}
-    steps:
+    steps: &steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -44,6 +43,16 @@ jobs:
           uv pip install --python installed dist/*.whl
           installed/bin/mini_me init
           test -s private/agent.md
+
+  # The same checks. A failure shows on the pull request, but doesn't stop a merge, because GitHub
+  # sometimes has no free Mac for a long time.
+  macos:
+    name: macos-latest, Python ${{ matrix.python }}
+    strategy: *pythons
+    runs-on: macos-latest
+    timeout-minutes: 10
+    env: *env
+    steps: *steps
 
   tests:
     name: tests  # the rule on main requires this name

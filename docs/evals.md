@@ -43,9 +43,21 @@ For the rest, 90% together must pass:
 
 Replies vary, so a failure is tried twice more, and both must pass.
 
+To run only some of them, add `strict` (the ones that must be perfect) or `rest`:
+
+```bash
+uv run mini_me eval --auto strict
+```
+
 ## Tests
 
-Lint, type checks, the unit tests and `mini_me eval --auto` run on GitHub for every pull request. The evals use the real models on GitHub's own machine, with the generic instructions, and the scores are on the run's summary page.
+Lint, type checks and the unit tests run on GitHub for every pull request, on Linux and macOS. The Linux ones must pass before a merge.
+
+`mini_me eval --auto` runs there too when a pull request changes something that can affect a reply, but not for changes to the docs, the page or the terminal commands. It uses the real models on GitHub's own machines, with the generic instructions, and the scores are on the run's summary page. It's split into four parts that run at the same time, and each half of the rest needs its own 90%. To run it for any other branch:
+
+```bash
+gh workflow run evals.yml --ref BRANCH
+```
 
 The live tests cover more, such as speech, and need Ollama on your own machine:
 

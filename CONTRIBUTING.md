@@ -41,7 +41,7 @@ uv run pytest -m ollama
 uv run mini_me eval --auto
 ```
 
-If you can't run them, say so in the pull request. GitHub runs everything except the live tests (`pytest -m ollama`).
+If you can't run them, say so in the pull request. GitHub runs everything except the live tests (`pytest -m ollama`), and runs the evals only if your change can affect a reply.
 
 - Work on a branch. `main` only changes through pull requests.
 - Keep each pull request to one change, with a test for it.

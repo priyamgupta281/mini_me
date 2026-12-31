@@ -2,6 +2,8 @@
 
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 from random import Random
 
@@ -415,15 +417,34 @@ def test_auto_reports_what_failed_and_says_so(monkeypatch, capsys):
     assert not Path("private").exists()
 
 
-def test_auto_can_run_in_two_parts(monkeypatch, capsys):
-    groups = []
-    for part in ("strict", "rest", "all"):
+def test_auto_can_run_in_parts(monkeypatch, capsys):
+    groups = {}
+    for part in ("all", "strict", "rest", *auto.PARTS):
         run_auto(monkeypatch, "ok")
         cli.main(["eval", "--auto", part])
-        groups.append(re.findall(r"^\| ([A-Z].+?) \|", capsys.readouterr().out, re.M)[1:])
-    strict, rest, everything = groups
-    assert strict + rest == everything
-    assert len(strict) == 4
+        groups[part] = re.findall(r"^\| ([A-Z].+?) \|", capsys.readouterr().out, re.M)[1:]
+    assert groups["strict"] + groups["rest"] == groups["all"]
+    assert len(groups["strict"]) == 4
+    for part in ("strict", "rest"):
+        halves = groups[f"{part}-1"], groups[f"{part}-2"]
+        assert all(halves)
+        assert sorted(halves[0] + halves[1]) == sorted(groups[part])
+
+
+def test_github_runs_every_part_and_skips_only_what_the_evals_never_load():
+    root = Path(__file__).parents[1]
+    workflow = (root / ".github/workflows/evals.yml").read_text("utf-8")
+    assert f"part: [{', '.join(auto.PARTS)}]" in workflow
+    show = "import sys, mini_me.evals.auto; print(*sys.modules)"
+    loaded = subprocess.run(
+        [sys.executable, "-c", show], capture_output=True, text=True, check=True
+    ).stdout.split()
+    skipped = re.findall(r'"!src/(\S+?)(\.py|/\*\*)"', workflow)
+    assert len(skipped) == workflow.count('- "!')
+    for path, ending in skipped:
+        assert (root / "src" / path).with_suffix(ending.replace("/**", "")).exists(), path
+        module = path.replace("/", ".")
+        assert not [name for name in loaded if f"{name}.".startswith(f"{module}.")], path
 
 
 def test_auto_never_uses_the_owners_examples(monkeypatch, store, capsys):

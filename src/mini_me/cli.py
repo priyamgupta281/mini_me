@@ -214,8 +214,9 @@ def main(argv: list[str] | None = None) -> int:
         "--auto",
         nargs="?",
         const="all",
-        choices=["all", "strict", "rest"],
-        help="checks that score themselves: all, the strict ones (no failures), or the rest",
+        choices=["all", "strict", "rest", *auto.PARTS],
+        help="checks that score themselves: all, the strict ones (no failures), the rest, or half "
+        "of either",
     )
     evaluating.set_defaults(run=start_eval)
     forgetting = commands.add_parser("forget", help="delete imported examples or saved drafts")
