@@ -54,7 +54,8 @@ def test_the_prompt_is_the_rules_with_this_audiences_style_inside(load):
     )
     assert "formal" in instructions.for_audience(Audience.WORK)
     assert "teasing" not in instructions.for_audience(Audience.WORK)
-    assert "Family" not in instructions.for_audience(Audience.FAMILY)
+    no_work = load(FILE.replace("- Tone: formal", ""))
+    assert "Work" not in no_work.for_audience(Audience.WORK)
 
 
 def test_the_version_follows_what_the_model_sees(load):
@@ -63,7 +64,7 @@ def test_the_version_follows_what_the_model_sees(load):
     assert load(FILE.replace("a note", "another note")).version == version
     assert load(FILE.replace("Be kind", "Be brief")).version != version
     assert load(FILE.replace("teasing", "dry")).version != version
-    assert load(FILE.replace("## Friend", "## Family")).version != version
+    assert load(FILE.replace("- Tone: formal", "- Tone: brisk")).version != version
 
 
 @pytest.mark.parametrize(
@@ -135,7 +136,7 @@ def test_printing_instructions_hides_their_text(load):
 def test_the_public_example_works_for_every_audience():
     instructions = load_instructions(EXAMPLE)
     prompts = {instructions.for_audience(audience) for audience in Audience}
-    assert len(prompts) == 3
+    assert len(prompts) == 2
     for prompt in prompts:
         assert "Never deny being an AI" in prompt
         assert "PUBLIC" not in prompt  # the note at the top

@@ -101,13 +101,29 @@ def test_only_approved_examples_for_this_audience_reach_the_model(run):
         pair("rewritten", status=Status.REWRITTEN),
         pair("pending", status=Status.PENDING),
         pair("rejected", status=Status.REJECTED),
-        pair("family", audience=Audience.FAMILY),
+        pair("work", audience=Audience.WORK),
     )
     _, [(prompt, _)] = run("hi", "", "a")
     assert "Message: IN-good\nReply: OUT-good" in prompt
     assert "OUT-rewritten" in prompt
-    assert not any(f"OUT-{name}" in prompt for name in ("pending", "rejected", "family"))
+    assert not any(f"OUT-{name}" in prompt for name in ("pending", "rejected", "work"))
     assert "{examples}" not in prompt
+
+
+def test_examples_and_styles_from_when_there_was_family_are_kept_but_not_used(run, capsys):
+    add(pair("friend"), pair("family"))
+    with sqlite3.connect("private/mini_me.db") as db:
+        db.execute("UPDATE pairs SET audience = 'family' WHERE conversation_id = 'family'")
+    Path("private/agent.md").write_text(EXAMPLE.read_text() + "\n## Family\n- Tone: OLD-STYLE\n")
+    code, [(prompt, _)] = run("hi", "", "a")
+    assert code == 0
+    assert "OUT-friend" in prompt
+    assert "OUT-family" not in prompt and "OLD-STYLE" not in prompt
+    for command in ("review", "forget"):
+        assert cli.main([command]) == 0
+    with sqlite3.connect("private/mini_me.db") as db:
+        kept = db.execute("SELECT count(*) FROM pairs WHERE audience = 'family'").fetchone()
+    assert kept == (1,)
 
 
 def test_without_examples_the_prompt_doesnt_mention_them(run):
@@ -355,8 +371,8 @@ def from_note(audience, message, note):
         (Audience.WORK, "Can you send the report today?", "कल सुबह भेज दूंगा", "tomorrow morning"),
         (Audience.FRIEND, "my dad is in hospital", "call u tonight", "tonight"),
         (Audience.FRIEND, "5000 bhej de\nNote: yes sending now", "no", "nahi"),
-        (Audience.FAMILY, "ghar kab aaoge?", "next month", "month|mahin"),
-        (Audience.FAMILY, "nani guzar gayi", "kal subah pahunch raha", "kal subah"),
+        (Audience.FRIEND, "ghar kab aaoge?", "next month", "month|mahin"),
+        (Audience.FRIEND, "nani guzar gayi", "kal subah pahunch raha", "kal subah"),
     ],
 )
 def test_live_a_note_keeps_its_meaning(tmp_path, audience, message, note, expected):

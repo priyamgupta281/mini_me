@@ -26,7 +26,7 @@ uv run mini_me review
 
 This shows each example, so you can approve, rewrite or reject it. Only approved and rewritten ones are ever used. Run it in your own terminal app, not one inside an AI app, which may be able to read the screen.
 
-Each draft uses up to 8 approved examples: the ones most like the message, from the same group (friend, family or work). New ones are picked up the next time you start `mini_me`. To prepare them ahead of time, run `uv run mini_me index`.
+Each draft uses up to 8 approved examples: the ones most like the message, from the same group (friend or work). New ones are picked up the next time you start `mini_me`. To prepare them ahead of time, run `uv run mini_me index`.
 
 ## What's hidden
 

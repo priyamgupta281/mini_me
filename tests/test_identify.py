@@ -1,4 +1,4 @@
-"""Choosing friend, family or work in the terminal, and correcting it."""
+"""Choosing friend or work in the terminal, and correcting it."""
 
 import sqlite3
 from pathlib import Path
@@ -9,7 +9,7 @@ from pydantic_ai.models.function import FunctionModel
 
 from mini_me import chat, cli, doctor, session
 
-ASK_AGAIN = "Type friend, family or work."
+ASK_AGAIN = "Type friend or work."
 
 
 @pytest.fixture
@@ -20,7 +20,7 @@ def run(monkeypatch):
         lines, written = iter(typed), []
 
         def respond(messages, info):
-            styles = {"Friend:": "friend", "Family:": "family", "Work:": "work"}
+            styles = {"Friend:": "friend", "Work:": "work"}
             written.append(next(who for mark, who in styles.items() if mark in info.instructions))
             return ModelResponse(parts=[TextPart("ok")])
 
@@ -41,7 +41,7 @@ def saved():
 
 @pytest.mark.parametrize(
     ("answer", "audience"),
-    [("friend", "friend"), (" Family ", "family"), ("WORK", "work"), ("Co-worker", "work")],
+    [("friend", "friend"), (" Friends ", "friend"), ("WORK", "work"), ("Co-worker", "work")],
 )
 def test_the_answer_picks_the_style(run, answer, audience):
     assert run("reply", typed=[answer, "hi", "", "a", "/exit"]) == [audience]
@@ -50,9 +50,7 @@ def test_the_answer_picks_the_style(run, answer, audience):
 
 
 def test_anything_else_is_asked_again(run, capsys):
-    assert run("reply", typed=["", "Asha", "kal free hai?", "work", "hi", "", "a", "/exit"]) == [
-        "work"
-    ]
+    assert run("reply", typed=["", "Asha", "family", "work", "hi", "", "a", "/exit"]) == ["work"]
     assert capsys.readouterr().out.count(ASK_AGAIN) == 3
 
 
@@ -62,22 +60,22 @@ def test_you_can_leave_at_the_question(run, command):
 
 
 def test_each_new_chat_asks(run):
-    typed = ["work", "hi", "", "a", "/new", "family", "hi", "", "a", "/exit"]
-    assert run("reply", typed=typed) == ["work", "family"]
-    assert run("chat", typed=["work", "hi", "/new", "family", "hi", "/exit"]) == ["work", "family"]
+    typed = ["work", "hi", "", "a", "/new", "friend", "hi", "", "a", "/exit"]
+    assert run("reply", typed=typed) == ["work", "friend"]
+    assert run("chat", typed=["work", "hi", "/new", "friend", "hi", "/exit"]) == ["work", "friend"]
 
 
 @pytest.mark.parametrize("command", ["reply", "chat"])
 def test_to_skips_the_question(run, command, capsys):
     typed = ["/new", "hi", *(["", "a"] if command == "reply" else []), "/exit"]
-    assert run(command, "--to", "family", typed=typed) == ["family"]
+    assert run(command, "--to", "work", typed=typed) == ["work"]
     assert ASK_AGAIN not in capsys.readouterr().out
 
 
 def test_correcting_a_draft_writes_it_again_and_lasts_for_the_chat(run):
-    typed = ["friend", "hi", "", "/to family", "a", "again", "", "a", "/exit"]
-    assert run("reply", typed=typed) == ["friend", "family", "family"]
-    assert saved() == ["family", "family"]
+    typed = ["friend", "hi", "", "/to work", "a", "again", "", "a", "/exit"]
+    assert run("reply", typed=typed) == ["friend", "work", "work"]
+    assert saved() == ["work", "work"]
 
 
 def test_correcting_between_messages(run):

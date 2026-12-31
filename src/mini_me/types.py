@@ -27,7 +27,6 @@ class Status(StrEnum):
 
 class Audience(StrEnum):
     FRIEND = "friend"
-    FAMILY = "family"
     WORK = "work"
 
 

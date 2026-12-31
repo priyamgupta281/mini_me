@@ -18,7 +18,7 @@ VOICE = "voice"
 ROMAN = "roman"
 SAME = "same"
 SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, NOTE, VOICE, ROMAN, SAME)
-UNUSED = "guess"  # older copies still have this section, so it's allowed but ignored
+UNUSED = ("guess", "family")  # older copies still have these sections, so they're ignored
 STYLE_MARK = "{style}"  # where the style sections go in the rules
 EXAMPLES_MARK = "{examples}"  # where the approved examples go in the Examples section
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -111,7 +111,7 @@ def _read(path: Path) -> dict[str, list[str]]:
 def _split(text: str) -> dict[str, list[str]]:
     # Keep each comment's line breaks, so line numbers in errors stay right.
     text = COMMENT.sub(lambda comment: "\n" * comment[0].count("\n"), text)
-    sections: dict[str, list[str]] = {name: [] for name in (*SECTIONS, UNUSED)}
+    sections: dict[str, list[str]] = {name: [] for name in (*SECTIONS, *UNUSED)}
     seen, current = set(), None
     for number, line in enumerate(text.splitlines(), start=1):
         if "<!--" in line:
@@ -120,7 +120,7 @@ def _split(text: str) -> dict[str, list[str]]:
             current = line[3:].strip().lower()
             if current not in sections:
                 raise PromptError(
-                    f"Line {number}: use only the headings Rules, Everyone, Friend, Family, Work, "
+                    f"Line {number}: use only the headings Rules, Everyone, Friend, Work, "
                     "Examples, Note, Voice, Roman and Same"
                 )
             if current in seen:

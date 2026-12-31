@@ -21,10 +21,10 @@ except ImportError:  # not on Windows
 INTRO = """\
 Paste a message you received, then press Enter on an empty line. You get a draft to accept, edit
 or reject. Your decision is saved on this computer. Nothing is sent: you copy the reply yourself.
-/new starts a new chat, /to family (or friend, work) corrects who it's for, /exit quits."""
+/new starts a new chat, /to work (or friend) corrects who it's for, /exit quits."""
 KEYS = """\
 a accept   n note   e edit   x reject   q quit without saving this one
-/to friend, /to family or /to work writes it again for them
+/to friend or /to work writes it again for them
 n takes a few words, such as "kal subah", and writes the reply from them"""
 
 

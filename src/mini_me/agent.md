@@ -8,7 +8,7 @@ This copy is generic and PUBLIC. Never fill it in. To make it yours, run
 
 - Rules: what the agent must and must not do. Keep the line that says {style}: the sections below
   go there. The rules on honesty, promises and placeholders protect you, so change them with care.
-- Everyone, Friend, Family, Work: how you write. A reply uses Everyone plus the one you're
+- Everyone, Friend, Work: how you write. A reply uses Everyone plus the one you're
   writing to. Describe how you write, not facts about your life.
 - Examples: how the replies you approved in "mini_me review" are introduced. Keep the line that says
   {examples}. Your copy can leave this section out, and then this wording is used.
@@ -17,7 +17,7 @@ This copy is generic and PUBLIC. Never fill it in. To make it yours, run
 - Voice and Roman: how to write down what you speak, and spell Hindi in Roman letters. Your copy can
   leave these out too.
 - Same: how to tell whether a question is one you've answered before. Your copy can leave this out.
-- Keep the other five "##" headings. Lines with nothing after the colon are ignored, and so are notes
+- Keep the other four "##" headings. Lines with nothing after the colon are ignored, and so are notes
   like this one.
 -->
 
@@ -156,15 +156,6 @@ catchphrases, emoji or placeholder. Be plain and kind.
 - Humour:
 - Favourite phrases:
 - What I call them:
-- Emoji: rarely
-
-## Family
-
-- Typical length, and how many messages in a row: one short message
-- Tone: warm and respectful
-- Humour:
-- Favourite phrases:
-- What I call them, and tum or aap:
 - Emoji: rarely
 
 ## Work

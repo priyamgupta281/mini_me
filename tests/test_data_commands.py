@@ -131,12 +131,12 @@ def test_review_shows_nothing_until_enter_is_pressed(answer, capsys):
 def test_review_approves_rewrites_and_rejects(answer):
     main(["import", str(BASIC)])
     # real one first, then basic-02 twice, 03, 04 and 07
-    answer("", "1", "e", "haha", "finally", "", "2", "x", "r", "3", "s", "q")
+    answer("", "1", "e", "haha", "finally", "", "2", "x", "r", "2", "s", "q")
     main(["review"])
     [real] = by_id("basic-01")
     assert (real.status, real.audience) == (Status.APPROVED, Audience.FRIEND)
     rewritten, rejected = by_id("basic-02")
-    assert (rewritten.status, rewritten.audience) == (Status.REWRITTEN, Audience.FAMILY)
+    assert (rewritten.status, rewritten.audience) == (Status.REWRITTEN, Audience.WORK)
     assert rewritten.my_reply == "haha\nfinally"
     assert rejected.status is Status.REJECTED
     [resolved] = by_id("basic-03")

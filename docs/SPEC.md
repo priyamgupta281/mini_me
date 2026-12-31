@@ -101,7 +101,7 @@ print(result.output)
 
 ```
 Incoming message (+ recent conversation)
-   -> find who it is for: friend, family or work
+   -> find who it is for: friend or work
       (I pick it, in the page or the terminal)
    -> pick approved examples for that audience
       (from milestone 4: the 5-10 most similar ones)
@@ -146,7 +146,7 @@ mini_me/
     learn.py        turns a sent reply into an example
     reply.py        the reply screen
     agent.md        the generic instructions, safe to publish
-    identify.py     asks whether it's a friend, family or work
+    identify.py     asks whether it's a friend or work
     assistant.py    the assistant in the page, separate from replies
     session.py      drafting, shared by the terminal and the page
     ui/             the chat page and its local server
@@ -175,7 +175,7 @@ The pairing and masking rules matter most once I import a real chat (section 10)
 - Automatic masking misses things. Provide a local review command so I can inspect and delete pairs myself.
 
 ### Main tables
-- `pairs`: id, fingerprint (spots repeat imports, even after a rewrite), source, conversation_id, timestamp, context, incoming, my_reply, origin (`real` or `invented`), status (`pending`, `approved`, `rewritten` or `rejected`), audience (`friend`, `family` or `work`), split (`train` or `test`)
+- `pairs`: id, fingerprint (spots repeat imports, even after a rewrite), source, conversation_id, timestamp, context, incoming, my_reply, origin (`real` or `invented`), status (`pending`, `approved`, `rewritten` or `rejected`), audience (`friend` or `work`; older rows can say `family`, which is no longer used), split (`train` or `test`)
 - `embeddings`: pair_id, model, vector
 - `drafts`: id, created_at, incoming, context, draft, model, style_version, audience, example_ids, person (no longer used), question (a fingerprint of the message, to spot a repeat even when its details are hidden)
 - `feedback`: draft_id, decision (`accept`, `edit`, `reject`), final_text, reason
@@ -186,7 +186,7 @@ This applies once I have enough real pairs. Until then, evals use new invented m
 Hold out at least 50 pairs. Split by **conversation or time period, not randomly**, so near-duplicates don't leak. Retrieval must never return test pairs; add a test that proves it.
 
 ### Instructions file (`private/agent.md`)
-One file holds the whole prompt: the rules and my style. It's read at startup and never committed. If it doesn't exist, the generic `src/mini_me/agent.md` is used. No prompt text lives in the code. I write the style part myself. The generic file covers: typical length, languages, humour type, favourite phrases, things I never say, emoji and punctuation habits, and how my tone changes with family, friends and colleagues.
+One file holds the whole prompt: the rules and my style. It's read at startup and never committed. If it doesn't exist, the generic `src/mini_me/agent.md` is used. No prompt text lives in the code. I write the style part myself. The generic file covers: typical length, languages, humour type, favourite phrases, things I never say, emoji and punctuation habits, and how my tone changes with friends and colleagues.
 
 ## 9. Milestones
 
@@ -224,7 +224,7 @@ Compare setups on new invented messages, or on held-out real pairs once I have e
 ```
 mini_me                     open the chat page in the browser
 mini_me doctor              check the setup
-mini_me chat                chat with the agent (--to friend, family or work skips the name; --sample)
+mini_me chat                chat with the agent (--to friend or work skips the question; --sample)
 mini_me import <file>       import an example file (prints counts only)
 mini_me review              approve, rewrite or reject examples, locally
 mini_me index               build embeddings (mini_me reply also does this itself)

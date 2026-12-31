@@ -2,8 +2,8 @@
 // Text always goes in with textContent, never as HTML: messages come from other people.
 
 const $ = (id) => document.getElementById(id);
-const KINDS = ["friend", "family", "work"];
-const WHO = { friend: "a friend", family: "family", work: "work" };
+const KINDS = ["friend", "work"];
+const WHO = { friend: "a friend", work: "work" };
 const STOPPED = "mini_me has stopped. Start it again in the terminal, then reload this page.";
 let chats = {}; // one for each kind, and the assistant's
 let kind = "friend"; // the one on screen

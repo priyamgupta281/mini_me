@@ -51,11 +51,11 @@ Out of the box, the replies are generic. This makes your own copy of the instruc
 uv run mini_me init
 ```
 
-Describe how you write to friends, family and work in that file. See [Your style](docs/your-style.md), which also has a prompt for letting an AI app fill it in. You can add [example chats](docs/importing.md) too.
+Describe how you write to friends and at work in that file. See [Your style](docs/your-style.md), which also has a prompt for letting an AI app fill it in. You can add [example chats](docs/importing.md) too.
 
 ## Everyday use
 
-1. Pick Friend, Family or Work, and paste the message.
+1. Pick Friend or Work, and paste the message.
 2. Read the draft. Accept or edit it, and it's copied for you to paste into your chat app.
 3. If it asks you something, type or say a few words, such as `kal subah`.
 4. Press **New chat** before a message from someone else.

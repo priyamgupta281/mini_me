@@ -21,7 +21,7 @@ What `mini_me` gets wrong or can't do yet. Read every reply before you send it.
 
 ## Earlier answers and chats
 
-- `mini_me` doesn't know who wrote, only friend, family or work. An answer you gave one friend can be suggested for another.
+- `mini_me` doesn't know who wrote, only friend or work. An answer you gave one friend can be suggested for another.
 - A chat carries on until you press **New chat** or type `/new`, so messages from two people can mix.
 - "Are you free today?" asked on another day still brings up the old answer, so check the date.
 - It can mix up similar questions: "kahan ho?" (where are you?) was once taken for "kahan rehte ho?" (where do you live?).
