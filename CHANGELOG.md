@@ -1,0 +1,38 @@
+# Changelog
+
+What changed for people who use `mini_me`. Releases follow the version in `pyproject.toml`. From now on, tags have three parts, such as `v4.1.0`.
+
+## Unreleased
+
+- `mini_me --version` prints the version.
+
+## v4, 2026-12-31
+
+- `mini_me eval --auto` sends invented messages through the agent and scores the replies itself. It also runs on every pull request.
+
+## v3.2, 2026-12-31
+
+- The Speak buttons show a microphone, and a red stop square while recording.
+
+## v3.1, 2026-12-31
+
+- A second Speak button, beside Draft, for a message you can't copy.
+- Spoken Hindi is spelt in Roman letters.
+- Fewer recordings come back with no words.
+
+## v3, 2026-12-31
+
+- Speak a note in the chat page instead of typing it, in Hindi, English or both.
+
+## v2, 2026-12-31
+
+- Answer in a few words, such as "kal subah", and get the full reply in your style.
+
+## v1, 2026-12-31
+
+The first release.
+
+- Draft replies in a local chat page or the terminal, for friends, family or work. Nothing is ever sent.
+- Import example chats and review them one by one. Only approved ones are used, with personal details hidden.
+- When only you know the answer, the draft asks you instead of guessing. If you've answered the same question before, it suggests that answer.
+- Compare setups blind with `mini_me eval`.

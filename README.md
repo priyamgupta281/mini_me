@@ -2,7 +2,7 @@
 
 A local agent that drafts chat replies in my voice. It drafts and I decide: it never sends anything. Models run on your own machine through [Ollama](https://ollama.com).
 
-Early days: you can chat with it, import and review example chats, and get drafts written in your style. See [PLAN.md](PLAN.md) and [TASK.md](TASK.md).
+Early days: you can chat with it, import and review example chats, and get drafts written in your style. See [CHANGELOG.md](CHANGELOG.md) for what's new, and [PLAN.md](PLAN.md) and [TASK.md](TASK.md) for progress.
 
 ## Setup
 
