@@ -122,7 +122,8 @@ Incoming message (+ recent conversation)
 
 ```
 mini_me/
-  SPEC.md  PLAN.md  TASK.md  CLAUDE.md  README.md
+  README.md  CLAUDE.md  CHANGELOG.md  CONTRIBUTING.md  SECURITY.md
+  docs/             guides, limits, and SPEC.md, PLAN.md and TASK.md
   pyproject.toml  .env.example  .gitignore
   src/mini_me/
     config.py       settings and local-only check
@@ -140,6 +141,7 @@ mini_me/
     draft.py        makes a draft
     listen.py       writes down a spoken note, with the same local model
     feedback.py     saves accept, edit, reject
+    learn.py        turns a sent reply into an example
     reply.py        the reply screen
     agent.md        the generic instructions, safe to publish
     identify.py     asks whether it's a friend, family or work
