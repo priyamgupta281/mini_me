@@ -10,8 +10,8 @@ from mini_me.types import Audience, Origin, Pair, Speaker, Status
 
 AUDIENCES = {"1": Audience.FRIEND, "2": Audience.FAMILY, "3": Audience.WORK}
 WARNING = """\
-This shows your messages. If this terminal is inside an AI app, stop here and use your Mac's
-own Terminal app instead, because the AI may be able to read what's on screen."""
+This shows your messages. If this terminal is inside an AI app, stop here and use your
+own terminal app instead, because the AI may be able to read what's on screen."""
 KEYS = """\
 Sounds like you?  1 friend   2 family   3 work   (saves it for that audience)
 Otherwise:        e edit     x reject   s skip   u undo last   q quit"""
