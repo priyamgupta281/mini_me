@@ -6,11 +6,11 @@
 
 A local agent that drafts chat replies in your voice. Paste a message, get a draft, then accept, edit or reject it.
 
-<img src="docs/images/chat-listen.png" width="270" alt="A friend has a billion dollar idea and wants you to build the app. The reply asks who gets the billion. Then they want a job referral. The draft asks you whether you can refer them, and the note box says Listening while you speak."> <img src="docs/images/chat-note.png" width="270" alt="The same chat a moment later. The note box holds what you said: Resume se expert in chat GPT hata."> <img src="docs/images/chat-reply.png" width="270" alt="The reply says yes, but first take expert in ChatGPT off the resume. The friend says AI will eat your job. The draft agrees, but says that until AI understands your jokes, you're safe.">
+<img src="docs/images/chat.png" width="400" alt="One chat with a friend. They have a billion dollar idea and want you to build the app. The reply asks who gets the billion. They want a job referral. The reply says yes, but first take expert in ChatGPT off the resume. They say AI will eat your job. The draft agrees, but says that until AI understands your jokes, you're safe.">
 
-*Left: a friend wants a referral, so it asks you, and you say the answer out loud. Middle: what it heard, "Take 'expert in ChatGPT' off the resume." Right: the friend says AI will eat your job. "True, but until AI gets my jokes, I'm safe." An AI wrote that line.*
+*A friend has a billion dollar idea, and you only have to build the app: "Your idea, my code, so whose billion is it?" Then they want a referral. mini_me asks you first, you answer by voice, and it writes: "Yes, but first take 'expert in ChatGPT' off your resume." Last, they say AI will eat your job: "True, but until AI gets my jokes, I'm safe." An AI wrote that line.*
 
-*The chat is invented, and the voice is a computer's. The first two replies were edited by hand. The last one is a real draft, picked from many tries.*
+*The chat is invented. The first two replies were edited by hand. The last one is a real draft, picked from many tries.*
 
 - **It never sends anything.** It drafts, and you copy the reply yourself.
 - **It stays on your machine.** The models run locally through [Ollama](https://ollama.com). There's no account and no cloud.
