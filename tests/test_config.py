@@ -1,6 +1,10 @@
+import tomllib
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
+from mini_me import cli
 from mini_me.config import Settings
 
 
@@ -35,3 +39,11 @@ def test_cloud_models_are_refused(field):
 def test_allow_cloud_opts_in(monkeypatch):
     monkeypatch.setenv("ALLOW_CLOUD", "true")
     assert Settings(ollama_base_url="https://ollama.com", chat_model="x:cloud").allow_cloud
+
+
+def test_the_version_is_the_packages(capsys):
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["--version"])
+    assert stopped.value.code == 0
+    text = (Path(__file__).parents[1] / "pyproject.toml").read_text()
+    assert capsys.readouterr().out.strip() == f"mini_me {tomllib.loads(text)['project']['version']}"

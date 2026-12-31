@@ -1,6 +1,6 @@
 [project]
 name = "mini_me"
-version = "0.1.0"
+version = "4.0.0"
 description = "A local agent that drafts chat replies in my voice"
 license = "MIT"
 license-files = ["LICENSE"]

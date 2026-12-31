@@ -4,6 +4,7 @@ import argparse
 import sqlite3
 import sys
 from collections import Counter
+from importlib.metadata import version
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -147,6 +148,7 @@ def _confirm() -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mini_me", description="Drafts replies in your voice.")
+    parser.add_argument("--version", action="version", version=f"mini_me {version('mini_me')}")
     parser.set_defaults(run=start_ui, no_browser=False)
     commands = parser.add_subparsers(
         dest="command", description="With no command, it opens the UI."
