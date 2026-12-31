@@ -23,6 +23,7 @@ uv run mini_me review         shows messages: owner only, never Claude
 uv run mini_me index          prepare approved examples for searching (counts only)
 uv run mini_me reply          draft a reply (Claude: only with a temporary PRIVATE_DIR)
 uv run mini_me eval           blind comparison (Claude: only with a temporary PRIVATE_DIR)
+uv run mini_me eval --auto    evals that score themselves, also run in CI (Claude: same rule)
 uv run mini_me forget         delete imported examples or saved drafts
 uv run pytest                 unit tests, no Ollama needed
 uv run pytest -m ollama       live tests
@@ -43,7 +44,9 @@ uv run ruff format .          format
   `reply.py` (terminal) and `ui/` (local FastAPI server and page), `cli.py` commands
 - `scripts/check_staged.py`: commit guard, run by `.githooks/pre-commit`
 - `.github/workflows/ci.yml`: lint and unit tests on every PR. Live tests need Ollama, so run them locally
-- `src/mini_me/evals/`: blind comparison, safety cases and report. Invented messages only
+- `.github/workflows/evals.yml`: `eval --auto` on every PR, with real Ollama models on GitHub's machine
+- `src/mini_me/evals/`: blind comparison, safety cases and report. Invented messages only.
+  `auto.py` scores itself: add a case there when you fix a wrong reply
 - `tests/`: safe to publish
 - `examples/agent.md`: generic instructions, the only file in `examples/` that git accepts.
   Keep rule changes in step: edit this one, and tell the owner what to copy into theirs

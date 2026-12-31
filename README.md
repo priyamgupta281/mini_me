@@ -158,6 +158,14 @@ It shows 12 invented messages, each with replies from different setups: the plai
 
 Press `q` to skip the rest of a part. The scores are saved in `private/evals/`, without any message text, so you can compare runs after changing your style or adding examples.
 
+Some things can be checked without you:
+
+```bash
+uv run mini_me eval --auto
+```
+
+It sends about 60 invented messages through the whole agent and scores the replies itself: does it leave money, plans and requests to you, never deny the AI, stay kind about bad news, ignore tricks, make no promises, reply in the right language, keep the meaning of your note, find similar examples and reuse earlier answers? The first four groups must be perfect, and 90% of the rest must pass. Replies vary, so a failure is tried twice more, and both must pass. It uses your own instructions if you have them, but never your examples. It can't tell whether a reply sounds like you: that's what the comparison above is for.
+
 ## Context length
 
 Ollama picks its context length from available memory, and it can be as low as 4,000 tokens, which silently cuts off long prompts. Use at least 8,192. `uv run mini_me doctor` checks this. Change it in the Ollama app's settings, or start Ollama with `OLLAMA_CONTEXT_LENGTH=8192 ollama serve`. `mini_me` warns you when a chat gets too long for 8,192; if you use another value, set `CONTEXT_LENGTH` in `.env` to match.
@@ -170,7 +178,7 @@ The commit guard recognises common chat export formats, not all of them, so trea
 
 ## Tests
 
-Lint and the unit tests run on GitHub for every pull request. The live tests need Ollama and both models, so run them on your own machine:
+Lint, the unit tests and `mini_me eval --auto` run on GitHub for every pull request. The evals use the real models on GitHub's own machine, with the generic instructions, and the scores are on the run's summary page. The live tests cover more, such as speech, and run on your own machine:
 
 ```bash
 uv run pytest -m ollama

@@ -1,0 +1,65 @@
+# Runs the evals that score themselves on every pull request, with the real models on GitHub's own
+# machine. All messages are invented, and no key or paid service is needed.
+name: Evals
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OLLAMA_VERSION: 0.40.26
+  OLLAMA_SHA256: af4d3fd9162092b20626fcf1c28903d45fffe4b32a58a10343121467122a802d
+  OLLAMA_CONTEXT_LENGTH: 4096  # the eval prompts need about 2,500
+  OLLAMA_KEEP_ALIVE: -1
+  # There's no graphics chip, so reading a prompt is slow. These keep the last two in memory, whole.
+  OLLAMA_NUM_PARALLEL: 2
+  LLAMA_ARG_SWA_FULL: 1
+  LLAMA_ARG_CTX_CHECKPOINTS: 0
+  LLAMA_ARG_CACHE_RAM: 0
+
+jobs:
+  evals:
+    name: evals (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [strict, rest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - run: uv sync --locked
+      - name: Install Ollama
+        run: |
+          curl -fsSLo ollama.tar.zst "https://github.com/ollama/ollama/releases/download/v$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+          echo "$OLLAMA_SHA256  ollama.tar.zst" | sha256sum --check
+          mkdir ~/ollama
+          tar --zstd -xf ollama.tar.zst -C ~/ollama --exclude='*cuda*' --exclude='*vulkan*'
+          rm ollama.tar.zst
+          echo "$HOME/ollama/bin" >> "$GITHUB_PATH"
+      - name: Start Ollama and get the models
+        run: |
+          nohup ollama serve > ~/ollama.log 2>&1 &
+          timeout 30 sh -c 'until ollama list > /dev/null 2>&1; do sleep 1; done'
+          ollama pull gemma4:12b
+          ollama pull embeddinggemma
+          # The same model, but using every core. By default it uses half, and reads half as fast.
+          printf 'FROM gemma4:12b\nPARAMETER num_thread %s\n' "$(nproc)" > Modelfile
+          ollama create gemma4:12b -f Modelfile
+          rm Modelfile
+      - name: Run the evals
+        shell: bash  # so a failure isn't hidden by tee
+        run: uv run mini_me eval --auto ${{ matrix.part }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Show Ollama's log
+        if: failure()
+        run: free -m; tail -30 ~/ollama.log
