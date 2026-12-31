@@ -85,8 +85,7 @@ def test_an_edited_reply_is_suggested_next_time(desk):
 def test_answers_are_shared_within_an_audience_only(desk):
     answer(desk)
     assert desk.write(chat(), QUESTION).text == ANSWER
-    for other in (Audience.FAMILY, Audience.WORK):
-        assert desk.write(chat(other), QUESTION).text == ASK
+    assert desk.write(chat(Audience.WORK), QUESTION).text == ASK
 
 
 def test_only_replaces_a_draft_that_asks_the_owner(desk, model):

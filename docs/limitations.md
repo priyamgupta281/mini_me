@@ -12,9 +12,16 @@ What `mini_me` gets wrong or can't do yet. Read every reply before you send it.
 - If most of your examples are invented, drafts are weakest on humour.
 - When a message is word for word the same as an example, the draft can copy that example's answer instead of asking. It happened once.
 
+## The assistant
+
+- It's a small model, so it can be wrong and sound sure, mostly about facts, sums and code. Check what matters.
+- It can't use the internet, so it doesn't know about recent events.
+- It forgets the oldest messages in a long chat, and nothing is saved.
+- Tables and formulas show as plain text.
+
 ## Earlier answers and chats
 
-- `mini_me` doesn't know who wrote, only friend, family or work. An answer you gave one friend can be suggested for another.
+- `mini_me` doesn't know who wrote, only friend or work. An answer you gave one friend can be suggested for another.
 - A chat carries on until you press **New chat** or type `/new`, so messages from two people can mix.
 - "Are you free today?" asked on another day still brings up the old answer, so check the date.
 - It can mix up similar questions: "kahan ho?" (where are you?) was once taken for "kahan rehte ho?" (where do you live?).

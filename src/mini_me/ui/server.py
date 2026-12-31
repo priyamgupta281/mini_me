@@ -1,10 +1,11 @@
 """Serves the chat page, and does what its buttons ask."""
 
 import asyncio
+import json
 import socket
 import sqlite3
 import webbrowser
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -12,11 +13,12 @@ from pathlib import Path
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pydantic_ai.exceptions import AgentRunError
 
+from mini_me.assistant import AnswerError, Assistant, BusyError
 from mini_me.clean import flags, tidy
 from mini_me.config import Settings
 from mini_me.doctor import find_chat_problem
@@ -28,6 +30,7 @@ from mini_me.types import Audience, Decision, Speaker
 STATIC = Path(__file__).parent / "static"
 HOST = "127.0.0.1"
 PORT = 8420
+TOO_LONG = "That message is too long for the model. Try a shorter part."
 HEADERS = {
     # The page may only load its own files and talk to this server.
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
@@ -50,7 +53,7 @@ class Choice(BaseModel):
 
 
 class Office:
-    """The desk and one chat each for friend, family and work. Used from one worker thread only,
+    """The desk and one chat each for friend and work. Used from one worker thread only,
     so drafts take turns."""
 
     def __init__(self, settings: Settings):
@@ -128,6 +131,7 @@ class Office:
 def build_app(settings: Settings) -> FastAPI:
     office = Office(settings)
     worker = ThreadPoolExecutor(max_workers=1)
+    assistant = Assistant(settings)
 
     async def work(task: Callable[..., dict], *args) -> dict:
         """Run it in the worker thread. Errors never quote a message."""
@@ -138,9 +142,7 @@ def build_app(settings: Settings) -> FastAPI:
         except VoiceError as error:
             raise HTTPException(422, str(error)) from None
         except TooLongError:
-            raise HTTPException(
-                422, "That message is too long for the model. Try a shorter part."
-            ) from None
+            raise HTTPException(422, TOO_LONG) from None
         except AgentRunError:
             reason = await asyncio.to_thread(find_chat_problem, settings)
             raise HTTPException(
@@ -157,6 +159,7 @@ def build_app(settings: Settings) -> FastAPI:
 
     # The built-in docs pages are off: they load scripts from the internet.
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.assistant = assistant
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
@@ -177,7 +180,7 @@ def build_app(settings: Settings) -> FastAPI:
 
     @app.get("/api/home")
     async def home():
-        return await work(office.home)
+        return {**await work(office.home), "assistant": _show_assistant(assistant)}
 
     @app.post("/api/chats/{audience}/draft")
     async def write(audience: Audience, message: Message):
@@ -204,8 +207,58 @@ def build_app(settings: Settings) -> FastAPI:
     async def restart(audience: Audience):
         return await work(office.restart, audience)
 
+    @app.post("/api/assistant")
+    async def ask_assistant(message: Message):
+        """A line of JSON for each piece of the answer, then one with the chat and any problem."""
+        if not (question := message.text.strip()):
+            raise HTTPException(422, "Type a message first.")
+        try:
+            pieces = assistant.ask(question)
+        except BusyError:
+            raise HTTPException(409, "It's still writing the last answer.") from None
+        except TooLongError:
+            raise HTTPException(422, TOO_LONG) from None
+
+        async def lines() -> AsyncIterator[str]:
+            try:
+                async for piece in pieces:
+                    yield json.dumps({"text": piece}) + "\n"
+                problem = None
+            except AnswerError as error:
+                problem = str(error)
+            yield json.dumps({"problem": problem, "chat": _show_assistant(assistant)}) + "\n"
+
+        return StreamingResponse(lines(), media_type="application/x-ndjson")
+
+    @app.post("/api/assistant/stop")
+    async def stop_assistant():
+        await assistant.stop()
+        return {}
+
+    @app.post("/api/assistant/restart")
+    async def restart_assistant():
+        await assistant.clear()
+        return _show_assistant(assistant)
+
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return app
+
+
+def _show_assistant(assistant: Assistant) -> dict:
+    exchanges = [
+        {"question": e.question, "answer": e.answer, "cut": e.cut} for e in assistant.exchanges
+    ]
+    return {"exchanges": exchanges, "start": assistant.start}
+
+
+class _Server(uvicorn.Server):
+    def __init__(self, config: uvicorn.Config, assistant: Assistant):
+        super().__init__(config)
+        self.assistant = assistant
+
+    async def shutdown(self, sockets: list[socket.socket] | None = None) -> None:
+        await self.assistant.stop()  # or Ctrl-C would wait for its whole answer
+        await super().shutdown(sockets)
 
 
 def run(settings: Settings, browser: bool = True) -> int:
@@ -216,9 +269,10 @@ def run(settings: Settings, browser: bool = True) -> int:
     if browser:
         webbrowser.open(address)  # it waits: the address already accepts connections
     # Quiet, so nothing about a chat ends up in the terminal.
-    config = uvicorn.Config(build_app(settings), log_level="warning", access_log=False)
+    app = build_app(settings)
+    config = uvicorn.Config(app, log_level="warning", access_log=False)
     try:
-        uvicorn.Server(config).run(sockets=[listener])
+        _Server(config, app.state.assistant).run(sockets=[listener])
     except KeyboardInterrupt:
         pass
     return 0

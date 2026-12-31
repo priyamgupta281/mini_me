@@ -66,10 +66,15 @@ def saved():
         ).fetchall()
 
 
-def test_there_is_one_chat_each_and_no_names(client):
+def test_there_is_one_chat_each_an_assistant_and_no_names(client):
     home = client.get("/api/home")
     empty = {"turns": [], "draft": None}
-    assert home.json() == {"friend": empty, "family": empty, "work": empty}
+    assistant = {"exchanges": [], "start": 0}
+    assert home.json() == {
+        "friend": empty,
+        "work": empty,
+        "assistant": assistant,
+    }
 
 
 def test_a_draft_is_for_the_chosen_kind_and_can_be_accepted(post):
@@ -173,7 +178,7 @@ def test_an_earlier_answer_is_suggested_with_its_date(post, model):
     assert draft["answered_at"]
     post("/friend/restart")
     assert post("/friend/draft", text="which gym?")["draft"]["text"] == "near the park"
-    assert post("/family/draft", text="which gym?")["draft"]["text"] == "[need: which gym?]"
+    assert post("/work/draft", text="which gym?")["draft"]["text"] == "[need: which gym?]"
 
 
 def test_a_promise_is_flagged(post, model):

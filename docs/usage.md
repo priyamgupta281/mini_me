@@ -8,7 +8,7 @@ uv run mini_me
 
 This opens the page in your browser, at `http://127.0.0.1:8420`. Press Ctrl-C in the terminal to stop it.
 
-Pick Friend, Family or Work at the top. Each has one chat, and earlier messages in it help with the next draft. Press **New chat** before pasting a message from someone else.
+Pick Friend or Work at the top. Each has one chat, and earlier messages in it help with the next draft. Press **New chat** before pasting a message from someone else.
 
 A dashed bubble is only a draft. Accept or edit it and it turns solid, is saved, and is copied for you to paste into your chat app.
 
@@ -30,7 +30,20 @@ The recording stays on your machine and isn't saved. Your browser asks to use th
 
 When you're asked the same thing again, in the same or other words, `mini_me` suggests your earlier answer with its date. You still decide.
 
-Answers are shared within friend, family or work, so one you gave a friend can come up for another friend. Reject it if it isn't right this time.
+Answers are shared within friend or work, so one you gave a friend can come up for another friend. Reject it if it isn't right this time.
+
+## The assistant
+
+The **Assistant** tab is for anything other than replies: writing, translating, summarising text you paste, ideas or code. It answers as an assistant, not as you. You can speak to it too.
+
+- **Stop** ends an answer early and keeps what's there. The other tabs wait while it writes, because Ollama answers one thing at a time.
+- **Copy** takes a whole answer, or one block of code.
+- An answer can be about 1,500 words. If it stops at that limit, it says so: type "go on" for more.
+- It remembers the chat, until it gets long. Then it forgets the oldest messages, and a line shows where. A bigger [context length](#context-length) helps.
+
+It can only write text. It can't use the internet, open your files, set reminders or send anything. It can be wrong, so check what matters.
+
+Nothing in this tab is saved. It's gone when you press **New chat** or stop `mini_me`. The assistant never sees your style, examples or replies, and `mini_me` never learns from it.
 
 ## It learns from what you send
 
@@ -50,7 +63,7 @@ Use your own terminal app, not one inside an AI app, which may be able to read t
 uv run mini_me reply
 ```
 
-Type `friend`, `family` or `work`, then paste a message and press Enter on an empty line. Then choose:
+Type `friend` or `work`, then paste a message and press Enter on an empty line. Then choose:
 
 - `a` accept it as it is
 - `n` note: type a few words, and it writes the full reply
@@ -69,9 +82,9 @@ Type as if you were a friend writing to you, one line per message, and it replie
 
 ### Change who it's for
 
-`/to friend`, `/to family` or `/to work` changes it at any time. In `reply`, that also rewrites the draft in front of you.
+`/to friend` or `/to work` changes it at any time. In `reply`, that also rewrites the draft in front of you.
 
-To skip the question at the start, add `--to friend`, `--to family` or `--to work` to the command.
+To skip the question at the start, add `--to friend` or `--to work` to the command.
 
 ## Delete your data
 

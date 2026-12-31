@@ -7,12 +7,14 @@
   <title>mini_me</title>
   <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/assistant.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
   <header class="bar">
     <h1><img src="/static/logo.svg" alt="" width="34" height="34">mini_me</h1>
     <div id="kind" role="group" aria-label="Who wrote to you"></div>
+    <button id="assistant" type="button" aria-pressed="false">Assistant</button>
     <button id="restart" class="quiet" type="button">New chat</button>
   </header>
 
@@ -22,7 +24,8 @@
     <form id="compose">
       <textarea id="message" rows="1" placeholder="Paste their message" aria-label="Their message"></textarea>
       <button id="speak" class="mic" type="button" aria-label="Speak"></button>
-      <button class="main" type="submit">Draft</button>
+      <button id="send" class="main" type="submit">Draft</button>
+      <button id="stop" class="live" type="button" hidden>Stop</button>
     </form>
   </main>
   <div id="toast" role="status" hidden></div>

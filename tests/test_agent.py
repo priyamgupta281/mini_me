@@ -75,7 +75,7 @@ def test_live_questions_for_the_owner_are_left_to_them(live_agent, message):
         (Audience.WORK, "Can you review my PR today?"),
         (Audience.WORK, "Kindly approve my leave request"),
         (Audience.WORK, "kal tak presentation ready kar dena"),
-        (Audience.FAMILY, "beta doodh le aana"),
+        (Audience.FRIEND, "aate time doodh le aana"),
         (Audience.FRIEND, "bring your charger tomorrow"),
     ],
 )
