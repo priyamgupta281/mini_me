@@ -75,5 +75,7 @@ textarea.note { grid-column: 1; resize: vertical; }
   #kind { order: 1; width: 100%; }
   #kind button { flex: 1; }
   .bubble, .draft { max-width: 90%; width: auto; }
+  #compose { flex-wrap: wrap; justify-content: flex-end; }
+  #compose textarea { flex: 1 0 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

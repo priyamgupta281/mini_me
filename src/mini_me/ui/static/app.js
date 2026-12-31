@@ -9,7 +9,9 @@ let kind = "friend"; // the one on screen
 let busy = false;
 let toastTimer;
 let recording = null; // set while the microphone is on
+let asking = false; // while the browser asks to use the microphone
 const MAX_SECONDS = 30;
+const CAN_RECORD = Boolean(navigator.mediaDevices && window.MediaRecorder);
 
 function make(tag, className = "", text = "") {
   const element = document.createElement(tag);
@@ -124,7 +126,7 @@ async function decide(decision, text = "") {
   $("message").focus();
 }
 
-// --- speaking a note
+// --- speaking
 
 // Turns the microphone on, and calls `started`. Resolves once it's off, to a WAV file, or to null if
 // it was cancelled.
@@ -176,14 +178,17 @@ async function toWav(blob) {
   return new Blob([view], { type: "audio/wav" });
 }
 
-async function speak(microphone, box) {
+// Starts recording, or stops it. `add` gets the words, to put in `box`.
+async function speak(microphone, box, add) {
   if (recording) {
     recording.stop();
     return;
   }
-  const chat = chats[kind];
-  microphone.disabled = true; // until the browser has asked for permission
+  if (asking) return;
+  asking = true;
+  microphone.disabled = true;
   const started = () => {
+    asking = false;
     if (!box.isConnected) { recording.cancel(); return; } // they moved on while it was asking
     microphone.disabled = false;
     microphone.textContent = "Stop";
@@ -192,19 +197,24 @@ async function speak(microphone, box) {
   };
   let failure;
   const sound = await record(started).catch((error) => { failure = error; });
+  asking = false;
   if (!sound && !failure) return;
   await run(async () => {
     if (failure) throw failure;
     const { text } = await ask("/api/voice", sound);
-    chat.note = [chat.note?.trim(), text].filter(Boolean).join(" ");
+    add(text);
   });
-  document.querySelector(".note")?.focus();
 }
+
+const join = (before, text) => [before?.trim(), text].filter(Boolean).join(" ");
 
 // --- drawing
 
 function draw() {
-  recording?.cancel(); // its button is about to go
+  recording?.cancel(); // its button is about to go, or its chat isn't on screen
+  $("speak").textContent = "Speak";
+  $("speak").classList.remove("live");
+  $("message").placeholder = "Paste their message";
   $("kind").replaceChildren(...KINDS.map((name) => {
     const element = button(name, () => show(name), name);
     element.setAttribute("aria-pressed", String(name === kind));
@@ -295,12 +305,15 @@ function drawDraft(draft) {
         writeFromNote(box.value);
       }
     };
-    const microphone = button("Speak", () => speak(microphone, box));
+    const microphone = button("Speak", async () => {
+      await speak(microphone, box, (text) => { chat.note = join(chat.note, text); });
+      document.querySelector(".note")?.focus();
+    });
     actions.before(box);
     actions.replaceChildren(
       blank ? button("Reject", () => decide("reject"), "quiet")
         : button("Cancel", () => { chat.note = ""; draw(); }, "quiet"),
-      ...(navigator.mediaDevices && window.MediaRecorder ? [microphone] : []),
+      ...(CAN_RECORD ? [microphone] : []),
       button("Use as is", () => box.value.trim() && decide("edit", box.value)),
       button("Write it for me", () => writeFromNote(box.value), "main"),
     );
@@ -335,6 +348,12 @@ $("compose").onsubmit = (event) => {
   if (!text || busy || !chats[kind]) return;
   $("message").value = "";
   writeDraft(text);
+};
+$("speak").hidden = !CAN_RECORD;
+$("speak").onclick = async () => {
+  await speak($("speak"), $("message"), (text) => { $("message").value = join($("message").value, text); });
+  fitMessage();
+  $("message").focus();
 };
 $("message").oninput = fitMessage;
 $("message").onkeydown = (event) => {

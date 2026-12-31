@@ -49,10 +49,17 @@ def test_silence_is_added_around_the_words():
 
 
 def test_a_run_on_answer_is_tried_once_more():
-    text, seen = listen(recording(), None, "haan")
-    assert (text, len(seen)) == ("haan", 2)
+    text, seen = listen(recording(), None, "yes")
+    assert (text, len(seen)) == ("yes", 2)
     with pytest.raises(VoiceError, match="make out"):
         listen(recording(), None, None)
+
+
+def test_hindi_is_respelt_in_roman_letters():
+    text, seen = listen(recording(), "नहीं यार", "nahi yaar")
+    assert (text, seen[1]) == ("nahi yaar", "Text: नहीं यार")
+    text, seen = listen(recording(), "नहीं यार", None, None, None)
+    assert (text, len(seen)) == ("नहीं यार", 4)  # still useful, so it's kept
 
 
 @pytest.mark.parametrize(
@@ -77,9 +84,9 @@ def test_a_bad_recording_never_reaches_the_model(sound, reason):
     [
         ("Rishi", "I will send the report tomorrow morning", "send the report"),
         ("Rishi", "eighty percent done, only testing is left", "80%"),
-        ("Lekha", "मम्मी को बोल देना, मैं अगले महीने घर आऊंगा", "अगले महीने घर"),
-        ("Lekha", "नहीं, थक गया", "थक गया"),
-        ("Lekha", "यार आज office में बहुत काम था", "ऑफिस में बहुत काम"),
+        ("Lekha", "मम्मी को बोल देना, मैं अगले महीने घर आऊंगा", "agle mahine ghar"),
+        ("Lekha", "नहीं, थक गया", "thak gaya"),
+        ("Lekha", "यार आज office में बहुत काम था", "office mein bahut kaam"),
     ],
 )
 def test_live_hindi_and_english_are_understood(tmp_path, voice, words, expected):
