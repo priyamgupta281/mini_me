@@ -95,6 +95,16 @@ def test_someone_elses_answer_is_never_suggested(desk):
     assert desk.write(chat("Ravi"), QUESTION).text == ASK
 
 
+def test_a_shared_chat_uses_answers_from_the_same_kind_of_person(desk):
+    answer(desk)  # to Asha, a friend, in the terminal
+    friend, work = (
+        Chat(Person(audience=kind, certain=True), shared=True)
+        for kind in (Audience.FRIEND, Audience.WORK)
+    )
+    assert desk.write(friend, QUESTION).text == ANSWER
+    assert desk.write(work, QUESTION).text == ASK
+
+
 def test_only_replaces_a_draft_that_asks_the_owner(desk, model):
     answer(desk)
     model.reply = "an AI helps me write these"

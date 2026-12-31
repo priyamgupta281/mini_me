@@ -1,10 +1,11 @@
-"""Finds the owner's own answer to a question the same person asked before.
+"""Finds the owner's own answer to a question that was asked before.
 
 The model only says whether two questions are the same. The answer is always the owner's words.
 """
 
 import hashlib
 import re
+from collections.abc import Sequence
 from dataclasses import replace
 
 from pydantic_ai.models import Model
@@ -15,7 +16,6 @@ from mini_me.embed import STORED, embed
 from mini_me.feedback import WITHHELD, make_safe
 from mini_me.masking import TAG, has_secret
 from mini_me.prompt import Instructions
-from mini_me.store import Store
 from mini_me.types import Answer, Draft
 
 EARLIER = "earlier answer"  # saved as the draft's model, since no model wrote it
@@ -31,21 +31,23 @@ FOLLOW_UPS = """
 
 
 def find_earlier(
-    store: Store,
+    decisions: Sequence[Answer],
     settings: Settings,
     model: Model,
     instructions: Instructions,
-    person: str,
     message: str,
     names: list[str],
     can_search: bool,
 ) -> Answer | None:
-    """The newest decision on the same question decides. Without search, it must be a repeat."""
+    """The newest decision on the same question decides. Without search, it must be a repeat.
+
+    `decisions` are the ones that may be used, newest first.
+    """
     question = fingerprint(message)
     if not question or _key(message) in map(_key, FOLLOW_UPS):
         return None
     past = {}
-    for answer in store.get_answers(person):  # newest first
+    for answer in decisions:
         asked = answer.question
         if not asked and not TAG.search(answer.incoming):  # saved before fingerprints were
             asked = fingerprint(answer.incoming)

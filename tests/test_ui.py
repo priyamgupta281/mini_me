@@ -12,16 +12,13 @@ from pydantic_ai.models.function import FunctionModel
 
 from mini_me import cli, doctor, session
 from mini_me.config import Settings
-from mini_me.prompt import EXAMPLE, load_instructions
 from mini_me.ui import server
 
-GUESS = load_instructions(EXAMPLE).guess
 LOCAL = "http://127.0.0.1:8420"
 
 
 class Model:
     reply = "haan bhai"
-    guess = "family"
     fail = False
 
     def __init__(self):
@@ -30,8 +27,6 @@ class Model:
     def __call__(self, messages, info):
         if self.fail:
             raise ModelAPIError("m", "private words")
-        if info.instructions == GUESS:
-            return ModelResponse(parts=[TextPart(self.guess)])
         self.seen.append([part.content for message in messages for part in message.parts])
         return ModelResponse(parts=[TextPart(self.reply)])
 
@@ -70,21 +65,15 @@ def saved():
         ).fetchall()
 
 
-def test_home_lists_the_contacts(client):
-    home = client.get("/api/home").json()
-    assert home["contacts"] == [
-        {"name": "Asha", "audience": "friend"},
-        {"name": "Ravi", "audience": "work"},
-    ]
-    assert home["chats"] == []
+def test_there_is_one_chat_each_and_no_names(client):
+    home = client.get("/api/home")
+    empty = {"turns": [], "draft": None}
+    assert home.json() == {"friend": empty, "family": empty, "work": empty}
 
 
-def test_a_contact_gets_a_draft_and_it_can_be_accepted(post):
-    chat = post("", name="ravi")
-    assert (chat["audience"], chat["certain"]) == ("work", True)
-    draft = post("/0/draft", text="demo went well")["draft"]
-    assert (draft["text"], draft["audience"]) == ("haan bhai", "work")
-    chat = post("/0/decision", decision="accept")
+def test_a_draft_is_for_the_chosen_kind_and_can_be_accepted(post):
+    assert post("/work/draft", text="demo went well")["draft"]["text"] == "haan bhai"
+    chat = post("/work/decision", decision="accept")
     assert chat["draft"] is None
     assert chat["turns"] == [
         {"mine": False, "text": "demo went well"},
@@ -94,18 +83,16 @@ def test_a_contact_gets_a_draft_and_it_can_be_accepted(post):
 
 
 def test_nothing_is_saved_until_there_is_a_decision(post):
-    post("", name="Asha")
-    post("/0/draft", text="hi")
+    post("/friend/draft", text="hi")
     assert saved() == []
 
 
 def test_edits_join_the_chat_and_rejects_dont(post, model):
-    post("", name="Asha")
-    post("/0/draft", text="one")
-    post("/0/decision", decision="edit", text="mera wala\nok")
-    post("/0/draft", text="two")
-    post("/0/decision", decision="reject", reason="too long")
-    post("/0/draft", text="three")
+    post("/friend/draft", text="one")
+    post("/friend/decision", decision="edit", text="mera wala\nok")
+    post("/friend/draft", text="two")
+    post("/friend/decision", decision="reject", reason="too long")
+    post("/friend/draft", text="three")
     assert model.seen[-1] == ["one", "mera wala\nok", "three"]
     assert [row[1:] for row in saved()] == [
         ("edit", "one", "mera wala\nok", None),
@@ -113,101 +100,54 @@ def test_edits_join_the_chat_and_rejects_dont(post, model):
     ]
 
 
-def test_someone_new_is_guessed_then_corrected_and_remembered(post, client):
-    assert post("", name="Neha")["audience"] is None
-    chat = post("/0/draft", text="khana khaya?")
-    assert (chat["draft"]["audience"], chat["certain"]) == ("family", False)
-    assert "Neha" not in Path("private/contacts.txt").read_text()
-    chat = post("/0/audience", audience="friend")
-    assert (chat["draft"]["audience"], chat["certain"]) == ("friend", True)
-    assert chat["draft"]["incoming"] == "khana khaya?"
-    assert {"name": "Neha", "audience": "friend"} in client.get("/api/home").json()["contacts"]
-
-
-def test_each_person_has_one_chat_and_nameless_ones_are_new(post):
-    assert post("", name="Asha")["id"] == 0
-    post("/0/draft", text="hi")
-    assert post("", name=" ASHA ")["draft"]["incoming"] == "hi"
-    assert [post("")["id"], post("")["id"]] == [1, 2]
-
-
-def test_a_similar_name_is_asked_about_not_merged(post, model):
-    assert post("", name="Aasha") == {"similar": "Asha"}
-    assert post("", name="Aasha", sure=True)["name"] == "Aasha"
-    assert post("", name="aasha")["id"] == 0  # known from now on
-    assert post("", name="Meera")["id"] == 1  # unlike any
-
-
-def test_a_similar_name_is_found_after_a_restart(post, client):
-    post("", name="Lob")
-    post("/0/draft", text="hi")
-    post("/0/decision", decision="accept")
-    post("", name="")
-    post("/1/draft", text="hi")
-    post("/1/decision", decision="accept")
-    with TestClient(server.build_app(Settings()), base_url=LOCAL) as again:
-        assert again.post("/api/chats", json={"name": "Lobb"}).json() == {"similar": "Lob"}
-        assert again.post("/api/chats", json={"name": "lob"}).json()["name"] == "lob"
-
-
-def test_chats_dont_mix(post, model):
-    post("", name="Asha")
-    post("/0/draft", text="secret plan")
-    post("/0/decision", decision="accept")
-    post("", name="Ravi")
-    post("/1/draft", text="hello")
+def test_chats_dont_mix_and_a_new_one_starts_empty(post, model):
+    post("/friend/draft", text="secret plan")
+    post("/friend/decision", decision="accept")
+    post("/work/draft", text="hello")
     assert model.seen[-1] == ["hello"]
-
-
-def test_starting_over_keeps_who_it_is(post):
-    post("", name="Asha")
-    post("/0/draft", text="hi")
-    post("/0/decision", decision="accept")
-    chat = post("/0/restart")
-    assert (chat["turns"], chat["draft"], chat["audience"]) == ([], None, "friend")
+    assert post("/friend/restart") == {"turns": [], "draft": None}
+    post("/friend/draft", text="hi")
+    assert model.seen[-1] == ["hi"]
 
 
 def test_a_placeholder_cant_be_accepted(post, model):
     model.reply = "[need: are you free?]"
-    post("", name="Asha")
-    assert post("/0/draft", text="free?")["draft"]["needs_owner"]
-    assert "brackets" in post("/0/decision", 422, decision="accept")["detail"]
-    post("/0/decision", decision="edit", text="haan")
+    assert post("/friend/draft", text="free?")["draft"]["needs_owner"]
+    assert "brackets" in post("/friend/decision", 422, decision="accept")["detail"]
+    post("/friend/decision", decision="edit", text="haan")
     assert len(saved()) == 1
 
 
 def test_an_earlier_answer_is_suggested_with_its_date(post, model):
     model.reply = "[need: which gym?]"
-    post("", name="Asha")
-    assert post("/0/draft", text="which gym?")["draft"]["answered_at"] is None
-    post("/0/decision", decision="edit", text="near the park")
-    draft = post("/0/draft", text="which gym?")["draft"]
+    assert post("/friend/draft", text="which gym?")["draft"]["answered_at"] is None
+    post("/friend/decision", decision="edit", text="near the park")
+    draft = post("/friend/draft", text="which gym?")["draft"]
     assert (draft["text"], draft["needs_owner"]) == ("near the park", False)
     assert draft["answered_at"]
+    post("/friend/restart")
+    assert post("/friend/draft", text="which gym?")["draft"]["text"] == "near the park"
+    assert post("/family/draft", text="which gym?")["draft"]["text"] == "[need: which gym?]"
 
 
 def test_a_promise_is_flagged(post, model):
     model.reply = "bhej dunga"
-    post("", name="Asha")
-    assert post("/0/draft", text="hi")["draft"]["flags"] == ["promise"]
+    assert post("/friend/draft", text="hi")["draft"]["flags"] == ["promise"]
 
 
 def test_mistakes_get_a_clear_answer(post):
-    assert "name" in post("", 422, name="bhai kal movie chalega?")["detail"]
-    assert "gone" in post("/7/draft", 404, text="hi")["detail"]
-    post("", name="Asha")
-    assert "Paste" in post("/0/draft", 422, text="  \n ")["detail"]
-    assert "no draft" in post("/0/decision", 409, decision="accept")["detail"]
-    post("/0/draft", text="hi")
-    assert "Write" in post("/0/decision", 422, decision="edit", text=" ")["detail"]
+    post("/boss/draft", 422, text="hi")
+    assert "Paste" in post("/friend/draft", 422, text="  \n ")["detail"]
+    assert "no draft" in post("/friend/decision", 409, decision="accept")["detail"]
+    post("/friend/draft", text="hi")
+    assert "Write" in post("/friend/decision", 422, decision="edit", text=" ")["detail"]
 
 
 def test_a_failed_draft_hides_the_error(post, model):
-    post("", name="Asha")
     model.fail = True
-    assert post("/0/draft", 502, text="hi")["detail"].endswith("Try again.")
+    assert post("/friend/draft", 502, text="hi")["detail"].endswith("Try again.")
     model.fail = False
-    assert post("/0/draft", text="hi")["draft"]
+    assert post("/friend/draft", text="hi")["draft"]
 
 
 def test_the_page_loads_and_explains_when_ollama_is_off(client, monkeypatch):
@@ -234,9 +174,9 @@ def test_a_broken_contacts_file_names_the_line(client):
     [{"host": "evil.test"}, {"origin": "https://evil.test"}, {"origin": "null"}],
 )
 def test_other_websites_are_refused(client, headers):
-    response = client.post("/api/chats", json={"name": "Asha"}, headers=headers)
+    response = client.post("/api/chats/friend/draft", json={"text": "hi"}, headers=headers)
     assert response.status_code in (400, 403)
-    assert client.get("/api/home").json()["chats"] == []
+    assert client.get("/api/home").json()["friend"]["draft"] is None
 
 
 def test_the_page_uses_nothing_from_the_internet(client):
