@@ -167,6 +167,14 @@ Personal data belongs in `private/`, which is gitignored. Only local Ollama is a
 
 The commit guard recognises common chat export formats, not all of them, so treat it as a safety net.
 
+## Tests
+
+Lint and the unit tests run on GitHub for every pull request. The live tests need Ollama and both models, so run them on your own machine:
+
+```bash
+uv run pytest -m ollama
+```
+
 ## License
 
 [MIT](LICENSE)

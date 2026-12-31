@@ -235,3 +235,4 @@ Add as `- [ ] B.1 Short description (found in: task ID)`.
 - [x] B.5 Names and contacts made the chat page complicated. It now has only Friend, Family and Work, with one chat each. The terminal commands still ask for a name (found in: 8.3)
 - [x] B.6 The terminal now works like the page: `reply` and `chat` ask "Friend, family or work?" instead of a name. `private/contacts.txt`, the guess from tone and the similar-name question are gone. Only names in `private/names.txt` are hidden, so copy any you need from `contacts.txt` first (found in: B.5)
 - [x] B.7 `private/names.txt` is gone, at the owner's request, so names are no longer hidden when saving. Everything saved stays in `private/`. Phone numbers, emails, links, UPI IDs and account numbers are still hidden (found in: B.6)
+- [x] B.8 Lint and the unit tests run on GitHub for every pull request, and must pass before merging to `main`. Live tests need Ollama, so they still run on your own machine (found in: B.7)
