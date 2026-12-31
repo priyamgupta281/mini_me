@@ -41,9 +41,13 @@ The **Assistant** tab is for anything other than replies: writing, translating, 
 - An answer can be about 1,500 words. If it stops at that limit, it says so: type "go on" for more.
 - It remembers the chat, until it gets long. Then it forgets the oldest messages, and a line shows where. A bigger [context length](#context-length) helps.
 
-It can only write text. It can't use the internet, open your files, set reminders or send anything. It can be wrong, so check what matters.
+**Photos and files.** Press the paperclip to add a photo or a text file, or paste a picture. You can add one to each message. Text files can be anything made of plain text, such as `.txt`, `.md`, `.csv` or code. It can't read PDF or Word files, so paste the part you need. Photos are made smaller first, which also removes hidden details such as where they were taken.
 
-Nothing in this tab is saved. It's gone when you press **New chat** or stop `mini_me`. The assistant never sees your style, examples or replies, and `mini_me` never learns from it.
+**Notes.** Say "save a note: the spare key is with Asha", or "note kar le ...". What it saved shows under the answer, with **Remove** beside it. In any later chat you can ask "where's my spare key?". Notes are lines in `private/notes.md`, which you can open and edit yourself. If you have too many to fit, it sees the ones that share words with your question, then the newest.
+
+**Earlier chats.** Chats are saved as you go, in `private/assistant.db`. Press **New chat** to see the earlier ones, open one to carry on, or delete it. To delete them all, run `uv run mini_me forget --assistant`. That keeps your notes.
+
+It can't use the internet, open other files, set reminders or send anything. It can be wrong, so check what matters. It never sees your style, examples or replies, and `mini_me` never learns from it.
 
 ## It learns from what you send
 
@@ -97,6 +101,7 @@ This lists what's stored. Add one of these to delete, after a confirmation:
 - `--learned`: what it learned from your replies
 - `--drafts`: every saved draft, and what was learned from them
 - `--source FILE` or `--conversation ID`: imported examples. Your original file isn't touched.
+- `--assistant`: every chat with the assistant. Your notes stay in `private/notes.md`.
 
 ## Settings
 

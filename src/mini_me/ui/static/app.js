@@ -233,6 +233,8 @@ function draw() {
   $("send").textContent = helping ? "Send" : "Draft";
   $("send").hidden = writing;
   $("stop").hidden = !writing;
+  $("attach").hidden = !helping;
+  drawAdded(helping && chats.assistant?.added);
   $("chat").setAttribute("aria-busy", String(writing)); // read it out once it's whole
   $("assistant").setAttribute("aria-pressed", String(helping));
   $("kind").replaceChildren(...KINDS.map((name) => {
@@ -367,13 +369,26 @@ $("restart").onclick = () => run(async () => {
 });
 $("assistant").onclick = () => show("assistant");
 $("stop").onclick = stopAssistant;
+$("attach").onclick = () => $("file").click();
+$("file").onchange = () => {
+  addFile($("file").files[0]);
+  $("file").value = ""; // so the same file can be added again
+};
+$("message").onpaste = (event) => {
+  const file = event.clipboardData.files[0];
+  // Text copied from Word or Excel comes with a picture of itself. Keep the text.
+  if (!file || kind !== "assistant" || event.clipboardData.getData("text/plain")) return;
+  event.preventDefault();
+  addFile(file);
+};
 $("compose").onsubmit = (event) => {
   event.preventDefault();
   const text = $("message").value.trim();
-  if (!text || busy || !chats[kind]) return;
+  const added = kind === "assistant" && chats.assistant?.added;
+  if ((!text && !added) || busy || !chats[kind]) return;
   $("message").value = "";
   fitMessage();
-  if (kind === "assistant") askAssistant(text);
+  if (kind === "assistant") askAssistant(text, added || null);
   else writeDraft(text);
 };
 $("speak").hidden = !CAN_RECORD;

@@ -1,28 +1,33 @@
 """Serves the chat page, and does what its buttons ask."""
 
 import asyncio
+import base64
+import binascii
 import json
 import socket
 import sqlite3
 import webbrowser
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
+from typing import Literal
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pydantic_ai.exceptions import AgentRunError
 
+from mini_me import notes
 from mini_me.assistant import AnswerError, Assistant, BusyError
 from mini_me.clean import flags, tidy
 from mini_me.config import Settings
 from mini_me.doctor import find_chat_problem
 from mini_me.draft import TooLongError
+from mini_me.history import File, History
 from mini_me.listen import MAX_BYTES, VoiceError
 from mini_me.session import Chat, Desk, SetupError, needs_owner
 from mini_me.types import Audience, Decision, Speaker
@@ -34,7 +39,7 @@ TOO_LONG = "That message is too long for the model. Try a shorter part."
 HEADERS = {
     # The page may only load its own files and talk to this server.
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
-    "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; "
+    "img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
     "frame-ancestors 'none'",
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer",
@@ -44,6 +49,30 @@ HEADERS = {
 
 class Message(BaseModel):
     text: str = Field(max_length=50_000)
+
+
+class Attachment(BaseModel):
+    """A photo, as a JPEG in base64, or the text of a file."""
+
+    name: str = Field(max_length=200)
+    kind: Literal["photo", "text"]
+    data: str = Field(min_length=1, max_length=6_000_000)
+
+    def to_file(self) -> File:
+        if self.kind == "text":
+            return File(self.name, self.data.encode(), is_photo=False)
+        try:
+            photo = base64.b64decode(self.data, validate=True)
+        except binascii.Error:
+            photo = b""
+        if not photo.startswith(b"\xff\xd8\xff"):  # how every JPEG starts
+            raise HTTPException(422, "That photo can't be used.")
+        return File(self.name, photo, is_photo=True)
+
+
+class Question(BaseModel):
+    text: str = Field(default="", max_length=50_000)
+    file: Attachment | None = None
 
 
 class Choice(BaseModel):
@@ -208,12 +237,14 @@ def build_app(settings: Settings) -> FastAPI:
         return await work(office.restart, audience)
 
     @app.post("/api/assistant")
-    async def ask_assistant(message: Message):
+    async def ask_assistant(question: Question):
         """A line of JSON for each piece of the answer, then one with the chat and any problem."""
-        if not (question := message.text.strip()):
+        text = question.text.strip()
+        file = question.file.to_file() if question.file else None
+        if not text and not file:
             raise HTTPException(422, "Type a message first.")
         try:
-            pieces = assistant.ask(question)
+            pieces = assistant.ask(text, file)
         except BusyError:
             raise HTTPException(409, "It's still writing the last answer.") from None
         except TooLongError:
@@ -240,15 +271,59 @@ def build_app(settings: Settings) -> FastAPI:
         await assistant.clear()
         return _show_assistant(assistant)
 
+    @app.post("/api/assistant/chats/{chat}/open")
+    async def open_saved(chat: int):
+        with _saved_chats():
+            await assistant.open(chat)
+        return _show_assistant(assistant)
+
+    @app.post("/api/assistant/chats/{chat}/delete")
+    async def delete_saved(chat: int):
+        with _saved_chats():
+            await assistant.delete(chat)
+        return _show_assistant(assistant)
+
+    @app.post("/api/assistant/notes/remove")
+    async def remove_note(note: Message):
+        notes.remove(settings.private_dir, note.text)
+        return _show_assistant(assistant)
+
+    @app.get("/api/assistant/photos/{exchange}")
+    async def photo(exchange: int):
+        with _saved_chats(), History(settings.private_dir) as history:
+            data = history.get_photo(exchange)
+        if data is None:
+            raise HTTPException(404, "There's no such photo.")
+        return Response(data, media_type="image/jpeg")
+
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return app
 
 
+@contextmanager
+def _saved_chats() -> Iterator[None]:
+    try:
+        yield
+    except (sqlite3.Error, RuntimeError, OSError) as error:
+        raise HTTPException(500, f"Database problem: {error}") from None
+
+
 def _show_assistant(assistant: Assistant) -> dict:
+    kept = notes.find(assistant.settings.private_dir)
     exchanges = [
-        {"question": e.question, "answer": e.answer, "cut": e.cut} for e in assistant.exchanges
+        {
+            "id": e.id,
+            "question": e.question,
+            "answer": e.answer,
+            "cut": e.cut,
+            "notes": [{"text": note, "kept": note in kept} for note in e.notes],
+            "file": e.file and {"name": e.file.name, "photo": e.file.is_photo},
+        }
+        for e in assistant.exchanges
     ]
-    return {"exchanges": exchanges, "start": assistant.start}
+    with _saved_chats(), History(assistant.settings.private_dir) as history:
+        saved = [{"id": s.chat, "title": s.title, "at": s.updated_at} for s in history.get_chats()]
+    return {"exchanges": exchanges, "start": assistant.start, "saved": saved}
 
 
 class _Server(uvicorn.Server):
