@@ -15,8 +15,9 @@ EVERYONE = "everyone"
 EXAMPLES = "examples"
 NOTE = "note"
 VOICE = "voice"
+ROMAN = "roman"
 SAME = "same"
-SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, NOTE, VOICE, SAME)
+SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, NOTE, VOICE, ROMAN, SAME)
 UNUSED = "guess"  # older copies still have this section, so it's allowed but ignored
 STYLE_MARK = "{style}"  # where the style sections go in the rules
 EXAMPLES_MARK = "{examples}"  # where the approved examples go in the Examples section
@@ -40,8 +41,13 @@ class Instructions:
 
     @property
     def voice(self) -> str:
-        """The prompt for writing down what the owner said."""
+        """The prompt for writing down a recording."""
         return self.sections[VOICE]
+
+    @property
+    def roman(self) -> str:
+        """The prompt for spelling Hindi in Roman letters."""
+        return self.sections[ROMAN]
 
     def for_audience(self, audience: Audience, examples: str = "") -> str:
         """The whole prompt: the rules, the style for this audience, then any examples."""
@@ -78,7 +84,7 @@ def load_instructions(path: Path) -> Instructions:
     sections = {name: _filled(lines[name]) for name in SECTIONS}
     sections[RULES] = "\n".join(lines[RULES]).strip()
     # A file without these sections, such as one copied before they existed, uses the generic ones.
-    for name in (EXAMPLES, NOTE, VOICE, SAME):
+    for name in (EXAMPLES, NOTE, VOICE, ROMAN, SAME):
         own = "\n".join(lines[name]).strip()
         sections[name] = own or "\n".join(_read(EXAMPLE)[name]).strip()
     for name, mark in (
@@ -89,7 +95,7 @@ def load_instructions(path: Path) -> Instructions:
     ):
         if sections[name].count(mark) != 1:
             raise PromptError(f"The {name.title()} section must contain {mark} exactly once")
-    content = "\0".join(sections[name] for name in SECTIONS if name not in (VOICE, SAME))
+    content = "\0".join(sections[name] for name in SECTIONS if name not in (VOICE, ROMAN, SAME))
     return Instructions(sections, hashlib.sha256(content.encode()).hexdigest()[:12])
 
 
@@ -115,7 +121,7 @@ def _split(text: str) -> dict[str, list[str]]:
             if current not in sections:
                 raise PromptError(
                     f"Line {number}: use only the headings Rules, Everyone, Friend, Family, Work, "
-                    "Examples, Note, Voice and Same"
+                    "Examples, Note, Voice, Roman and Same"
                 )
             if current in seen:
                 raise PromptError(f"Line {number}: this heading appears twice")

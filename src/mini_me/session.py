@@ -84,7 +84,7 @@ class Desk:
         return chat.draft
 
     def listen(self, recording: bytes) -> str:
-        """Write down what the owner said. Neither the sound nor the words are saved."""
+        """Write down what was said. Neither the sound nor the words are saved."""
         return transcribe(self.model, self.instructions, recording)
 
     def _recall(self, draft: Draft) -> Draft:

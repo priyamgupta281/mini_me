@@ -14,7 +14,8 @@ which git ignores, and edit that copy. mini_me uses your copy when it exists.
   {examples}. Your copy can leave this section out, and then this wording is used.
 - Note: how a few words from you, such as "kal subah", become a full reply. Keep the lines that say
   {style} and {examples}. Your copy can leave this out too.
-- Voice: how to write down a note you speak. Your copy can leave this out too.
+- Voice and Roman: how to write down what you speak, and spell Hindi in Roman letters. Your copy can
+  leave these out too.
 - Same: how to tell whether a question is one you've answered before. Your copy can leave this out.
 - Keep the other five "##" headings. Lines with nothing after the colon are ignored, and so are notes
   like this one.
@@ -268,6 +269,17 @@ AI or a bot, the note doesn't count: say that an AI helps.
 Transcribe the following speech segment in its original language. Follow these specific instructions
 for formatting the answer: only output the transcription, with no newlines. When transcribing numbers,
 write the digits.
+
+## Roman
+
+Respell the text you're given in Roman letters, the way people type Hindi in a chat. Keep every word,
+in the same order. Never translate, answer, add or leave out anything. Write English words that are
+spelt in Hindi letters as normal English: "मूवी" is "movie". Give only the respelt text.
+
+Text: नहीं यार, आज ऑफिस में बहुत काम है।
+Respelt: nahi yaar, aaj office mein bahut kaam hai
+Text: हाँ, 6:00 बजे कॉल करता हूँ
+Respelt: haan, 6 baje call karta hu
 
 ## Same
 
