@@ -48,10 +48,11 @@ uv run mypy                   check types
   `assistant.py` the page's assistant (never sees style, examples or chats; saves nothing), `session.py` drafting shared by
   `reply.py` (terminal) and `ui/` (local FastAPI server and page), `cli.py` commands
 - `scripts/check_staged.py`: commit guard, run by `.githooks/pre-commit`
-- `.github/workflows/ci.yml`: lint and unit tests on every PR. Live tests need Ollama, so run them locally
-- `.github/workflows/evals.yml`: `eval --auto` on every PR, with real Ollama models on GitHub's machine
+- `.github/workflows/ci.yml`: lint and unit tests on every PR. macOS doesn't block a merge. Live tests need Ollama, so run them locally
+- `.github/workflows/evals.yml`: `eval --auto` in four parts, with real Ollama models on GitHub's machines,
+  on every PR that can change a reply. A test checks its list of files to skip
 - `src/mini_me/evals/`: blind comparison, safety cases and report. Invented messages only.
-  `auto.py` scores itself: add a case there when you fix a wrong reply
+  `auto.py` scores itself: add a case there when you fix a wrong reply, and keep its four parts even
 - `tests/`: safe to publish
 - `docs/`: user guides, `limitations.md`, and the planning files
 - `src/mini_me/agent.md`: generic instructions, shipped in the package.
