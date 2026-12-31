@@ -6,9 +6,11 @@
 
 A local agent that drafts chat replies in your voice. Paste a message, get a draft, then accept, edit or reject it.
 
-<img src="docs/images/chat.png" width="600" alt="The chat page. A friend says they got a job, and the accepted reply congratulates them. They ask about Saturday, and the draft asks you whether you're free instead of guessing.">
+<img src="docs/images/chat-ask.png" width="400" alt="A friend has dropped their phone again and gets teased for it. They ask to borrow 2000. The draft asks you whether you want to lend it, and you type a few words: 1000 de sakta, pichle bhi baaki hai."> <img src="docs/images/chat-joke.png" width="400" alt="The reply offers 1000 and says the last loan is still unpaid. The friend asks if it's you or an AI, and the reply says an AI helps write these. The friend says to tell the AI to send the 2000. The draft says the AI doesn't have a bank account.">
 
-*Invented messages. The dashed bubble is a draft: it asks you, because only you know if you're free.*
+*Left: a friend wants to borrow money, so it asks you, and a few words are enough. Right: it admits an AI is helping, so the friend asks the AI for the money. "The AI doesn't have a bank account, bro."*
+
+*The messages and the person are invented. The replies are real drafts, picked from a few tries.*
 
 - **It never sends anything.** It drafts, and you copy the reply yourself.
 - **It stays on your machine.** The models run locally through [Ollama](https://ollama.com). There's no account and no cloud.
