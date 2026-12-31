@@ -229,3 +229,4 @@ Add as `- [ ] B.1 Short description (found in: task ID)`.
 - [x] B.17 The checks run on Linux and macOS, with Python 3.12 and 3.13. The evals get 40 minutes instead of 25, because GitHub's machines vary a lot in speed (found in: review)
 - [x] B.18 The README is shorter, with a picture and the test results. The details are now in `docs/`: using it, your style, example chats and evals (found in: review)
 - [x] B.19 `SPEC.md`, `PLAN.md` and `TASK.md` moved to `docs/`. The known problems have their own page, `docs/limitations.md`, grouped by topic (found in: review)
+- [x] B.20 The chat page has an Assistant tab for anything other than replies. It's a separate agent with no tools, and nothing is saved. Answers appear as they're written, and can be stopped. Saying "Hindi in Roman letters" in its first instructions made it answer English in Hinglish (4 of 7 were right): the wording now gives 14 of 14, and Hinglish is still 8 of 8 (found in: owner)

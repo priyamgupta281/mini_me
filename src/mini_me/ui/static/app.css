@@ -37,6 +37,8 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height:
 #kind .friend[aria-pressed="true"] { background: var(--friend); }
 #kind .family[aria-pressed="true"] { background: var(--family); }
 #kind .work[aria-pressed="true"] { background: var(--work); }
+#assistant { margin-left: 6px; }
+#assistant[aria-pressed="true"] { background: var(--mini); border-color: var(--mini); color: var(--on-mini); font-weight: 600; }
 #problem { margin: 16px 20px 0; padding: 12px 16px; border-radius: 12px; background: var(--alert-back); color: var(--alert); }
 
 textarea { border: 1px solid var(--line); background: var(--page); border-radius: 22px; padding: 10px 18px; width: 100%; min-width: 0; }
@@ -66,6 +68,20 @@ textarea.note { grid-column: 1; resize: vertical; }
 .thinking i:nth-child(3) { animation-delay: .3s; }
 @keyframes hop { 30% { transform: translateY(-5px); } 60% { transform: none; } }
 .copy { align-self: flex-end; font-size: 13px; padding: 2px 10px; margin-top: -6px; }
+.copy.left { align-self: flex-start; }
+.again { align-self: flex-end; }
+.them.thinking { align-self: flex-start; }
+.divider { align-self: center; margin: 4px 0; font-size: 13px; color: var(--soft); text-align: center; }
+.answer { max-width: 100%; white-space: normal; }
+.answer > * { margin: 0 0 10px; }
+.answer > :last-child { margin-bottom: 0; }
+.answer ul, .answer ol { padding-left: 24px; }
+.answer li + li { margin-top: 4px; }
+.answer .heading { font-weight: 600; }
+.answer code { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+.answer .code { display: flex; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; background: var(--page); }
+.answer pre { flex: 1; min-width: 0; margin: 0; padding: 12px 14px; overflow-x: auto; }
+.answer .code button { font-size: 13px; padding: 2px 10px; margin: 8px 6px; }
 .solid { animation: solid .35s ease-out; }
 @keyframes solid { from { opacity: .4; transform: scale(.97); } }
 
@@ -75,8 +91,10 @@ textarea.note { grid-column: 1; resize: vertical; }
 
 @media (max-width: 720px) {
   .bar { flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
-  #kind { order: 1; width: 100%; }
-  #kind button { flex: 1; }
+  .bar h1 { flex-basis: 50%; }
+  #kind { order: 1; flex: 1; }
+  #kind button { flex: 1; padding: 7px 8px; }
+  #assistant { order: 2; margin: 0; padding: 7px 12px; }
   .bubble, .draft { max-width: 90%; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

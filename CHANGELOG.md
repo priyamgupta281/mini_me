@@ -4,6 +4,7 @@ What changed for people who use `mini_me`. Releases follow the version in `pypro
 
 ## Unreleased
 
+- The chat page has an **Assistant** tab, for writing, translating, summarising, ideas or code. It's local, separate from your replies, and saves nothing.
 - `mini_me` learns how you write from drafts you accept or edit. `mini_me forget --learned` undoes it, and `forget --drafts` now deletes what was learned too.
 - `mini_me` works when it's installed as a package. `mini_me init` makes your `private/agent.md`.
 - `mini_me --version` prints the version.

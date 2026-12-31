@@ -1,6 +1,7 @@
 # mini_me
 
 A local agent that drafts chat replies in the owner's voice. It never sends anything.
+The chat page also has a simple assistant, kept apart from the replies.
 Full brief: [SPEC.md](docs/SPEC.md). Task order: [PLAN.md](docs/PLAN.md). Progress: [TASK.md](docs/TASK.md).
 
 ## Privacy rules (these come first)
@@ -43,7 +44,8 @@ uv run mypy                   check types
   `recall.py` finds the owner's earlier answer to the same question,
   `draft.py` makes a draft, `listen.py` writes down a spoken note,
   `identify.py` asks for friend, family or work, `feedback.py` saves the decision,
-  `learn.py` turns a sent reply into an example, `session.py` drafting shared by
+  `learn.py` turns a sent reply into an example,
+  `assistant.py` the page's assistant (never sees style, examples or chats; saves nothing), `session.py` drafting shared by
   `reply.py` (terminal) and `ui/` (local FastAPI server and page), `cli.py` commands
 - `scripts/check_staged.py`: commit guard, run by `.githooks/pre-commit`
 - `.github/workflows/ci.yml`: lint and unit tests on every PR. Live tests need Ollama, so run them locally

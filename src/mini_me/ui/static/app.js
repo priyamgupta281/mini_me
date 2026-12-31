@@ -4,7 +4,8 @@
 const $ = (id) => document.getElementById(id);
 const KINDS = ["friend", "family", "work"];
 const WHO = { friend: "a friend", family: "family", work: "work" };
-let chats = {}; // one for each kind
+const STOPPED = "mini_me has stopped. Start it again in the terminal, then reload this page.";
+let chats = {}; // one for each kind, and the assistant's
 let kind = "friend"; // the one on screen
 let busy = false;
 let toastTimer;
@@ -28,7 +29,7 @@ function button(text, action, className = "") {
   return element;
 }
 
-async function ask(path, body) {
+async function request(path, body) {
   let response;
   try {
     response = await fetch(path, body && {
@@ -37,13 +38,20 @@ async function ask(path, body) {
       body: body instanceof Blob ? body : JSON.stringify(body),
     });
   } catch {
-    throw new Error("mini_me has stopped. Start it again in the terminal, then reload this page.");
+    throw new Error(STOPPED);
   }
-  const answer = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(typeof answer.detail === "string" ? answer.detail : "That didn't work.");
+    const { detail } = await response.json().catch(() => ({}));
+    throw new Error(typeof detail === "string" ? detail : "That didn't work.");
   }
-  return answer;
+  return response;
+}
+
+const ask = async (path, body) => (await request(path, body)).json();
+
+function showProblem(text) {
+  $("problem").textContent = text;
+  $("problem").hidden = false;
 }
 
 // Runs one request at a time, and shows what went wrong if it fails. Returns whether it worked.
@@ -56,8 +64,7 @@ async function run(task) {
     await task();
     return true;
   } catch (error) {
-    $("problem").textContent = error.message;
-    $("problem").hidden = false;
+    showProblem(error.message);
     return false;
   } finally {
     busy = false;
@@ -219,14 +226,22 @@ const join = (before, text) => [before?.trim(), text].filter(Boolean).join(" ");
 function draw() {
   recording?.cancel(); // its button is about to go, or its chat isn't on screen
   setMicrophone($("speak"), "Speak");
-  $("message").placeholder = "Paste their message";
+  const helping = kind === "assistant";
+  const writing = Boolean(chats.assistant?.writing); // only while the assistant is on screen
+  $("message").placeholder = helping ? "Ask anything" : "Paste their message";
+  $("message").setAttribute("aria-label", helping ? "Your message" : "Their message");
+  $("send").textContent = helping ? "Send" : "Draft";
+  $("send").hidden = writing;
+  $("stop").hidden = !writing;
+  $("chat").setAttribute("aria-busy", String(writing)); // read it out once it's whole
+  $("assistant").setAttribute("aria-pressed", String(helping));
   $("kind").replaceChildren(...KINDS.map((name) => {
     const element = button(name, () => show(name), name);
     element.setAttribute("aria-pressed", String(name === kind));
     return element;
   }));
-  if (chats[kind]) drawChat();
-  for (const element of document.querySelectorAll("form button, #restart")) {
+  if (chats[kind]) (helping ? drawAssistant : drawChat)();
+  for (const element of document.querySelectorAll("form button:not(#stop), #restart, #assistant")) {
     element.disabled = busy || !chats[kind];
   }
 }
@@ -347,13 +362,19 @@ function fitMessage() {
 
 // --- start
 
-$("restart").onclick = () => run(async () => { chats[kind] = await ask(`/api/chats/${kind}/restart`, {}); });
+$("restart").onclick = () => run(async () => {
+  chats[kind] = await ask(kind === "assistant" ? "/api/assistant/restart" : `/api/chats/${kind}/restart`, {});
+});
+$("assistant").onclick = () => show("assistant");
+$("stop").onclick = stopAssistant;
 $("compose").onsubmit = (event) => {
   event.preventDefault();
   const text = $("message").value.trim();
   if (!text || busy || !chats[kind]) return;
   $("message").value = "";
-  writeDraft(text);
+  fitMessage();
+  if (kind === "assistant") askAssistant(text);
+  else writeDraft(text);
 };
 $("speak").hidden = !CAN_RECORD;
 $("speak").onclick = async () => {

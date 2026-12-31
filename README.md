@@ -15,6 +15,7 @@ A local agent that drafts chat replies in your voice. Paste a message, get a dra
 - **It asks instead of inventing.** Plans, money and favours are left for you to answer. Type or say a few words, and it writes the rest.
 - **It speaks Hinglish.** It handles English, and Hindi in Roman letters, even mixed in one message.
 - **It learns how you write** from the replies you accept or edit.
+- **It has an assistant too.** Ask it to write, translate, summarise, explain or code. It's just as local, and separate from your replies.
 
 ## Quick start
 
@@ -61,6 +62,8 @@ Describe how you write to friends, family and work in that file. See [Your style
 
 If you've answered the same question before, it suggests that answer with its date. It can still get things wrong, so read every reply before you send it.
 
+For anything other than a reply, use the **Assistant** tab. It can only write text: it has no internet, and can't open your files.
+
 Prefer the terminal? Use `uv run mini_me reply`. [Using it](docs/usage.md) covers everything.
 
 ## How well does it work?
@@ -91,7 +94,7 @@ To delete what's stored, see [Delete your data](docs/usage.md#delete-your-data).
 
 ## More
 
-- [Using it](docs/usage.md): the page, notes, voice, the terminal and settings
+- [Using it](docs/usage.md): the page, notes, voice, the assistant, the terminal and settings
 - [Your style](docs/your-style.md) and [example chats](docs/importing.md)
 - [Evals and tests](docs/evals.md)
 - [Known limits](docs/limitations.md)

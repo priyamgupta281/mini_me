@@ -32,6 +32,19 @@ When you're asked the same thing again, in the same or other words, `mini_me` su
 
 Answers are shared within friend, family or work, so one you gave a friend can come up for another friend. Reject it if it isn't right this time.
 
+## The assistant
+
+The **Assistant** tab is for anything other than replies: writing, translating, summarising text you paste, ideas or code. It answers as an assistant, not as you. You can speak to it too.
+
+- **Stop** ends an answer early and keeps what's there. The other tabs wait while it writes, because Ollama answers one thing at a time.
+- **Copy** takes a whole answer, or one block of code.
+- An answer can be about 1,500 words. If it stops at that limit, it says so: type "go on" for more.
+- It remembers the chat, until it gets long. Then it forgets the oldest messages, and a line shows where. A bigger [context length](#context-length) helps.
+
+It can only write text. It can't use the internet, open your files, set reminders or send anything. It can be wrong, so check what matters.
+
+Nothing in this tab is saved. It's gone when you press **New chat** or stop `mini_me`. The assistant never sees your style, examples or replies, and `mini_me` never learns from it.
+
 ## It learns from what you send
 
 When you accept or edit a draft, it becomes an example of how you write, for that group only. Your own edits count for more than drafts you only accept. Rejected drafts are never used.

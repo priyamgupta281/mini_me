@@ -66,10 +66,16 @@ def saved():
         ).fetchall()
 
 
-def test_there_is_one_chat_each_and_no_names(client):
+def test_there_is_one_chat_each_an_assistant_and_no_names(client):
     home = client.get("/api/home")
     empty = {"turns": [], "draft": None}
-    assert home.json() == {"friend": empty, "family": empty, "work": empty}
+    assistant = {"exchanges": [], "start": 0}
+    assert home.json() == {
+        "friend": empty,
+        "family": empty,
+        "work": empty,
+        "assistant": assistant,
+    }
 
 
 def test_a_draft_is_for_the_chosen_kind_and_can_be_accepted(post):
