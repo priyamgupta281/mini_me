@@ -8,7 +8,7 @@ from pathlib import Path
 
 from mini_me.types import Audience
 
-EXAMPLE = Path(__file__).parents[2] / "examples" / "agent.md"  # generic, safe to publish
+EXAMPLE = Path(__file__).parent / "agent.md"  # generic, safe to publish
 
 RULES = "rules"
 EVERYONE = "everyone"

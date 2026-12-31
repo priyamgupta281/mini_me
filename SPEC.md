@@ -140,12 +140,12 @@ mini_me/
     listen.py       writes down a spoken note, with the same local model
     feedback.py     saves accept, edit, reject
     reply.py        the reply screen
+    agent.md        the generic instructions, safe to publish
     identify.py     asks whether it's a friend, family or work
     session.py      drafting, shared by the terminal and the page
     ui/             the chat page and its local server
     cli.py          commands
     evals/          blind comparison, safety cases and report, invented data only
-  examples/         only agent.md, the generic instructions, safe to publish
   tests/fixtures/   invented data only
   private/          GITIGNORED: exports, database, agent.md (my rules and style), eval data
 ```
@@ -180,7 +180,7 @@ This applies once I have enough real pairs. Until then, evals use new invented m
 Hold out at least 50 pairs. Split by **conversation or time period, not randomly**, so near-duplicates don't leak. Retrieval must never return test pairs; add a test that proves it.
 
 ### Instructions file (`private/agent.md`)
-One file holds the whole prompt: the rules and my style. It's read at startup and never committed. If it doesn't exist, the generic `examples/agent.md` is used. No prompt text lives in the code. I write the style part myself. The generic file covers: typical length, languages, humour type, favourite phrases, things I never say, emoji and punctuation habits, and how my tone changes with family, friends and colleagues.
+One file holds the whole prompt: the rules and my style. It's read at startup and never committed. If it doesn't exist, the generic `src/mini_me/agent.md` is used. No prompt text lives in the code. I write the style part myself. The generic file covers: typical length, languages, humour type, favourite phrases, things I never say, emoji and punctuation habits, and how my tone changes with family, friends and colleagues.
 
 ## 9. Milestones
 

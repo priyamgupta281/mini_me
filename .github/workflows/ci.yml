@@ -28,3 +28,11 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
+      - name: Check that it works when installed
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP"
+          uv venv installed
+          uv pip install --python installed dist/*.whl
+          installed/bin/mini_me init
+          test -s private/agent.md

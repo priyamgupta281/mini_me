@@ -21,7 +21,7 @@ MARKDOWN_TIME = re.compile(
 )
 # Field names that chat exporters use for whoever sent a message
 SENDER_FIELD = re.compile(r'"(?:sender|author|from|from_?me|is_?from_?me|push_?name)"\s*:', re.I)
-INVENTED_DATA = ("tests/", "examples/")
+INVENTED_DATA = ("tests/",)
 
 
 def git(*args: str) -> bytes:

@@ -17,6 +17,7 @@ Full brief: [SPEC.md](SPEC.md). Task order: [PLAN.md](PLAN.md). Progress: [TASK.
 uv sync                       install
 uv run mini_me                open the chat page (Claude: only with a temporary PRIVATE_DIR)
 uv run mini_me doctor         check the setup
+uv run mini_me init           copy the generic instructions to private/ (Claude: only with a temporary PRIVATE_DIR)
 uv run mini_me chat           chat with the agent
 uv run mini_me import FILE    import examples (owner runs it on real data)
 uv run mini_me review         shows messages: owner only, never Claude
@@ -34,7 +35,7 @@ uv run ruff format .          format
 ## Layout
 - `src/mini_me/`: the package. `config.py` settings, `doctor.py` checks,
   `model.py` model connection, `agent.py` the agent, `chat.py` terminal chat,
-  `prompt.py` builds the prompt from `private/agent.md` or `examples/agent.md`, `types.py` and `store.py` shared types and database,
+  `prompt.py` builds the prompt from `private/agent.md` or the package's own `agent.md`, `types.py` and `store.py` shared types and database,
   `importers/` file readers, `masking.py` hides personal details, `clean.py` builds and checks pairs,
   `review.py` review screen, `select.py` picks approved examples,
   `embed.py` makes vectors, `retrieve.py` finds similar examples,
@@ -48,7 +49,7 @@ uv run ruff format .          format
 - `src/mini_me/evals/`: blind comparison, safety cases and report. Invented messages only.
   `auto.py` scores itself: add a case there when you fix a wrong reply
 - `tests/`: safe to publish
-- `examples/agent.md`: generic instructions, the only file in `examples/` that git accepts.
+- `src/mini_me/agent.md`: generic instructions, shipped in the package.
   Keep rule changes in step: edit this one, and tell the owner what to copy into theirs
 - `private/`: gitignored personal data
 

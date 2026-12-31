@@ -55,10 +55,10 @@ It first asks whether you're writing as a friend, family or work. See [Friend, f
 
 ## What goes in `private/`
 
-Everything personal lives in `private/`, a folder git ignores. It isn't in the download, so create it first:
+Everything personal lives in `private/`, a folder git ignores. It isn't in the download. This creates it, with a copy of the generic instructions for you to fill in:
 
 ```bash
-mkdir -p private
+uv run mini_me init
 ```
 
 | File | What you put in it | Details |
@@ -70,19 +70,15 @@ All are optional, but replies only sound like you once `agent.md` is filled in. 
 
 ## Make it yours
 
-Everything the agent is told, its rules and your style, is in one Markdown file that's read each time it starts. `examples/agent.md` is a generic version. Copy it and edit the copy:
+Everything the agent is told, its rules and your style, is in one Markdown file that's read each time it starts. `mini_me` comes with a generic version. `uv run mini_me init` copies it to `private/agent.md`, unless you already have one. Edit that copy.
 
-```bash
-cp -n examples/agent.md private/agent.md
-```
-
-`mini_me` uses `private/agent.md` when it exists, and the generic file when it doesn't. Add `--sample` to use the generic one anyway. Never fill in the copy in `examples/`: it's public.
+`mini_me` uses `private/agent.md` when it exists, and the generic file when it doesn't. Add `--sample` to use the generic one anyway. Never fill in the generic one, `src/mini_me/agent.md`: it's public.
 
 Fill in the `Everyone`, `Friend`, `Family` and `Work` sections. Leave `Rules` as it is: it stops the agent making promises for you or denying it's an AI.
 
 ### Let an AI app write it
 
-An AI app that already knows how you write, such as Muse, can fill in those four sections. Give it this prompt, followed by the four sections copied from `examples/agent.md`:
+An AI app that already knows how you write, such as Muse, can fill in those four sections. Give it this prompt, followed by the four sections copied from the generic one:
 
 ```text
 Describe how I write chat messages by filling in the template below.

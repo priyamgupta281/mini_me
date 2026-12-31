@@ -204,7 +204,7 @@ Apart from setup and the decisions, these use real data, so Claude can't do or s
 | Installation and repo setup (0.1 to 0.8) | Now | Everything else |
 | Approve this plan | Now | Setup |
 | Put the example file in `private/` | Done | Real import |
-| Write `private/agent.md` from `examples/agent.md` | After 2.1 | Real drafts |
+| Write `private/agent.md`, copied by `mini_me init` | After 2.1 | Real drafts |
 | Run `import`, then `review`: real examples first, then rewrite 30 to 40 invented ones | After M3 | Real drafts |
 | Use `reply` for a while | After M5 | Useful acceptance numbers |
 | Run `index` | After M4 | Drafts that use retrieval |
