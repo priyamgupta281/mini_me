@@ -3,8 +3,8 @@
 <!--
 This is everything the agent is told. It's read each time mini_me starts.
 
-This copy is generic and PUBLIC. Never fill it in. To make it yours, copy it to private/agent.md,
-which git ignores, and edit that copy. mini_me uses your copy when it exists.
+This copy is generic and PUBLIC. Never fill it in. To make it yours, run
+"mini_me init". It copies this to private/agent.md. Edit that copy: mini_me uses it when it exists.
 
 - Rules: what the agent must and must not do. Keep the line that says {style}: the sections below
   go there. The rules on honesty, promises and placeholders protect you, so change them with care.

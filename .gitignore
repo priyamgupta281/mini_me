@@ -15,9 +15,8 @@ _chat.txt
 *.jsonl
 *.ndjson
 !tests/**/*.jsonl
-# Only the generic instructions are published from examples/
-examples/*
-!examples/agent.md
+# Nothing here is published. The generic instructions are in src/mini_me/agent.md
+examples/
 
 # Local tooling
 .claude/settings.local.json

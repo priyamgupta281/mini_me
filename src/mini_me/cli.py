@@ -15,6 +15,7 @@ from mini_me.embed import EmbedError
 from mini_me.evals import auto
 from mini_me.evals.report import evaluate
 from mini_me.importers import import_file
+from mini_me.prompt import EXAMPLE
 from mini_me.reply import reply
 from mini_me.retrieve import update_index
 from mini_me.review import review, summary
@@ -29,6 +30,20 @@ def doctor(settings: Settings, options: argparse.Namespace) -> int:
         healthy &= check.ok
         print(f"[{'ok' if check.ok else 'FAIL'}] {check.name}: {check.detail}")
     return 0 if healthy else 1
+
+
+def init(settings: Settings, options: argparse.Namespace) -> int:
+    path = settings.private_dir / "agent.md"
+    settings.private_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        with path.open("x", encoding="utf-8") as file:
+            path.chmod(0o600)
+            file.write(EXAMPLE.read_text(encoding="utf-8"))
+    except FileExistsError:
+        print(f"You already have {path}. It wasn't changed.")
+        return 0
+    print(f"Made {path}. Fill in Everyone, Friend, Family and Work to make it sound like you.")
+    return 0
 
 
 def start_chat(settings: Settings, options: argparse.Namespace) -> int:
@@ -155,6 +170,9 @@ def main(argv: list[str] | None = None) -> int:
     opening.add_argument("--no-browser", action="store_true", help="only print its address")
     opening.set_defaults(run=start_ui)
     commands.add_parser("doctor", help="check the setup").set_defaults(run=doctor)
+    commands.add_parser("init", help="copy the generic instructions, to make yours").set_defaults(
+        run=init
+    )
     chatting = commands.add_parser("chat", help="chat with the agent")
     chatting.add_argument(
         "--to", choices=list(Audience), help="skip the question, and use this for every chat"

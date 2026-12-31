@@ -185,7 +185,7 @@ Added after the original plan, at the owner's request.
 Only the owner does these. Claude never sees the data.
 
 - [x] R.1 Put the example file in `private/` **[You]**
-- [ ] R.2 Write `private/agent.md` from `examples/agent.md` (after 2.1) **[You]**
+- [ ] R.2 Write `private/agent.md`, copied by `mini_me init` (after 2.1) **[You]**
 - [ ] R.3 Import the examples and review the real ones (after M3 and R.1) **[You]**
 - [ ] R.4 Rewrite 30 to 40 of the invented examples in your own words (after R.3) **[You]**
 - [ ] R.5 Use `mini_me reply` on real messages for a while (after M5, R.2 and R.4) **[You]**
@@ -243,3 +243,4 @@ Add as `- [ ] B.1 Short description (found in: task ID)`.
 - [x] B.11 A second Speak button, beside Draft, for a message you can't copy. Spoken Hindi is now spelt in Roman letters, because messages in Hindi script sometimes got replies in Hindi script. If a recording gave no words, trying again never helped: at temperature 0 the model fails the same way each time, so the second try now uses its normal settings (found in: B.10)
 - [x] B.12 The Speak buttons show a microphone instead of the word, and a red stop square while recording. The words are still there as tooltips and for screen readers (found in: B.11)
 - [x] B.13 `mini_me eval --auto` sends about 60 invented messages through the agent and scores the replies itself. It runs on GitHub for every pull request, with the real models, in about 8 minutes. New evals cover codes and addresses, tricks inside a message, notes, language, similar examples and earlier answers. When the rule about leaving questions to you was removed on purpose, it failed, as it should. It found that an English message sometimes gets a Hinglish reply when all the examples are Hinglish ("I just burnt my dinner again") (found in: B.12)
+- [x] B.14 The generic instructions are now inside the package (`src/mini_me/agent.md`, was `examples/agent.md`), so `mini_me` works when it's installed without the cloned folder. `mini_me init` copies them to `private/agent.md` and never overwrites yours. CI installs the built package in an empty environment and checks it (found in: review)

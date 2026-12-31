@@ -1,5 +1,9 @@
+from pathlib import Path
+
 import pytest
 
+import mini_me
+from mini_me import cli
 from mini_me.prompt import EXAMPLE, PromptError, load_instructions
 from mini_me.types import Audience
 
@@ -135,3 +139,18 @@ def test_the_public_example_works_for_every_audience():
     for prompt in prompts:
         assert "Never deny being an AI" in prompt
         assert "PUBLIC" not in prompt  # the note at the top
+
+
+def test_the_generic_instructions_are_part_of_the_package():
+    assert EXAMPLE.parent == Path(mini_me.__file__).parent
+
+
+def test_init_copies_them_once(capsys):
+    path = Path("private/agent.md")
+    assert cli.main(["init"]) == 0
+    assert path.read_bytes() == EXAMPLE.read_bytes()
+    assert path.stat().st_mode & 0o777 == 0o600
+    path.write_text("mine")
+    assert cli.main(["init"]) == 0
+    assert path.read_text() == "mine"
+    assert "wasn't changed" in capsys.readouterr().out
