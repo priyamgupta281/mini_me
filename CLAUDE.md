@@ -1,7 +1,7 @@
 # mini_me
 
 A local agent that drafts chat replies in the owner's voice. It never sends anything.
-Full brief: [SPEC.md](SPEC.md). Task order: [PLAN.md](PLAN.md). Progress: [TASK.md](TASK.md).
+Full brief: [SPEC.md](docs/SPEC.md). Task order: [PLAN.md](docs/PLAN.md). Progress: [TASK.md](docs/TASK.md).
 
 ## Privacy rules (these come first)
 - Never open, print, search or summarise anything in `private/`, or `.env`, by any tool or shell command.
@@ -51,12 +51,13 @@ uv run mypy                   check types
 - `src/mini_me/evals/`: blind comparison, safety cases and report. Invented messages only.
   `auto.py` scores itself: add a case there when you fix a wrong reply
 - `tests/`: safe to publish
+- `docs/`: user guides, `limitations.md`, and the planning files
 - `src/mini_me/agent.md`: generic instructions, shipped in the package.
   Keep rule changes in step: edit this one, and tell the owner what to copy into theirs
 - `private/`: gitignored personal data
 
 ## Working rules
-- One milestone at a time. Run checks, show real output, update `TASK.md`, then stop for review.
+- One milestone at a time. Run checks, show real output, update `docs/TASK.md`, then stop for review.
 - Ask before installing anything or adding a dependency not listed in SPEC section 4.
 - Check current library docs instead of relying on memory.
 - The model gets no tools in this version.

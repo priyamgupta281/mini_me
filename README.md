@@ -77,7 +77,7 @@ Small tests with `gemma4:12b`, in December 2026:
 
 All the messages were invented, and the voices were computer-made. None of this measures whether a reply sounds like you: [test that yourself](docs/evals.md). To repeat the first row, run `uv run mini_me eval --auto`.
 
-**What it's weaker at:** humour, bare greetings, very short spoken phrases, and sometimes a Hinglish reply to an English message. [TASK.md](TASK.md#known-problems) lists the known problems.
+**What it's weaker at:** humour, bare greetings, very short spoken phrases, and sometimes a Hinglish reply to an English message. See [Known limits](docs/limitations.md).
 
 ## Privacy
 
@@ -94,7 +94,8 @@ To delete what's stored, see [Delete your data](docs/usage.md#delete-your-data).
 - [Using it](docs/usage.md): the page, notes, voice, the terminal and settings
 - [Your style](docs/your-style.md) and [example chats](docs/importing.md)
 - [Evals and tests](docs/evals.md)
-- [What's new](CHANGELOG.md), and [progress](TASK.md)
+- [Known limits](docs/limitations.md)
+- [What's new](CHANGELOG.md), and [progress](docs/TASK.md)
 - [Contributing](CONTRIBUTING.md) and [reporting a security problem](SECURITY.md)
 
 ## License
