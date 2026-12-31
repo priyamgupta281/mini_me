@@ -207,7 +207,7 @@ Compare setups on new invented messages, or on held-out real pairs once I have e
 
 **Real chat import.** A WhatsApp text export reader for one-to-one chats, with full pairing, masking and the test split.
 
-**Learning loop.** Add only replies I accepted or edited to the example pool. Never learn from unreviewed output, or it drifts into a caricature of me. Version each change, run the evals, and keep the old version unless the new one is at least as good. Allow rollback.
+**Learning loop.** Built in B.15, without versions: `forget --learned` is the way back. Add only replies I accepted or edited to the example pool. Never learn from unreviewed output, or it drifts into a caricature of me. Version each change, run the evals, and keep the old version unless the new one is at least as good. Allow rollback.
 
 **Fine-tuning.** Only if retrieval isn't good enough. Model weights trained on my chats stay private.
 

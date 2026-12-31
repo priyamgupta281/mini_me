@@ -88,6 +88,7 @@ class Draft:
     context: tuple[Turn, ...] = field(default=(), repr=False)
     example_ids: tuple[int, ...] = ()
     question: str | None = field(default=None, repr=False)  # fingerprint of the full message
+    from_note: bool = False  # the owner said what to say
     answered_at: datetime | None = None  # set when this is the owner's own earlier answer
     id: int | None = None  # set by the database
 

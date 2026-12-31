@@ -253,6 +253,16 @@ def test_a_broken_instructions_file_is_named_before_you_paste(run, capsys):
     assert "Problem in private/agent.md: Line 1:" in capsys.readouterr().err
 
 
+def test_what_you_send_shapes_the_next_draft_and_a_reject_doesnt(run):
+    _, seen = run(
+        "got the job", "", "e", "LESGOOO", "", "/new", "exam cleared", "", "x", "", "hi", "", "q"
+    )
+    first, second, third = [prompt for prompt, _ in seen]
+    assert "LESGOOO" not in first
+    assert "Message: got the job\nReply: LESGOOO" in second
+    assert "exam cleared" not in third
+
+
 def test_drafts_can_be_forgotten(run, capsys, monkeypatch):
     run("UNIQUEWORD", "", "a")
     capsys.readouterr()
