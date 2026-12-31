@@ -37,6 +37,7 @@ uv run ruff format .          format
   `importers/` file readers, `masking.py` hides personal details, `clean.py` builds and checks pairs,
   `review.py` review screen, `select.py` picks approved examples,
   `embed.py` makes vectors, `retrieve.py` finds similar examples,
+  `recall.py` finds the owner's earlier answer to the same question,
   `draft.py` makes a draft, `contacts.py` reads the contacts file,
   `identify.py` finds who someone is, `feedback.py` saves the decision, `session.py` drafting shared by
   `reply.py` (terminal) and `ui/` (local FastAPI server and page), `cli.py` commands

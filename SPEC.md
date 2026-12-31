@@ -171,7 +171,7 @@ The pairing and masking rules matter most once I import a real chat (section 10)
 ### Main tables
 - `pairs`: id, fingerprint (spots repeat imports, even after a rewrite), source, conversation_id, timestamp, context, incoming, my_reply, origin (`real` or `invented`), status (`pending`, `approved`, `rewritten` or `rejected`), audience (`friend`, `family` or `work`), split (`train` or `test`)
 - `embeddings`: pair_id, model, vector
-- `drafts`: id, created_at, incoming, context, draft, model, style_version, audience, example_ids
+- `drafts`: id, created_at, incoming, context, draft, model, style_version, audience, example_ids, person (who asked, so the same answer can be suggested to them again), question (a fingerprint of the message, to spot a repeat even when its names are hidden)
 - `feedback`: draft_id, decision (`accept`, `edit`, `reject`), final_text, reason
 
 ### Test split

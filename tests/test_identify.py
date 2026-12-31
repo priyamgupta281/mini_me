@@ -11,7 +11,7 @@ from pydantic_ai.models.function import FunctionModel
 from mini_me import chat, cli, doctor, session
 from mini_me.config import Settings
 from mini_me.contacts import Contacts, ContactsError
-from mini_me.identify import guess_audience
+from mini_me.identify import ask_who, guess_audience
 from mini_me.masking import load_names
 from mini_me.model import get_model
 from mini_me.prompt import EXAMPLE, load_instructions
@@ -252,3 +252,13 @@ def test_live_the_tone_is_usually_enough(expected):
     model, instructions = get_model(Settings()), load_instructions(EXAMPLE)
     guesses = [guess_audience(model, instructions, [text]) for text in SAMPLES[expected]]
     assert guesses.count(expected) >= 4, guesses
+
+
+@pytest.mark.parametrize(("typed", "name", "certain"), [("y", "Lob", True), ("n", "Lobb", False)])
+def test_a_similar_name_is_asked_about(monkeypatch, tmp_path, typed, name, certain):
+    contacts = Contacts(tmp_path)
+    contacts.save("Lob", Audience.WORK)
+    lines = iter(["Lobb", typed])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(lines))
+    person = ask_who(contacts, "? ")
+    assert (person.name, person.certain) == (name, certain)

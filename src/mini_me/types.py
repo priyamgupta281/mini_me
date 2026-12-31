@@ -87,4 +87,17 @@ class Draft:
     created_at: datetime
     context: tuple[Turn, ...] = field(default=(), repr=False)
     example_ids: tuple[int, ...] = ()
+    person: str | None = field(default=None, repr=False)  # who asked, to find it again
+    question: str | None = field(default=None, repr=False)  # fingerprint of the full message
+    answered_at: datetime | None = None  # set when this is the owner's own earlier answer
     id: int | None = None  # set by the database
+
+
+@dataclass(frozen=True, kw_only=True)
+class Answer:
+    """What the owner decided to say to one message."""
+
+    incoming: str = field(repr=False)
+    text: str | None = field(repr=False)  # None when the draft was rejected
+    question: str | None = field(default=None, repr=False)
+    created_at: datetime

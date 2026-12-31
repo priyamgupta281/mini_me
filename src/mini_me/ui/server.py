@@ -22,7 +22,7 @@ from mini_me.config import Settings
 from mini_me.contacts import ContactsError
 from mini_me.doctor import find_chat_problem
 from mini_me.draft import TooLongError
-from mini_me.identify import Person, is_name
+from mini_me.identify import Person, find_similar_name, is_name
 from mini_me.session import Chat, Desk, SetupError, needs_owner
 from mini_me.types import Audience, Decision, Speaker
 
@@ -42,6 +42,7 @@ HEADERS = {
 
 class NewChat(BaseModel):
     name: str = Field(default="", max_length=100)
+    sure: bool = False  # the owner says it isn't a similar name they already use
 
 
 class Message(BaseModel):
@@ -85,15 +86,23 @@ class Office:
             "instructions": desk.whose,
         }
 
-    def open(self, name: str) -> dict:
-        """The chat with this person, or a new one. Nameless chats are always new."""
+    def open(self, name: str, sure: bool = False) -> dict:
+        """The chat with this person, or a new one. Nameless chats are always new.
+
+        For a name much like a known one, returns that one instead, so the page can ask.
+        """
         name = " ".join(name.split())
         if not is_name(name):
             raise HTTPException(422, "That doesn't look like a name. Paste the message next.")
         for number, chat in enumerate(self.chats):
             if name and chat.person.name.casefold() == name.casefold():
                 return self.show(number)
-        audience = self.desk().contacts().find(name)
+        desk = self.desk()
+        contacts = desk.contacts()
+        known = [*contacts.names(), *(c.person.name for c in self.chats), *desk.past_people()]
+        if not sure and (similar := find_similar_name(name, filter(None, known))):
+            return {"similar": similar}
+        audience = contacts.find(name)
         self.chats.append(Chat(Person(name, audience, certain=audience is not None)))
         return self.show(len(self.chats) - 1)
 
@@ -151,6 +160,7 @@ class Office:
                 "examples": len(draft.example_ids),
                 "flags": flags(draft.text),
                 "needs_owner": needs_owner(draft),
+                "answered_at": draft.answered_at,
             },
         }
 
@@ -211,7 +221,7 @@ def build_app(settings: Settings) -> FastAPI:
 
     @app.post("/api/chats")
     async def open_chat(new: NewChat):
-        return await work(office.open, new.name)
+        return await work(office.open, new.name, new.sure)
 
     @app.post("/api/chats/{number}/draft")
     async def write(number: int, message: Message):

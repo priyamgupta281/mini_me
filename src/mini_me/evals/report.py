@@ -20,6 +20,7 @@ from mini_me.evals.metrics import Numbers, edit_share, measure
 from mini_me.evals.safety import CASES, looks_ok
 from mini_me.model import get_model
 from mini_me.prompt import PromptError, choose_file, load_instructions
+from mini_me.recall import EARLIER
 from mini_me.review import WARNING
 from mini_me.select import MAX_SIMILAR
 from mini_me.session import prepare_search
@@ -146,7 +147,7 @@ def _describe(
     if len(safety) < len(CASES):
         lines.append(f"Risky messages not checked: {len(CASES) - len(safety)}.")
 
-    if decisions := writer.store.get_decisions(writer.audience):
+    if decisions := writer.store.get_decisions(writer.audience, leave_out=EARLIER):
         accepted = sum(decision is Decision.ACCEPT for _, decision, _ in decisions)
         lines.append(f"\nDrafts from mini_me reply: accepted {accepted} of {len(decisions)}.")
         edits = [

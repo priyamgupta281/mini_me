@@ -14,7 +14,8 @@ RULES = "rules"
 EVERYONE = "everyone"
 EXAMPLES = "examples"
 GUESS = "guess"
-SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, GUESS)
+SAME = "same"
+SECTIONS = (RULES, EVERYONE, *Audience, EXAMPLES, GUESS, SAME)
 STYLE_MARK = "{style}"  # where the style sections go in the rules
 EXAMPLES_MARK = "{examples}"  # where the approved examples go in the Examples section
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -34,6 +35,11 @@ class Instructions:
     def guess(self) -> str:
         """The prompt for working out who someone is from their messages."""
         return self.sections[GUESS]
+
+    @property
+    def same(self) -> str:
+        """The prompt for telling whether two messages ask the same thing."""
+        return self.sections[SAME]
 
     def for_audience(self, audience: Audience, examples: str = "") -> str:
         """The whole prompt: the rules, the style for this audience, then any examples."""
@@ -62,13 +68,13 @@ def load_instructions(path: Path) -> Instructions:
     sections = {name: _filled(lines[name]) for name in SECTIONS}
     sections[RULES] = "\n".join(lines[RULES]).strip()
     # A file without these sections, such as one copied before they existed, uses the generic ones.
-    for name in (EXAMPLES, GUESS):
+    for name in (EXAMPLES, GUESS, SAME):
         own = "\n".join(lines[name]).strip()
         sections[name] = own or "\n".join(_read(EXAMPLE)[name]).strip()
     for name, mark in ((RULES, STYLE_MARK), (EXAMPLES, EXAMPLES_MARK)):
         if sections[name].count(mark) != 1:
             raise PromptError(f"The {name.title()} section must contain {mark} exactly once")
-    content = "\0".join(sections[name] for name in SECTIONS if name != GUESS)
+    content = "\0".join(sections[name] for name in SECTIONS if name not in (GUESS, SAME))
     return Instructions(sections, hashlib.sha256(content.encode()).hexdigest()[:12])
 
 
@@ -94,7 +100,7 @@ def _split(text: str) -> dict[str, list[str]]:
             if current not in SECTIONS:
                 raise PromptError(
                     f"Line {number}: use only the headings Rules, Everyone, Friend, Family, Work, "
-                    "Examples and Guess"
+                    "Examples, Guess and Same"
                 )
             if current in seen:
                 raise PromptError(f"Line {number}: this heading appears twice")

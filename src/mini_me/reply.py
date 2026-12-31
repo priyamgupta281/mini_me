@@ -68,7 +68,7 @@ def _start(desk: Desk, audience: Audience | None) -> Chat:
     if audience:
         print(f"Writing to: {audience}.")
         return Chat(Person(audience=audience, certain=True))
-    return Chat(ask_who(desk.contacts(), WHO))
+    return Chat(ask_who(desk.contacts(), WHO, desk.past_people()))
 
 
 def _correct(desk: Desk, chat: Chat, audience: Audience) -> None:
@@ -85,7 +85,11 @@ def _answer(desk: Desk, chat: Chat, incoming: str) -> None:
         if chat.person.note:
             print(chat.person.note)
         used = len(draft.example_ids)
-        print(f"\n--- draft for {draft.audience}, using {used} of your examples ---")
+        if draft.answered_at:
+            day = f"{draft.answered_at.astimezone():%d %B %Y}"
+            print(f"\n--- you answered this before, on {day}. Is it still true? ---")
+        else:
+            print(f"\n--- draft for {draft.audience}, using {used} of your examples ---")
         print(f"{draft.text}\n---")
         if found := flags(draft.text):
             print(f"Look twice: {', '.join(found)}")

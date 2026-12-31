@@ -10,6 +10,11 @@ from mini_me.types import Decision, Draft
 WITHHELD = "[not saved: password, key or code]"
 
 
+def make_safe(text: str, names: Collection[str]) -> str:
+    """How a message is saved: details hidden, or left out if it holds a secret."""
+    return WITHHELD if has_secret(text) else mask(text, names)
+
+
 def save_decision(
     store: Store,
     draft: Draft,
@@ -22,7 +27,7 @@ def save_decision(
     """Save the draft with its decision. `final_text` is what the owner will send, if anything."""
 
     def safe(text: str) -> str:
-        return WITHHELD if has_secret(text) else mask(text, names)
+        return make_safe(text, names)
 
     draft_id = store.add_draft(
         replace(

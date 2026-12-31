@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from mini_me.types import (
+    Answer,
     Audience,
     Decision,
     Draft,
@@ -20,7 +21,7 @@ from mini_me.types import (
 )
 
 DB_NAME = "mini_me.db"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 3
 SCHEMA = """
 CREATE TABLE pairs (
     id INTEGER PRIMARY KEY,
@@ -51,7 +52,9 @@ CREATE TABLE drafts (
     model TEXT NOT NULL,
     style_version TEXT NOT NULL,
     audience TEXT NOT NULL CHECK (audience IN ('friend', 'family', 'work')),
-    example_ids TEXT NOT NULL
+    example_ids TEXT NOT NULL,
+    person TEXT,
+    question TEXT
 ) STRICT;
 CREATE TABLE feedback (
     draft_id INTEGER PRIMARY KEY REFERENCES drafts (id) ON DELETE CASCADE,
@@ -124,6 +127,13 @@ class Store:
         if version == 0:
             self._db.executescript(
                 f"BEGIN; {SCHEMA} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
+            )
+        elif version in (1, 2):
+            # Version 2 added who asked, and version 3 what they asked.
+            missing = ("person", "question")[version - 1 :]
+            columns = " ".join(f"ALTER TABLE drafts ADD COLUMN {name} TEXT;" for name in missing)
+            self._db.executescript(
+                f"BEGIN; {columns} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;"
             )
         elif version != SCHEMA_VERSION:
             raise RuntimeError(f"Database version {version} is not supported by this mini_me")
@@ -237,8 +247,8 @@ class Store:
         with self._db:
             return self._db.execute(
                 """INSERT INTO drafts (created_at, incoming, context, draft, model,
-                       style_version, audience, example_ids)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                       style_version, audience, example_ids, person, question)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     draft.created_at.isoformat(),
                     draft.incoming,
@@ -248,17 +258,48 @@ class Store:
                     draft.style_version,
                     draft.audience,
                     json.dumps(draft.example_ids),
+                    draft.person,
+                    draft.question,
                 ),
             ).lastrowid
 
-    def get_decisions(self, audience: Audience) -> list[tuple[str, Decision, str | None]]:
-        """Each draft for this audience, what I decided, and what I'd send instead."""
+    def get_decisions(
+        self, audience: Audience, *, leave_out: str = ""
+    ) -> list[tuple[str, Decision, str | None]]:
+        """Each draft for this audience, except by one model: the draft, my decision, my version."""
         rows = self._db.execute(
             """SELECT draft, decision, final_text FROM drafts JOIN feedback ON draft_id = id
-               WHERE audience = ? ORDER BY id""",
-            (audience,),
+               WHERE audience = ? AND model != ? ORDER BY id""",
+            (audience, leave_out),
         )
         return [(row["draft"], Decision(row["decision"]), row["final_text"]) for row in rows]
+
+    def get_people(self) -> list[str]:
+        """Everyone with a saved decision, as they were saved."""
+        return [
+            row[0]
+            for row in self._db.execute(
+                "SELECT DISTINCT person FROM drafts WHERE person IS NOT NULL"
+            )
+        ]
+
+    def get_answers(self, person: str) -> list[Answer]:
+        """Every decision on a message from this person, newest first."""
+        rows = self._db.execute(
+            """SELECT incoming, final_text, question, created_at
+               FROM drafts JOIN feedback ON draft_id = id
+               WHERE person = ? ORDER BY id DESC""",
+            (person,),
+        )
+        return [
+            Answer(
+                incoming=row["incoming"],
+                text=row["final_text"],
+                question=row["question"],
+                created_at=datetime.fromisoformat(row["created_at"]),
+            )
+            for row in rows
+        ]
 
     def count_drafts(self) -> int:
         return self._db.execute("SELECT COUNT(*) FROM drafts").fetchone()[0]

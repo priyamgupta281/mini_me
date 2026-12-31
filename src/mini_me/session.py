@@ -1,7 +1,10 @@
 """Drafting for people, one chat each. The terminal and the web page both use this."""
 
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from uuid import uuid4
+
+from pydantic_ai.exceptions import AgentRunError
 
 from mini_me.clean import flags
 from mini_me.config import Settings
@@ -14,9 +17,12 @@ from mini_me.identify import Person
 from mini_me.masking import NOT_NAMES, load_names
 from mini_me.model import get_model
 from mini_me.prompt import PromptError, choose_file, load_instructions
+from mini_me.recall import as_draft, find_earlier, fingerprint
 from mini_me.retrieve import find_similar, update_index
 from mini_me.store import Store
 from mini_me.types import Audience, Decision, Draft, Speaker, Turn
+
+NAMELESS = "chat:"
 
 
 class SetupError(Exception):
@@ -28,6 +34,12 @@ class Chat:
     person: Person = field(default_factory=Person)
     turns: list[Turn] = field(default_factory=list)  # what was really said, oldest first
     draft: Draft | None = None  # waiting for a decision
+    id: str = field(default_factory=lambda: NAMELESS + uuid4().hex)
+
+    @property
+    def whose(self) -> str:
+        """Who to save answers under. Without a name, they only count in this chat."""
+        return " ".join(self.person.name.casefold().split()) or self.id
 
 
 class Desk:
@@ -59,6 +71,11 @@ class Desk:
         """Read again each time, so edits to the file apply at once."""
         return Contacts(self.settings.private_dir)
 
+    def past_people(self) -> list[str]:
+        """Names with saved decisions, in case one isn't in the contacts."""
+        people = self.store.get_people()
+        return [name.title() for name in people if not name.startswith(NAMELESS)]
+
     def write(self, chat: Chat, message: str) -> Draft:
         """Draft a reply to a new message, or write it again after a correction."""
         audience = chat.person.identify(self.model, self.instructions, message)
@@ -68,7 +85,7 @@ class Desk:
                 similarity = find_similar(self.store, self.settings, message)
             except EmbedError as error:
                 _warn_search(error)
-        chat.draft = make_draft(
+        draft = make_draft(
             self.model,
             self.settings,
             self.instructions,
@@ -78,7 +95,35 @@ class Desk:
             chat.turns,
             similarity,
         )
+        chat.draft = replace(
+            self._recall(chat, draft), person=chat.whose, question=fingerprint(message)
+        )
         return chat.draft
+
+    def _recall(self, chat: Chat, draft: Draft) -> Draft:
+        """Swap a draft that only asks the owner for their earlier answer, if there is one."""
+        if not needs_owner(draft):
+            return draft
+        try:
+            answer = find_earlier(
+                self.store,
+                self.settings,
+                self.model,
+                self.instructions,
+                chat.whose,
+                draft.incoming,
+                self._names(chat),
+                self.can_search,
+            )
+        except (EmbedError, AgentRunError):  # asking again is always safe
+            print("Couldn't look for an earlier answer.", file=sys.stderr)
+            return draft
+        return as_draft(draft, answer) if answer else draft
+
+    def _names(self, chat: Chat) -> list[str]:
+        """Names to hide. This person may not be in the contacts."""
+        names, name = load_names(self.settings.private_dir), chat.person.name
+        return [*names, name] if name and name.casefold() not in NOT_NAMES else names
 
     def correct(self, chat: Chat, audience: Audience) -> bool:
         """Take the owner's word for who this is. Returns whether it was saved in the contacts."""
@@ -90,12 +135,11 @@ class Desk:
 
     def decide(self, chat: Chat, decision: Decision, *, text: str = "", reason: str = "") -> None:
         """Save what the owner did with the draft. `text` is their version, for an edit."""
-        draft, name = chat.draft, chat.person.name
+        draft = chat.draft
         final = {Decision.ACCEPT: draft.text, Decision.EDIT: text}.get(decision)
-        names = load_names(self.settings.private_dir)
-        if name and name.casefold() not in NOT_NAMES:
-            names.append(name)  # they may not be in the contacts
-        save_decision(self.store, draft, decision, names, final_text=final, reason=reason)
+        save_decision(
+            self.store, draft, decision, self._names(chat), final_text=final, reason=reason
+        )
         chat.person.messages.append(draft.incoming)
         if final:
             chat.turns.append(Turn(speaker=Speaker.OTHER, text=draft.incoming))

@@ -100,13 +100,36 @@ function goHome() {
   closeMenu();
   draw();
   $("name").value = "";
+  $("similar").hidden = true;
   $("name").focus();
 }
 
-async function openChat(name) {
-  const worked = await run(async () => keep(await ask("/api/chats", { name })));
+async function openChat(name, sure = false) {
+  let similar;
+  const worked = await run(async () => {
+    const answer = await ask("/api/chats", { name, sure });
+    similar = answer.similar;
+    if (!similar) keep(answer);
+  });
   closeMenu();
-  if (worked) $("message").focus();
+  if (!worked) return;
+  if (similar) askSimilar(name, similar);
+  else {
+    $("similar").hidden = true;
+    $("message").focus();
+  }
+}
+
+// Two spellings of one person would keep separate answers, but only the owner knows if they are one.
+function askSimilar(name, similar) {
+  const choices = make("div");
+  choices.append(
+    button(`Yes, ${similar}`, () => openChat(similar), "main"),
+    button(`No, ${name} is someone else`, () => openChat(name, true)),
+  );
+  $("similar").replaceChildren(make("span", "", `Did you mean ${similar}?`), choices);
+  $("similar").hidden = false;
+  choices.firstChild.focus();
 }
 
 async function writeDraft(text) {
@@ -236,19 +259,25 @@ function drawDraft(draft) {
   const row = make("div", "draft");
   const bubble = make("div", "bubble ghost", draft.text);
   const count = draft.examples === 1 ? "1 of your examples" : `${draft.examples} of your examples`;
-  const about = make("p", "about", `Draft for ${draft.audience}, ${draft.examples ? `using ${count}` : "with no examples yet"}`);
+  const earlier = draft.answered_at && new Date(draft.answered_at).toLocaleDateString(undefined, { dateStyle: "long" });
+  const about = make("p", "about", earlier
+    ? `You answered this before, on ${earlier}. Is it still true?`
+    : `Draft for ${draft.audience}, ${draft.examples ? `using ${count}` : "with no examples yet"}`);
   const actions = make("div", "actions");
   row.append(bubble, mini(), about);
   if (draft.needs_owner) {
-    row.append(make("p", "look", "Only you know this part. Write the reply yourself."));
+    row.append(make("p", "look", earlier
+      ? "Personal details were hidden when this was saved. Fill in the [brackets]."
+      : "Only you know this part. Write the reply yourself."));
   } else if (draft.flags.length) {
     row.append(make("p", "look", `Look twice: ${draft.flags.join(", ")}`));
   }
 
   const edit = () => {
     const box = make("textarea", "ghost");
-    box.value = draft.needs_owner ? "" : draft.text;
-    box.placeholder = draft.needs_owner ? draft.text : "";
+    const blank = draft.needs_owner && !earlier;
+    box.value = blank ? "" : draft.text;
+    box.placeholder = blank ? draft.text : "";
     box.rows = Math.max(2, draft.text.split("\n").length);
     box.setAttribute("aria-label", "Your version");
     bubble.replaceWith(box);

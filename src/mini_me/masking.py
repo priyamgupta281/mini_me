@@ -33,6 +33,8 @@ MASKS = [
     ("[ACCOUNT]", re.compile(r"(?<!\w)\d{9,18}(?!\w)")),
 ]
 
+TAG = re.compile(r"\[(?:NAME|" + "|".join({tag[1:-1] for tag, _ in MASKS}) + r")\]")
+
 _WORD = r"(?:password|passwd|passcode|pwd|pin|otp|cvv|one[- ]time code|verification code)"
 _VALUE = r"(?=\S*\d)\S{4,}"  # at least 4 characters, with a digit
 SECRETS = re.compile(

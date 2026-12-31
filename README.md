@@ -133,7 +133,7 @@ Say who it's from, then paste a message you received and press Enter on an empty
 - `e` edit: type your own version
 - `x` reject it, with a reason if you like
 
-Each decision is saved in `private/`, with personal details hidden the same way as in an import. Nothing is sent: you copy the reply yourself. If a draft has a `[need: ...]` placeholder, you have to edit it. It remembers the chat as you go, so type `/new` before a message from someone else.
+Each decision is saved in `private/`, with personal details hidden the same way as in an import. Nothing is sent: you copy the reply yourself. If a draft has a `[need: ...]` placeholder, you have to edit it. When the same person asks that again, in the same or other words, `mini_me` suggests your earlier answer with its date, and you still decide. Reject it if it's no longer true. If you type a name much like one you already use, it asks whether you meant that one. It remembers the chat as you go, so type `/new` before a message from someone else.
 
 ### Who it's from
 

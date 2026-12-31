@@ -220,6 +220,7 @@ Limits we know about and accept for now. Anything to fix goes under "Bugs and id
 - The tone guess can be wrong, mostly for short or neutral messages. On 60 invented messages it was right for 55. When it can't tell, it assumes friend.
 - The chat page forgets open chats when `mini_me` stops. Decisions stay saved. Importing, reviewing and evals are still terminal commands.
 - Being told not to do something ("aaj deploy mat karna") can still get an "ok" instead of a placeholder. Now and then, a warm family message ("kaise ho beta?") gets a placeholder it doesn't need.
+- An earlier answer is only suggested to the same person, matched by name. For a name much like a known one (Lob, Lobb), it asks whether you meant that one. Without a name, it only works within that chat. Answers saved before B.2 have no name and aren't suggested. "Are you free today?" asked on another day still brings up the old answer, so check the date. Words that depend on the chat ("when?", "kab?") are always asked again. On 32 invented pairs of questions, telling whether they were the same was right for 31: "kahan ho?" was taken for "kahan rehte ho?".
 - After a rejected draft, `mini_me reply` leaves that message out of the chat it remembers.
 - `mini_me reply` hides personal details when saving, with the same gaps as importing: street addresses and names not in `private/names.txt` are saved as they are.
 
@@ -228,3 +229,6 @@ Limits we know about and accept for now. Anything to fix goes under "Bugs and id
 Add as `- [ ] B.1 Short description (found in: task ID)`.
 
 - [x] B.1 Drafts agreed to requests instead of leaving a placeholder, in every style but mostly work: "please send the report before EOD" got "I will send the report". Fixed in the Rules in `examples/agent.md`: on invented requests, 96 of 100 drafts now leave a placeholder, up from 29 of 80 (found in: 7.3)
+- [x] B.2 A question you had already answered got a `[need: ...]` placeholder again. Your earlier answer to the same person is now suggested, with its date, for you to accept, edit or reject. The model only compares the questions and never writes the answer (found in: 8.3)
+- [x] B.3 "lob" and "lobb" were treated as different when sent alone, because every one-word message was skipped, and as different people when used as a name. Repeated letters are now ignored when comparing messages, only follow-up words are skipped, and a similar name is asked about, never merged (found in: B.2)
+- [x] B.4 "how is Asha?" and "how is Ravi?" could get each other's answer, because both are saved as "how is [NAME]?". A question with a hidden detail now only matches when it's repeated word for word (found in: B.3)

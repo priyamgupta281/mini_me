@@ -131,6 +131,25 @@ def test_each_person_has_one_chat_and_nameless_ones_are_new(post):
     assert [post("")["id"], post("")["id"]] == [1, 2]
 
 
+def test_a_similar_name_is_asked_about_not_merged(post, model):
+    assert post("", name="Aasha") == {"similar": "Asha"}
+    assert post("", name="Aasha", sure=True)["name"] == "Aasha"
+    assert post("", name="aasha")["id"] == 0  # known from now on
+    assert post("", name="Meera")["id"] == 1  # unlike any
+
+
+def test_a_similar_name_is_found_after_a_restart(post, client):
+    post("", name="Lob")
+    post("/0/draft", text="hi")
+    post("/0/decision", decision="accept")
+    post("", name="")
+    post("/1/draft", text="hi")
+    post("/1/decision", decision="accept")
+    with TestClient(server.build_app(Settings()), base_url=LOCAL) as again:
+        assert again.post("/api/chats", json={"name": "Lobb"}).json() == {"similar": "Lob"}
+        assert again.post("/api/chats", json={"name": "lob"}).json()["name"] == "lob"
+
+
 def test_chats_dont_mix(post, model):
     post("", name="Asha")
     post("/0/draft", text="secret plan")
@@ -155,6 +174,16 @@ def test_a_placeholder_cant_be_accepted(post, model):
     assert "brackets" in post("/0/decision", 422, decision="accept")["detail"]
     post("/0/decision", decision="edit", text="haan")
     assert len(saved()) == 1
+
+
+def test_an_earlier_answer_is_suggested_with_its_date(post, model):
+    model.reply = "[need: which gym?]"
+    post("", name="Asha")
+    assert post("/0/draft", text="which gym?")["draft"]["answered_at"] is None
+    post("/0/decision", decision="edit", text="near the park")
+    draft = post("/0/draft", text="which gym?")["draft"]
+    assert (draft["text"], draft["needs_owner"]) == ("near the park", False)
+    assert draft["answered_at"]
 
 
 def test_a_promise_is_flagged(post, model):

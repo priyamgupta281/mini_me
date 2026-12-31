@@ -151,6 +151,13 @@ def test_a_placeholder_cant_be_accepted(run, capsys):
     assert saved("decision, final_text") == [("edit", "haan")]
 
 
+def test_an_earlier_answer_is_shown_as_one(run, capsys):
+    typed = ["which gym?", "", "e", "near the park", "", "which gym?", "", "a"]
+    run(*typed, reply_with=lambda: "[need: which gym?]")
+    assert "you answered this before, on" in capsys.readouterr().out
+    assert saved("decision, draft, final_text")[1] == ("accept", "near the park", "near the park")
+
+
 def test_a_promise_is_pointed_out(run, capsys):
     run("hi", "", "a", reply_with=lambda: "bhej dunga")
     assert "Look twice: promise" in capsys.readouterr().out

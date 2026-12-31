@@ -150,7 +150,7 @@ def test_drafts_and_decisions_are_saved(store):
     draft_id = store.add_draft(DRAFT)
     store.add_feedback(draft_id, Decision.EDIT, final_text="haan pakka", reason="too short")
     [saved] = rows(store, "drafts")
-    assert saved[4:] == ("haan", "gemma4:12b", "v1", "friend", "[1, 2]")
+    assert saved[4:] == ("haan", "gemma4:12b", "v1", "friend", "[1, 2]", None, None)
     assert rows(store, "feedback") == [(1, "edit", "haan pakka", "too short")]
     with pytest.raises(sqlite3.IntegrityError):
         store.add_feedback(draft_id, Decision.ACCEPT)
@@ -159,6 +159,20 @@ def test_drafts_and_decisions_are_saved(store):
 def test_feedback_needs_a_real_draft(store):
     with pytest.raises(sqlite3.IntegrityError):
         store.add_feedback(99, Decision.ACCEPT)
+
+
+@pytest.mark.parametrize(("version", "added"), [(1, ["person", "question"]), (2, ["question"])])
+def test_an_older_database_is_upgraded_and_keeps_its_drafts(private, version, added):
+    with Store(private) as store:
+        store.add_feedback(store.add_draft(DRAFT), Decision.ACCEPT, final_text="haan")
+        with sqlite3.connect(store.path) as db:
+            for column in added:
+                db.execute(f"ALTER TABLE drafts DROP COLUMN {column}")
+            db.execute(f"PRAGMA user_version = {version}")
+    for _ in range(2):  # the second time, there's nothing to upgrade
+        with Store(private) as store:
+            assert store.get_decisions(DRAFT.audience) == [("haan", Decision.ACCEPT, "haan")]
+            assert store.get_answers("asha") == []
 
 
 def test_an_unknown_database_version_is_refused(private):
