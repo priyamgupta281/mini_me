@@ -112,6 +112,8 @@ class Desk:
         `text` is their version, for an edit.
         """
         draft = chat.draft
+        if draft is None:
+            raise ValueError("There's no draft to decide on")
         final = {Decision.ACCEPT: draft.text, Decision.EDIT: text}.get(decision)
         saved = save_decision(self.store, draft, decision, final_text=final, reason=reason)
         if final:
@@ -134,7 +136,7 @@ def prepare_search(store: Store, settings: Settings) -> bool:
         if not problem:
             update_index(store, settings)
     except EmbedError as error:
-        problem = error
+        problem = str(error)
     if problem:
         _warn_search(problem)
     return not problem

@@ -16,7 +16,7 @@ from mini_me.types import Audience, Decision
 try:
     import termios
 except ImportError:  # not on Windows
-    termios = None
+    termios = None  # type: ignore[assignment]
 
 INTRO = """\
 Paste a message you received, then press Enter on an empty line. You get a draft to accept, edit
@@ -107,7 +107,7 @@ def _decide(desk: Desk, chat: Chat) -> Audience | str | None:
         if change := read_change(key):
             return change
         if key == "a":
-            if needs_owner(chat.draft):
+            if chat.draft and needs_owner(chat.draft):
                 print("Only you can fill in the [brackets]. Press n for a note, or e to write it.")
                 continue
             desk.decide(chat, Decision.ACCEPT)

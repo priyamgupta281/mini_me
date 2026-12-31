@@ -3,6 +3,7 @@
 import sys
 
 from pydantic_ai.exceptions import AgentRunError
+from pydantic_ai.messages import ModelMessage
 
 from mini_me.agent import build_agent, estimate_tokens, is_too_long
 from mini_me.config import Settings
@@ -47,7 +48,8 @@ def chat(settings: Settings, audience: Audience | None, sample: bool) -> int:
 
 def _talk(settings: Settings, instructions: Instructions, always: Audience | None) -> None:
     model = get_model(settings)
-    history, used = [], 0
+    history: list[ModelMessage] = []
+    used = 0
     audience = always or ask_audience()
     print(f"Writing to: {audience}.")
     while True:

@@ -30,6 +30,7 @@ PRIVATE_DIR=$(mktemp -d) uv run mini_me
 ```bash
 uv run ruff check .
 uv run ruff format .
+uv run mypy
 uv run pytest
 ```
 

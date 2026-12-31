@@ -40,12 +40,13 @@ def review(store: Store) -> None:
                 print("Nothing to undo.")
                 continue
             index = last
-            store.review_pair(pending[index].id, Status.PENDING, my_reply=pending[index].my_reply)
+            previous = pending[index]
+            store.review_pair(previous.saved_id, Status.PENDING, my_reply=previous.my_reply)
             last = None
             continue
         if isinstance(decision, Pair):
             store.review_pair(
-                original.id,
+                original.saved_id,
                 decision.status,
                 audience=decision.audience,
                 my_reply=decision.my_reply,

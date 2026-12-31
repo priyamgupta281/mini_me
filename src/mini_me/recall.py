@@ -45,7 +45,7 @@ def find_earlier(
     question = fingerprint(message)
     if not question or _key(message) in map(_key, FOLLOW_UPS):
         return None
-    past = {}
+    past: dict[str, Answer] = {}
     for answer in decisions:
         asked = answer.question
         if not asked and not TAG.search(answer.incoming):  # saved before fingerprints were
@@ -82,6 +82,8 @@ def fingerprint(message: str) -> str | None:
 
 def as_draft(draft: Draft, answer: Answer) -> Draft:
     """Offer the earlier answer in place of a draft that only asks the owner."""
+    if answer.text is None:
+        raise ValueError("A rejected answer can't be offered again")
     return replace(
         draft, text=answer.text, model=EARLIER, example_ids=(), answered_at=answer.created_at
     )

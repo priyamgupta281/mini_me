@@ -12,12 +12,12 @@ def update_index(store: Store, settings: Settings) -> int:
     """Make vectors for approved examples that have none yet. Returns how many were made."""
     store.delete_other_embeddings(settings.embed_model)  # left over from a previous model
     done = store.get_embeddings(settings.embed_model)
-    new = [pair for pair in store.get_pairs(statuses=USABLE) if pair.id not in done]
+    new = [pair for pair in store.get_pairs(statuses=USABLE) if pair.saved_id not in done]
     if new:
         vectors = embed(settings, [pair.incoming for pair in new], STORED)
         store.add_embeddings(
             settings.embed_model,
-            {pair.id: row.tobytes() for pair, row in zip(new, vectors, strict=True)},
+            {pair.saved_id: row.tobytes() for pair, row in zip(new, vectors, strict=True)},
         )
     return len(new)
 

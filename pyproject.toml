@@ -23,6 +23,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "mypy>=2.5.0",
     "pydantic-evals>=2.84.0",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
@@ -32,6 +33,9 @@ dev = [
 testpaths = ["tests"]
 addopts = "-m 'not ollama'"
 markers = ["ollama: needs a running local Ollama (run with: pytest -m ollama)"]
+
+[tool.mypy]
+files = ["src"]
 
 [tool.ruff]
 line-length = 100
