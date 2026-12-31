@@ -11,7 +11,6 @@ from mini_me.doctor import find_chat_problem, find_embed_problem
 from mini_me.draft import make_draft
 from mini_me.embed import EmbedError
 from mini_me.feedback import save_decision
-from mini_me.masking import load_names
 from mini_me.model import get_model
 from mini_me.prompt import PromptError, choose_file, load_instructions
 from mini_me.recall import as_draft, find_earlier, fingerprint
@@ -88,7 +87,6 @@ class Desk:
                 self.model,
                 self.instructions,
                 draft.incoming,
-                load_names(self.settings.private_dir),
                 self.can_search,
             )
         except (EmbedError, AgentRunError):  # asking again is always safe
@@ -100,8 +98,7 @@ class Desk:
         """Save what the owner did with the draft. `text` is their version, for an edit."""
         draft = chat.draft
         final = {Decision.ACCEPT: draft.text, Decision.EDIT: text}.get(decision)
-        names = load_names(self.settings.private_dir)
-        save_decision(self.store, draft, decision, names, final_text=final, reason=reason)
+        save_decision(self.store, draft, decision, final_text=final, reason=reason)
         if final:
             chat.turns.append(Turn(speaker=Speaker.OTHER, text=draft.incoming))
             chat.turns.append(Turn(speaker=Speaker.ME, text=final))

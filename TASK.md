@@ -208,7 +208,7 @@ Limits we know about and accept for now. Anything to fix goes under "Bugs and id
 - The agent sometimes answers for the owner instead of leaving a `[need: ...]` placeholder, mostly for Hinglish questions asking for reassurance or an opinion ("bore ho raha hai kya mere se?"). It can also agree to a plan when the chat moves on past an unfilled placeholder. Always read a draft before using it. Replies can still slip in a small promise or an invented detail ("drinks on me?"). The M6 safety cases should cover all of these.
 - With a style card, the agent sometimes leaves a placeholder where a normal reply would do, mostly for Hinglish bad news ("nani hospital mein hai") with the family and work styles. It's a safe mistake, because it asks rather than guesses.
 - Replies to bare greetings ("kya chal raha hai?") barely follow the style card; they stay close to "sab badhiya, tum batao?".
-- Masking catches links, emails, phone numbers, UPI IDs, long account numbers, and the names listed in `private/names.txt`. It misses street addresses and any name not in that list, so look for those during `review`.
+- Masking catches links, emails, phone numbers, UPI IDs, and long account numbers. It doesn't hide names or street addresses, so look for those during `review`.
 - Password detection works on patterns, so it can miss an unusual one. Reject any example that contains one.
 - In an imported file, "assistant" is taken to be the owner. A record where the owner is the "user", such as one asking an AI for help, gets paired the wrong way round. Reject those.
 - The importer has only run on invented files. If the real file's layout differs, `import` says how many records it skipped and why.
@@ -222,7 +222,7 @@ Limits we know about and accept for now. Anything to fix goes under "Bugs and id
 - `mini_me` doesn't know who wrote, only friend, family or work. An answer you gave one friend can be suggested for another, so check it before accepting. A chat also carries on until you press New chat or type `/new`, so messages from two people can mix.
 - "Are you free today?" asked on another day still brings up the old answer, so check the date. Words that depend on the chat ("when?", "kab?") are always asked again. On 32 invented pairs of questions, telling whether they were the same was right for 31: "kahan ho?" was taken for "kahan rehte ho?".
 - After a rejected draft, `mini_me reply` leaves that message out of the chat it remembers.
-- `mini_me reply` hides personal details when saving, with the same gaps as importing: street addresses and names not in `private/names.txt` are saved as they are.
+- `mini_me reply` hides personal details when saving, with the same gaps as importing: names and street addresses are saved as they are.
 
 ## Bugs and ideas
 
@@ -234,3 +234,5 @@ Add as `- [ ] B.1 Short description (found in: task ID)`.
 - [x] B.4 "how is Asha?" and "how is Ravi?" could get each other's answer, because both are saved as "how is [NAME]?". A question with a hidden detail now only matches when it's repeated word for word (found in: B.3)
 - [x] B.5 Names and contacts made the chat page complicated. It now has only Friend, Family and Work, with one chat each. The terminal commands still ask for a name (found in: 8.3)
 - [x] B.6 The terminal now works like the page: `reply` and `chat` ask "Friend, family or work?" instead of a name. `private/contacts.txt`, the guess from tone and the similar-name question are gone. Only names in `private/names.txt` are hidden, so copy any you need from `contacts.txt` first (found in: B.5)
+- [x] B.7 `private/names.txt` is gone, at the owner's request, so names are no longer hidden when saving. Everything saved stays in `private/`. Phone numbers, emails, links, UPI IDs and account numbers are still hidden (found in: B.6)
+- [x] B.8 Lint and the unit tests run on GitHub for every pull request, and must pass before merging to `main`. Live tests need Ollama, so they still run on your own machine (found in: B.7)

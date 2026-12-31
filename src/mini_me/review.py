@@ -1,7 +1,6 @@
 """The review screen, and forgetting. This is the only place that shows stored messages."""
 
 from collections import Counter
-from collections.abc import Collection
 from dataclasses import replace
 
 from mini_me.clean import flags, is_unresolved, resolve, tidy
@@ -20,7 +19,7 @@ CHOICE_KEYS = """\
 It has words like "karunga/karungi":  l keep the left ones   r keep the right ones"""
 
 
-def review(store: Store, names: Collection[str]) -> None:
+def review(store: Store) -> None:
     """Go through pending pairs, real ones first. Every decision is saved at once."""
     pending = store.get_pairs(statuses=[Status.PENDING])
     if not pending:
@@ -33,7 +32,7 @@ def review(store: Store, names: Collection[str]) -> None:
     index, last = 0, None
     while index < len(pending):
         original = pending[index]
-        decision = _decide(original, f"{index + 1} of {len(pending)}", names)
+        decision = _decide(original, f"{index + 1} of {len(pending)}")
         if decision == "quit":
             break
         if decision == "undo":
@@ -56,7 +55,7 @@ def review(store: Store, names: Collection[str]) -> None:
     print(summary(store))
 
 
-def _decide(original: Pair, position: str, names: Collection[str]) -> Pair | str:
+def _decide(original: Pair, position: str) -> Pair | str:
     """Ask until there's an answer: the reviewed pair, or "skip", "undo" or "quit"."""
     pair = original
     _show(pair, position)
@@ -77,14 +76,14 @@ def _decide(original: Pair, position: str, names: Collection[str]) -> Pair | str
             pair = replace(pair, my_reply=resolve(pair.my_reply, 1 if key == "l" else 2))
             _show(pair, position)
         elif key == "e":
-            if reply := _edit(names):
+            if reply := _edit():
                 pair = replace(pair, my_reply=reply)
             _show(pair, position)
         else:
             print(KEYS)
 
 
-def _edit(names: Collection[str]) -> str | None:
+def _edit() -> str | None:
     print(
         "Type the reply as you'd send it. Finish with an empty line; empty straight away cancels."
     )
@@ -95,7 +94,7 @@ def _edit(names: Collection[str]) -> str | None:
     if has_secret(reply):
         print("That looks like it has a password or code in it, so it wasn't kept.")
         return None
-    return mask(reply, names) or None
+    return mask(reply) or None
 
 
 def _show(pair: Pair, position: str) -> None:

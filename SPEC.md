@@ -45,7 +45,7 @@ The code will be public. My chats never will be.
 - Never log message content to the normal log.
 - The only model endpoint allowed by default is local Ollama. Refuse any non-local URL, and any Ollama model tag containing `cloud`, unless `ALLOW_CLOUD=true` is set. Show a visible warning when it is.
 - Do not import any employer or work data, including work chats, unless I confirm I have written approval.
-- Learn only from messages I wrote. Other people's messages are context, with names and personal details masked.
+- Learn only from messages I wrote. Other people's messages are context, with phone numbers, emails and similar details masked. Names are kept, on this machine only.
 - Add a pre-commit check that blocks files from `private/`, `.env` files, databases and chat exports.
 
 ## 4. Tech stack
@@ -129,7 +129,7 @@ mini_me/
     agent.py        the agent and the prompt-size check
     prompt.py       builds the prompt from the instructions file
     importers/      one reader per file type
-    masking.py      hides names and secrets
+    masking.py      hides personal details, finds secrets
     clean.py        filtering and flagging
     review.py       approve, rewrite, reject
     select.py       picks approved examples
@@ -164,13 +164,13 @@ The pairing and masking rules matter most once I import a real chat (section 10)
 - Pair each reply with the message or messages it answers, plus up to 5 earlier turns.
 - Drop system messages, media-only messages, deleted messages, bare links, one-time codes and forwarded text.
 - Keep short replies such as "haan" or "lol", but cap how many near-identical ones are stored.
-- Mask names, phone numbers, emails, addresses, payment IDs, account numbers and links with tags such as `[NAME]`. Drop messages containing passwords or keys.
+- Mask phone numbers, emails, payment IDs, account numbers and links with tags such as `[PHONE]`. Names and street addresses aren't masked. Drop messages containing passwords or keys.
 - Automatic masking misses things. Provide a local review command so I can inspect and delete pairs myself.
 
 ### Main tables
 - `pairs`: id, fingerprint (spots repeat imports, even after a rewrite), source, conversation_id, timestamp, context, incoming, my_reply, origin (`real` or `invented`), status (`pending`, `approved`, `rewritten` or `rejected`), audience (`friend`, `family` or `work`), split (`train` or `test`)
 - `embeddings`: pair_id, model, vector
-- `drafts`: id, created_at, incoming, context, draft, model, style_version, audience, example_ids, person (no longer used), question (a fingerprint of the message, to spot a repeat even when its names are hidden)
+- `drafts`: id, created_at, incoming, context, draft, model, style_version, audience, example_ids, person (no longer used), question (a fingerprint of the message, to spot a repeat even when its details are hidden)
 - `feedback`: draft_id, decision (`accept`, `edit`, `reject`), final_text, reason
 
 ### Test split

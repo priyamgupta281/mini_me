@@ -2,7 +2,6 @@
 
 import re
 from collections import Counter
-from collections.abc import Collection
 from dataclasses import dataclass, field
 
 from mini_me.masking import has_secret, mask
@@ -51,9 +50,7 @@ def tidy(text: str) -> str:
     return "\n".join(line.strip() for line in clean if line.strip())
 
 
-def make_pairs(
-    conversation: Conversation, source: str, names: Collection[str], skipped: Counter
-) -> list[Pair]:
+def make_pairs(conversation: Conversation, source: str, skipped: Counter) -> list[Pair]:
     """Pair each of my replies with what it answers. Adds what was left out to `skipped`."""
     turns: list[Turn] = []
     for turn in conversation.turns:
@@ -81,10 +78,10 @@ def make_pairs(
             Pair(
                 source=source,
                 conversation_id=conversation.id,
-                incoming=mask(incoming, names),
-                my_reply=mask(turn.text, names),
+                incoming=mask(incoming),
+                my_reply=mask(turn.text),
                 context=tuple(
-                    Turn(speaker=earlier.speaker, text=mask(earlier.text, names))
+                    Turn(speaker=earlier.speaker, text=mask(earlier.text))
                     for earlier in context
                     if not has_secret(earlier.text)
                 ),

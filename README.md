@@ -64,7 +64,6 @@ mkdir -p private
 | File | What you put in it | Details |
 |---|---|---|
 | `agent.md` | Your rules and how you write | [Make it yours](#make-it-yours) |
-| `names.txt` | Names to hide in saved examples and replies | [Example chats](#example-chats) |
 | `my-chats.txt`, or any name | Example chats to import | [Example chats](#example-chats) |
 
 All are optional, but replies only sound like you once `agent.md` is filled in. `mini_me` adds its own database and test scores to the same folder.
@@ -108,7 +107,7 @@ Import a `.txt` or `.jsonl` file where each conversation is one line of JSON, an
 
 `assistant` is you. An example counts as real only if `source` says `real` or `observed`.
 
-First, list the names you want hidden in `private/names.txt`, one per line. They're hidden in imported examples and in the replies you save. Leave out words such as Mom or Bhai, or they'll be hidden everywhere too. Phone numbers, emails, links, UPI IDs and long account numbers are hidden automatically. Replies that seem to contain a password or code are left out.
+Phone numbers, emails, links, UPI IDs and long account numbers are hidden automatically. Names aren't: they're saved as they are, in `private/` on your machine. Replies that seem to contain a password or code are left out.
 
 ```bash
 uv run mini_me import private/my-chats.txt
@@ -120,7 +119,7 @@ uv run mini_me forget
 - `review` shows each example so you can approve, rewrite or reject it. Only approved and rewritten ones can ever be used. Run it in your Mac's own Terminal, not one inside an AI app, which may be able to read the screen.
 - `forget` lists what's stored. Add `--source FILE` or `--conversation ID` to delete examples, or `--drafts` to delete every saved draft, after a confirmation. Your original file isn't touched.
 
-Masking misses some things, such as street addresses and names you didn't list, so check for them as you review.
+Masking also misses some things, such as street addresses. As you review, rewrite or reject any example with details you don't want kept.
 
 ## Draft a reply
 
@@ -167,6 +166,14 @@ Ollama picks its context length from available memory, and it can be as low as 4
 Personal data belongs in `private/`, which is gitignored. Only local Ollama is allowed unless you set `ALLOW_CLOUD=true`.
 
 The commit guard recognises common chat export formats, not all of them, so treat it as a safety net.
+
+## Tests
+
+Lint and the unit tests run on GitHub for every pull request. The live tests need Ollama and both models, so run them on your own machine:
+
+```bash
+uv run pytest -m ollama
+```
 
 ## License
 

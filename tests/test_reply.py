@@ -164,8 +164,6 @@ def test_a_promise_is_pointed_out(run, capsys):
 
 
 def test_details_are_hidden_and_secrets_left_out_when_saved(run):
-    Path("private").mkdir()
-    Path("private/names.txt").write_text("Asha\n")
     _, seen = run(
         *("Asha here, 98765 43210", "", "a"),
         *("password: tiger", "", "e", "ok Asha", ""),
@@ -173,11 +171,11 @@ def test_details_are_hidden_and_secrets_left_out_when_saved(run):
     )
     assert seen[0][1] == ["Asha here, 98765 43210"]  # the local model sees the real message
     assert saved("incoming, draft, final_text") == [
-        ("[NAME] here, [PHONE]", "hi [NAME]", "hi [NAME]"),
-        ("[not saved: password, key or code]", "hi [NAME]", "ok [NAME]"),
+        ("Asha here, [PHONE]", "hi Asha", "hi Asha"),
+        ("[not saved: password, key or code]", "hi Asha", "ok Asha"),
     ]
     stored = Path("private/mini_me.db").read_bytes()
-    assert not any(word in stored for word in (b"Asha", b"98765", b"tiger"))
+    assert not any(word in stored for word in (b"98765", b"tiger"))
 
 
 @pytest.mark.parametrize("ending", ["q", KeyboardInterrupt(), EOFError()])

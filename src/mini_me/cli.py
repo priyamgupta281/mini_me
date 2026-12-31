@@ -14,7 +14,6 @@ from mini_me.doctor import find_embed_problem, run_checks
 from mini_me.embed import EmbedError
 from mini_me.evals.report import evaluate
 from mini_me.importers import import_file
-from mini_me.masking import load_names
 from mini_me.reply import reply
 from mini_me.retrieve import update_index
 from mini_me.review import review, summary
@@ -37,10 +36,9 @@ def start_chat(settings: Settings, options: argparse.Namespace) -> int:
 
 def import_examples(settings: Settings, options: argparse.Namespace) -> int:
     """Prints counts only."""
-    names = load_names(settings.private_dir)
     try:
         with Store(settings.private_dir) as store:
-            report = import_file(store, options.file, names)
+            report = import_file(store, options.file)
             totals = summary(store)
     except FileNotFoundError:
         print(f"There is no file called {options.file}.", file=sys.stderr)
@@ -55,7 +53,6 @@ def import_examples(settings: Settings, options: argparse.Namespace) -> int:
     )
     for reason, count in sorted(report.skipped.items()):
         print(f"Skipped {count} {reason}")
-    print(f"Names being hidden: {len(names)}")
     print(totals)
     return 0
 
@@ -63,7 +60,7 @@ def import_examples(settings: Settings, options: argparse.Namespace) -> int:
 def start_review(settings: Settings, options: argparse.Namespace) -> int:
     with Store(settings.private_dir) as store:
         try:
-            review(store, load_names(settings.private_dir))
+            review(store)
         except (EOFError, KeyboardInterrupt):  # decisions are already saved
             print(f"\n{summary(store)}")
     return 0
