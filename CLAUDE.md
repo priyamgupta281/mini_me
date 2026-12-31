@@ -41,7 +41,8 @@ uv run ruff format .          format
   `embed.py` makes vectors, `retrieve.py` finds similar examples,
   `recall.py` finds the owner's earlier answer to the same question,
   `draft.py` makes a draft, `listen.py` writes down a spoken note,
-  `identify.py` asks for friend, family or work, `feedback.py` saves the decision, `session.py` drafting shared by
+  `identify.py` asks for friend, family or work, `feedback.py` saves the decision,
+  `learn.py` turns a sent reply into an example, `session.py` drafting shared by
   `reply.py` (terminal) and `ui/` (local FastAPI server and page), `cli.py` commands
 - `scripts/check_staged.py`: commit guard, run by `.githooks/pre-commit`
 - `.github/workflows/ci.yml`: lint and unit tests on every PR. Live tests need Ollama, so run them locally

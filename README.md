@@ -113,7 +113,7 @@ uv run mini_me forget
 
 - `import` prints counts only, never messages. Importing a file twice adds nothing new.
 - `review` shows each example so you can approve, rewrite or reject it. Only approved and rewritten ones can ever be used. Run it in your Mac's own Terminal, not one inside an AI app, which may be able to read the screen.
-- `forget` lists what's stored. Add `--source FILE` or `--conversation ID` to delete examples, or `--drafts` to delete every saved draft, after a confirmation. Your original file isn't touched.
+- `forget` lists what's stored. Add `--source FILE` or `--conversation ID` to delete examples, `--learned` to delete what it learned from your replies, or `--drafts` to delete every saved draft and what was learned from them, after a confirmation. Your original file isn't touched.
 
 Masking also misses some things, such as street addresses. As you review, rewrite or reject any example with details you don't want kept.
 
@@ -131,6 +131,10 @@ Type `friend`, `family` or `work`, then paste a message you received and press E
 - `x` reject it, with a reason if you like
 
 Each decision is saved in `private/`, with personal details hidden the same way as in an import. Nothing is sent: you copy the reply yourself. If a draft has a `[need: ...]` placeholder, only you know the answer: add a note, or write the reply yourself. In the chat page, the box for a note opens by itself, and **Use as is** skips the rewriting. You can also press the microphone button and say the note in Hindi, English or both, for up to 30 seconds. Press it again to stop. Hindi is spelt in Roman letters. The words appear in the box first, so you can fix them: very short phrases are sometimes misheard. The microphone beside **Draft** does the same for their message, when you can't copy it. The recording stays on your machine and isn't saved. Your browser asks to use the microphone the first time. Your note isn't saved, only the final reply. A rewrite can still add or change something, so read it before you accept. When you're asked that again, in the same or other words, `mini_me` suggests your earlier answer with its date, and you still decide. Answers are shared within friend, family or work, so one you gave a friend can come up for another friend. Reject it if it isn't right this time. It remembers the chat as you go, so type `/new` before a message from someone else.
+
+### It learns from what you send
+
+When you accept or edit a draft, it becomes an example of how you write, for that group only. Your own edits count for more than drafts you only accept. Rejected drafts are never used. Some replies are left out: anything only you could answer, replies written from a note, promises, money, personal details, and anything about an AI. To undo it, run `uv run mini_me forget --learned`.
 
 ### Friend, family or work
 

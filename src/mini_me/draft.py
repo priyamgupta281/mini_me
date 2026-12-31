@@ -63,6 +63,7 @@ def make_draft(
         created_at=datetime.now(UTC),
         context=context,
         example_ids=tuple(example.pair.id for example in examples),
+        from_note=bool(note),
     )
 
 

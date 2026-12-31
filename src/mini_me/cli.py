@@ -16,6 +16,7 @@ from mini_me.embed import EmbedError
 from mini_me.evals import auto
 from mini_me.evals.report import evaluate
 from mini_me.importers import import_file
+from mini_me.learn import LEARNED
 from mini_me.prompt import EXAMPLE
 from mini_me.reply import reply
 from mini_me.retrieve import update_index
@@ -107,13 +108,18 @@ def forget(settings: Settings, options: argparse.Namespace) -> int:
     chosen = {name: value for name, value in chosen.items() if value is not None}
     with Store(settings.private_dir) as store:
         pairs, drafts = store.get_pairs(), store.count_drafts()
+        learned = sum(pair.source == LEARNED for pair in pairs)
+        if options.learned:
+            chosen = {"source": LEARNED}
         if options.drafts:
-            if not drafts:
+            if not drafts and not learned:
                 print("No drafts are stored.")
                 return 1
-            print(f"This deletes all {drafts} drafts and your decisions. It can't be undone.")
+            print(f"This deletes all {drafts} drafts, your decisions, and the {learned} examples")
+            print("learned from them. It can't be undone.")
             if not _confirm():
                 return 1
+            store.delete_pairs(source=LEARNED)
             print(f"Deleted {store.delete_drafts()}.")
             return 0
         if not pairs and not drafts:
@@ -124,7 +130,8 @@ def forget(settings: Settings, options: argparse.Namespace) -> int:
                 print(f"{source}: {count} examples")
             print(f"Drafts from mini_me reply: {drafts}")
             print("Delete examples with --source FILE, --conversation ID or both.")
-            print("Delete all drafts with --drafts.")
+            print("Delete what it learned from your replies with --learned.")
+            print("Delete all drafts, and what it learned from them, with --drafts.")
             return 0
         count = sum(
             all(getattr(pair, name) == value for name, value in chosen.items()) for pair in pairs
@@ -135,7 +142,7 @@ def forget(settings: Settings, options: argparse.Namespace) -> int:
         print(f"This deletes {count} examples and your reviews of them. It can't be undone.")
         if not _confirm():
             return 1
-        print(f"Deleted {store.delete_pairs(**chosen)}. The original file is untouched.")
+        print(f"Deleted {store.delete_pairs(**chosen)}. Files you imported are untouched.")
     return 0
 
 
@@ -214,6 +221,9 @@ def main(argv: list[str] | None = None) -> int:
     forgetting = commands.add_parser("forget", help="delete imported examples or saved drafts")
     drafts_or_source = forgetting.add_mutually_exclusive_group()
     drafts_or_source.add_argument("--drafts", action="store_true", help="every saved draft")
+    drafts_or_source.add_argument(
+        "--learned", action="store_true", help="examples learned from your replies"
+    )
     drafts_or_source.add_argument("--source", metavar="FILE", help="everything from this file")
     forgetting.add_argument("--conversation", metavar="ID", help="one conversation")
     forgetting.set_defaults(run=forget)

@@ -11,6 +11,7 @@ from mini_me.doctor import find_chat_problem, find_embed_problem
 from mini_me.draft import make_draft
 from mini_me.embed import EmbedError
 from mini_me.feedback import save_decision
+from mini_me.learn import learn
 from mini_me.listen import transcribe
 from mini_me.model import get_model
 from mini_me.prompt import PromptError, choose_file, load_instructions
@@ -106,11 +107,16 @@ class Desk:
         return as_draft(draft, answer) if answer else draft
 
     def decide(self, chat: Chat, decision: Decision, *, text: str = "", reason: str = "") -> None:
-        """Save what the owner did with the draft. `text` is their version, for an edit."""
+        """Save what the owner did with the draft, and learn from what they'll send.
+
+        `text` is their version, for an edit.
+        """
         draft = chat.draft
         final = {Decision.ACCEPT: draft.text, Decision.EDIT: text}.get(decision)
-        save_decision(self.store, draft, decision, final_text=final, reason=reason)
+        saved = save_decision(self.store, draft, decision, final_text=final, reason=reason)
         if final:
+            if learn(self.store, draft, final, saved) and self.can_search:
+                prepare_search(self.store, self.settings)
             chat.turns.append(Turn(speaker=Speaker.OTHER, text=draft.incoming))
             chat.turns.append(Turn(speaker=Speaker.ME, text=final))
         chat.draft = None
