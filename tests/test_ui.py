@@ -37,7 +37,6 @@ def model(monkeypatch):
     monkeypatch.setattr(doctor, "fetch_models", lambda settings: [{"name": "gemma4:12b"}])
     monkeypatch.setattr(session, "get_model", lambda settings: FunctionModel(model))
     Path("private").mkdir()
-    Path("private/names.txt").write_text("Ravi\nAsha\n")
     return model
 
 

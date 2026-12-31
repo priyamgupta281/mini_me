@@ -115,21 +115,17 @@ def test_repeated_letters_are_the_same_word(desk, message):
     assert desk.write(chat(), message).text == ANSWER
 
 
-@pytest.fixture
-def names():
-    Path("private/names.txt").write_text("Asha\nRavi\nLob\n")
+def test_a_question_with_a_hidden_detail_must_be_repeated_exactly(desk, search):
+    answer(desk, "is 98765 43210 yours?", "yes, call me there")
+    assert desk.write(chat(), "is 98765 43210 yours").text == "yes, call me there"
+    assert desk.write(chat(), "is 98765 11111 yours?").text == ASK
 
 
-def test_questions_about_different_people_are_kept_apart(desk, search, names):
-    answer(desk, "how is Ravi doing?", "he's fine")
-    assert desk.write(chat(), "how is Ravi doing").text == "he's fine"
-    assert desk.write(chat(), "how is Asha doing?").text == ASK
-    assert desk.write(chat(), "how is everyone doing?").text == ASK
-
-
-def test_a_word_that_is_also_a_name_still_matches(desk, names):
-    answer(desk, "lob")
-    assert desk.write(chat(), "Lobb").text == ANSWER
+def test_an_answer_saved_with_a_hidden_name_still_works(desk):
+    answer(desk, text="ask [NAME]")  # saved by a version that hid names
+    draft = desk.write(chat(), QUESTION)
+    assert draft.text == "ask [NAME]"
+    assert session.needs_owner(draft)
 
 
 def test_repeated_digits_are_not_the_same_number(desk):
@@ -145,10 +141,10 @@ def test_follow_ups_and_secret_messages_are_left_out(desk):
     assert desk.write(chat(), QUESTION).text == ASK
 
 
-def test_hidden_details_come_back_as_tags_and_cant_be_accepted(desk, names):
+def test_hidden_details_come_back_as_tags_and_cant_be_accepted(desk):
     answer(desk, text="ask Asha, 98765 43210")
     draft = desk.write(chat(), QUESTION)
-    assert draft.text == "ask [NAME], [PHONE]"
+    assert draft.text == "ask Asha, [PHONE]"
     assert session.needs_owner(draft)
 
 
@@ -193,6 +189,7 @@ def live(tmp_path_factory):
         answer(desk, "lob", "a tennis shot")
         answer(desk, "address?", "near the park")
         answer(desk, "kal?", "haan")
+        answer(desk, "how is Ravi doing?", "he's fine")
         yield desk
 
 
@@ -207,6 +204,8 @@ def live(tmp_path_factory):
         ("friday ko aa rahe ho?", "yes, by 8"),
         ("lobb", "a tennis shot"),
         ("adress?", "near the park"),
+        ("ravi kaisa hai?", "he's fine"),
+        ("how is Asha doing?", None),
         ("job", None),
         ("kab?", None),
         ("are you coming on saturday?", None),

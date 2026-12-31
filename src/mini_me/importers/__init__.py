@@ -1,7 +1,6 @@
 """Bringing conversations into the database. Reports hold counts only, never message text."""
 
 from collections import Counter
-from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,13 +18,13 @@ class Report:
     skipped: Counter
 
 
-def import_file(store: Store, path: Path, names: Collection[str] = ()) -> Report:
+def import_file(store: Store, path: Path) -> Report:
     skipped: Counter = Counter()
     conversations = read_examples(path, skipped)
     pairs = [
         pair
         for conversation in conversations
-        for pair in make_pairs(conversation, path.name, names, skipped)
+        for pair in make_pairs(conversation, path.name, skipped)
     ]
     new = drop_repeats(pairs, store.get_pairs(), skipped)
     added = store.add_pairs(new)

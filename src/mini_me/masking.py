@@ -1,12 +1,10 @@
 """Hides personal details, and spots messages that hold a password, key or one-time code.
 
-Patterns miss things: street addresses, and names that aren't in the list. `mini_me review` is
-there so the owner can catch the rest.
+Patterns miss things, above all names and street addresses. `mini_me review` is there so the
+owner can catch the rest.
 """
 
 import re
-from collections.abc import Collection
-from pathlib import Path
 
 # In order: earlier patterns take text that later ones would half match.
 MASKS = [
@@ -25,6 +23,7 @@ MASKS = [
     ("[ACCOUNT]", re.compile(r"(?<!\w)\d{9,18}(?!\w)")),
 ]
 
+# NAME is no longer added, but replies saved by older versions can contain it.
 TAG = re.compile(r"\[(?:NAME|" + "|".join({tag[1:-1] for tag, _ in MASKS}) + r")\]")
 
 _WORD = r"(?:password|passwd|passcode|pwd|pin|otp|cvv|one[- ]time code|verification code)"
@@ -46,20 +45,7 @@ def has_secret(text: str) -> bool:
     return bool(SECRETS.search(text))
 
 
-def mask(text: str, names: Collection[str] = ()) -> str:
+def mask(text: str) -> str:
     for tag, pattern in MASKS:
         text = pattern.sub(tag, text)
-    if names:
-        longest_first = sorted(names, key=len, reverse=True)
-        choices = "|".join(re.escape(name) for name in longest_first)
-        text = re.sub(rf"(?<!\w)(?:{choices})(?!\w)", "[NAME]", text, flags=re.I)
     return text
-
-
-def load_names(private_dir: Path) -> list[str]:
-    """Names to hide: private/names.txt, one per line."""
-    try:
-        lines = (private_dir / "names.txt").read_text(encoding="utf-8-sig").splitlines()
-    except FileNotFoundError:
-        return []
-    return list(dict.fromkeys(line.strip() for line in lines if line.strip()))

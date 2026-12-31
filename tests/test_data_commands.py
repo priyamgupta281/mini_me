@@ -15,9 +15,8 @@ SHORT = FIXTURES / "examples_short_replies.jsonl"
 
 
 @pytest.fixture(autouse=True)
-def names(tmp_path):
+def private(tmp_path):
     (tmp_path / "private").mkdir()
-    (tmp_path / "private" / "names.txt").write_text("Asha\n")
 
 
 @pytest.fixture
@@ -54,7 +53,7 @@ def test_the_basic_file_imports_correctly():
     assert [pair.conversation_id for pair in pairs if pair.origin is Origin.REAL] == ["basic-01"]
     assert pairs[0].my_reply == "abhi socha nahi\ntu bata"
     assert by_id("basic-04")[0].incoming == "call me on [PHONE]\nor mail [EMAIL]"
-    assert by_id("basic-04")[0].my_reply == "ok [NAME]"
+    assert by_id("basic-04")[0].my_reply == "ok Asha"
 
 
 def test_import_prints_counts_and_no_message_text(capsys):
@@ -164,9 +163,9 @@ def test_undo_puts_the_last_one_back(answer):
 
 def test_a_rewrite_hides_details_and_refuses_secrets(answer):
     main(["import", str(BASIC)])
-    answer("", "e", "password: tiger", "", "e", "ok Asha", "", "1", "q")
+    answer("", "e", "password: tiger", "", "e", "ok 98765 43210", "", "1", "q")
     main(["review"])
-    assert by_id("basic-01")[0].my_reply == "ok [NAME]"
+    assert by_id("basic-01")[0].my_reply == "ok [PHONE]"
 
 
 def test_stopping_keeps_what_was_decided(answer):

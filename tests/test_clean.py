@@ -6,14 +6,14 @@ from mini_me.clean import Conversation, drop_repeats, flags, make_pairs, resolve
 from mini_me.types import Origin, Pair, Speaker, Turn
 
 
-def pairs_from(*turns, names=()):
+def pairs_from(*turns):
     """Turns are written as "me: text" or "them: text"."""
     skipped = Counter()
     parsed = []
     for turn in turns:
         who, text = turn.split(": ", 1)
         parsed.append(Turn(speaker=Speaker.ME if who == "me" else Speaker.OTHER, text=text))
-    return make_pairs(Conversation("c", Origin.REAL, tuple(parsed)), "f", names, skipped), skipped
+    return make_pairs(Conversation("c", Origin.REAL, tuple(parsed)), "f", skipped), skipped
 
 
 def test_bursts_are_joined_and_keep_their_line_breaks():
@@ -48,12 +48,10 @@ def test_a_pair_with_a_secret_is_dropped_everywhere():
 
 
 def test_details_are_hidden_in_every_part():
-    pairs, _ = pairs_from(
-        "them: Asha 98765 43210", "me: ok Asha", "them: x", "me: y", names=["Asha"]
-    )
+    pairs, _ = pairs_from("them: Asha 98765 43210", "me: ok 98765 43210", "them: x", "me: y")
     texts = [t for p in pairs for t in (p.incoming, p.my_reply, *(c.text for c in p.context))]
-    assert "[NAME] [PHONE]" in texts
-    assert not any("Asha" in text or "98765" in text for text in texts)
+    assert "Asha [PHONE]" in texts
+    assert not any("98765" in text for text in texts)
 
 
 def test_tidy_removes_control_characters_but_not_emoji():

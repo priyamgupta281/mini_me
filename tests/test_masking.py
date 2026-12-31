@@ -1,6 +1,6 @@
 import pytest
 
-from mini_me.masking import has_secret, load_names, mask
+from mini_me.masking import has_secret, mask
 
 
 @pytest.mark.parametrize(
@@ -26,17 +26,6 @@ def test_personal_details_are_hidden(text, masked):
 )
 def test_ordinary_text_is_left_alone(text):
     assert mask(text) == text
-
-
-def test_listed_names_are_hidden_as_whole_words():
-    names = ["Asha", "Asha Rao"]
-    assert mask("asha rao and ASHA, not Ashanti", names) == "[NAME] and [NAME], not Ashanti"
-
-
-def test_names_come_from_the_private_folder(tmp_path):
-    assert load_names(tmp_path) == []
-    (tmp_path / "names.txt").write_text("Asha\n\n  Ravi \n")
-    assert load_names(tmp_path) == ["Asha", "Ravi"]
 
 
 @pytest.mark.parametrize(

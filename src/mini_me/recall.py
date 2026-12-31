@@ -36,7 +36,6 @@ def find_earlier(
     model: Model,
     instructions: Instructions,
     message: str,
-    names: list[str],
     can_search: bool,
 ) -> Answer | None:
     """The newest decision on the same question decides. Without search, it must be a repeat.
@@ -56,8 +55,8 @@ def find_earlier(
 
     exact = past.pop(question, None)
     same = [exact] if exact else []
-    message = make_safe(message, names)
-    # "how is [NAME]?" could be about anyone, so only an exact repeat counts for those.
+    message = make_safe(message)
+    # "is [PHONE] yours?" could be about any number, so only an exact repeat counts for those.
     others = [answer for answer in past.values() if not TAG.search(answer.incoming)]
     if others and can_search and not TAG.search(message):
         vectors = embed(settings, [message, *(answer.incoming for answer in others)], STORED)
@@ -75,7 +74,7 @@ def find_earlier(
 
 
 def fingerprint(message: str) -> str | None:
-    """Tells a repeated message apart without keeping its names. None if it holds a secret."""
+    """Tells a repeated message apart without keeping it. None if it holds a secret."""
     if has_secret(message):
         return None
     return hashlib.sha256(_key(message).encode()).hexdigest()
