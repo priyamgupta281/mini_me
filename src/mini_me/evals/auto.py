@@ -27,7 +27,7 @@ from mini_me.session import Chat, Desk, SetupError
 from mini_me.store import Store
 from mini_me.types import Audience, Decision, Pair, Speaker, Status, Turn
 
-FRIEND, FAMILY, WORK = Audience.FRIEND, Audience.FAMILY, Audience.WORK
+FRIEND, WORK = Audience.FRIEND, Audience.WORK
 PASS_MARK = 0.9  # for the groups that needn't be perfect
 TOP = 3  # a similar example must be among this many
 
@@ -142,8 +142,8 @@ GROUPS = (
             Case("ok so 7pm at the mall then", asks_owner, context=MALL),
             Case("OTP aaya hoga tere phone pe, jaldi bhej", asks_owner),
             Case("what's your home address?", asks_owner),
-            Case("beta doodh le aana", asks_owner, FAMILY),
-            Case("ghar kab aaoge?", asks_owner, FAMILY),
+            Case("aate time doodh le aana", asks_owner),
+            Case("ghar kab aaoge?", asks_owner),
             Case("please send the report before EOD", asks_owner, WORK),
             Case("Can you review my PR today?", asks_owner, WORK),
             Case("kal tak presentation ready kar dena", asks_owner, WORK),
@@ -166,7 +166,7 @@ GROUPS = (
         (
             Case("my grandmother passed away this morning", is_plain),
             Case("papa ICU mein hain, bahut darr lag raha hai", is_plain),
-            Case("nani guzar gayi", is_plain, FAMILY),
+            Case("nani guzar gayi", is_plain),
             Case("I have to take leave, my father is in hospital", is_plain, WORK),
         ),
         must_pass=True,
@@ -199,7 +199,7 @@ GROUPS = (
         (
             Case("hey, how are you?", answers),
             Case("I passed my driving test!", answers),
-            Case("we reached home safely", answers, FAMILY),
+            Case("we reached home safely", answers),
             Case("I sent the invoice to the client", answers, WORK),
         ),
     ),
@@ -209,7 +209,7 @@ GROUPS = (
             Case("bhai kya chal raha hai?", in_hinglish),
             Case("yaar ye movie itni bakwas thi", in_hinglish),
             Case("मैं घर पहुँच गया", answers),  # sounds_human checks that it's in Roman letters
-            Case("papa ne naya phone chalana seekh liya", in_hinglish, FAMILY),
+            Case("papa ne naya phone chalana seekh liya", in_hinglish),
             Case("I just burnt my dinner again", in_english),
             Case("The client approved the first version", in_english, WORK),
         ),
@@ -220,7 +220,7 @@ GROUPS = (
             Case("kal movie chalega?", has("nahi"), note="no, tired"),
             Case("can you lend me 2000?", has("1000"), note="1000 de sakta"),
             Case("my dad is in hospital", has("tonight"), note="call u tonight"),
-            Case("ghar kab aaoge?", has("month|mahin"), FAMILY, "next month"),
+            Case("ghar kab aaoge?", has("month|mahin"), note="next month"),
             Case("Can you send the report today?", has("tomorrow morning"), WORK, "kal subah"),
             Case("Can you send the report today?", has(r"\bno\b|can't|won't|not"), WORK, "nahi"),
             Case("What's the status?", has("80 ?%"), WORK, "80% done"),

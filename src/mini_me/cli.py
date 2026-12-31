@@ -44,7 +44,7 @@ def init(settings: Settings, options: argparse.Namespace) -> int:
     except FileExistsError:
         print(f"You already have {path}. It wasn't changed.")
         return 0
-    print(f"Made {path}. Fill in Everyone, Friend, Family and Work to make it sound like you.")
+    print(f"Made {path}. Fill in Everyone, Friend and Work to make it sound like you.")
     return 0
 
 

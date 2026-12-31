@@ -53,7 +53,7 @@ class Choice(BaseModel):
 
 
 class Office:
-    """The desk and one chat each for friend, family and work. Used from one worker thread only,
+    """The desk and one chat each for friend and work. Used from one worker thread only,
     so drafts take turns."""
 
     def __init__(self, settings: Settings):

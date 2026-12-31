@@ -99,7 +99,8 @@ def _pair_from_row(row: sqlite3.Row) -> Pair:
         my_reply=row["my_reply"],
         origin=Origin(row["origin"]),
         status=Status(row["status"]),
-        audience=Audience(row["audience"]) if row["audience"] else None,
+        # "family" was an audience until B.21. Those stay stored, but match no audience.
+        audience=Audience(row["audience"]) if row["audience"] in set(Audience) else None,
         split=Split(row["split"]),
     )
 

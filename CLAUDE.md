@@ -43,7 +43,7 @@ uv run mypy                   check types
   `embed.py` makes vectors, `retrieve.py` finds similar examples,
   `recall.py` finds the owner's earlier answer to the same question,
   `draft.py` makes a draft, `listen.py` writes down a spoken note,
-  `identify.py` asks for friend, family or work, `feedback.py` saves the decision,
+  `identify.py` asks for friend or work, `feedback.py` saves the decision,
   `learn.py` turns a sent reply into an example,
   `assistant.py` the page's assistant (never sees style, examples or chats; saves nothing), `session.py` drafting shared by
   `reply.py` (terminal) and `ui/` (local FastAPI server and page), `cli.py` commands

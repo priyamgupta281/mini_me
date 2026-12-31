@@ -21,7 +21,7 @@ except ImportError:
 INTRO = """\
 Type a message as if you were someone writing to you. The agent replies as you.
 [need: ...] marks something only you can answer. Nothing is sent or saved.
-/new starts over, /to family (or friend, work) changes who you are, /exit quits."""
+/new starts over, /to work (or friend) changes who you are, /exit quits."""
 
 
 def chat(settings: Settings, audience: Audience | None, sample: bool) -> int:

@@ -1,4 +1,4 @@
-"""Asks whether a chat is with a friend, family or work."""
+"""Asks whether a chat is with a friend or for work."""
 
 from mini_me.types import Audience
 
@@ -14,11 +14,11 @@ OTHER_WORDS = {
 
 
 def ask_audience() -> Audience:
-    """Ask until the answer is one of the three."""
-    while (answer := input("\nFriend, family or work? ").strip()) != "/exit":
+    """Ask until the answer is one of them."""
+    while (answer := input("\nFriend or work? ").strip()) != "/exit":
         if audience := to_audience(answer):
             return audience
-        print("Type friend, family or work. The message comes next.")
+        print("Type friend or work. The message comes next.")
     raise EOFError  # the same as Ctrl-D
 
 
@@ -28,5 +28,5 @@ def to_audience(text: str) -> Audience | None:
 
 
 def read_change(line: str) -> Audience | None:
-    """The audience in a command such as "/to family", or None if it isn't one."""
+    """The audience in a command such as "/to work", or None if it isn't one."""
     return to_audience(line[len(CHANGE) :]) if line.lower().startswith(CHANGE) else None

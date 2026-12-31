@@ -2,7 +2,7 @@
   --page: #ffffff; --ink: #26302c; --soft: #66736d; --line: #dbe2de;
   --them: #edf1ef; --mine: #26302c; --on-mine: #ffffff; --ghost: #fff8e3; --ghost-line: #e0a200;
   --mini: #ffb800; --on-mini: #26302c; --alert: #a5331c; --alert-back: #fdece7;
-  --friend: #2f8f5b; --family: #c2477f; --work: #3a6fc4;
+  --friend: #2f8f5b; --work: #3a6fc4;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -10,7 +10,7 @@
     --page: #171c1a; --ink: #e9eeeb; --soft: #98a59f; --line: #2d3633;
     --them: #252d2a; --mine: #e9eeeb; --on-mine: #171c1a; --ghost: #2b2615; --ghost-line: #b98a10;
     --alert: #ffab97; --alert-back: #3a1f18;
-    --friend: #5cc48b; --family: #ea86b3; --work: #82aaf0;
+    --friend: #5cc48b; --work: #82aaf0;
   }
 }
 * { box-sizing: border-box; }
@@ -35,7 +35,6 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height:
 #kind button { text-transform: capitalize; }
 #kind button[aria-pressed="true"] { color: var(--page); border-color: transparent; font-weight: 600; }
 #kind .friend[aria-pressed="true"] { background: var(--friend); }
-#kind .family[aria-pressed="true"] { background: var(--family); }
 #kind .work[aria-pressed="true"] { background: var(--work); }
 #assistant { margin-left: 6px; }
 #assistant[aria-pressed="true"] { background: var(--mini); border-color: var(--mini); color: var(--on-mini); font-weight: 600; }

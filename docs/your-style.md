@@ -6,9 +6,11 @@ Everything the agent is told, its rules and your style, is in one Markdown file 
 uv run mini_me init
 ```
 
-Fill in the `Everyone`, `Friend`, `Family` and `Work` sections of that copy. Leave `Rules` as it is: it stops the agent making promises for you or denying it's an AI.
+Fill in the `Everyone`, `Friend` and `Work` sections of that copy. Leave `Rules` as it is: it stops the agent making promises for you or denying it's an AI.
 
 `mini_me` uses your copy whenever it exists. Add `--sample` to `mini_me chat` to compare with the generic one. Never fill in the generic one, `src/mini_me/agent.md`: it's public.
+
+If your copy is older and has a `Family` section, it's ignored. You can delete it.
 
 ## What goes in `private/`
 
@@ -23,7 +25,7 @@ Both are optional, but replies only sound like you once `agent.md` is filled in.
 
 ## Let an AI app write it
 
-An AI app that already knows how you write, such as Muse, can fill in those four sections. Give it this prompt, followed by the four sections copied from the generic file:
+An AI app that already knows how you write, such as Muse, can fill in those three sections. Give it this prompt, followed by the three sections copied from the generic file:
 
 ```text
 Describe how I write chat messages by filling in the template below.
@@ -34,6 +36,6 @@ Describe how I write chat messages by filling in the template below.
 - Reply with only the filled-in template.
 ```
 
-Paste the answer over the same four sections in `private/agent.md`, and read it through before you use it. Then run `uv run mini_me chat` to try it.
+Paste the answer over the same three sections in `private/agent.md`, and read it through before you use it. Then run `uv run mini_me chat` to try it.
 
 Such an app is not local: whatever you share with it goes to the company that runs it, including other people's messages. To keep everything on your machine, fill in the sections yourself.

@@ -72,7 +72,6 @@ def test_there_is_one_chat_each_an_assistant_and_no_names(client):
     assistant = {"exchanges": [], "start": 0}
     assert home.json() == {
         "friend": empty,
-        "family": empty,
         "work": empty,
         "assistant": assistant,
     }
@@ -179,7 +178,7 @@ def test_an_earlier_answer_is_suggested_with_its_date(post, model):
     assert draft["answered_at"]
     post("/friend/restart")
     assert post("/friend/draft", text="which gym?")["draft"]["text"] == "near the park"
-    assert post("/family/draft", text="which gym?")["draft"]["text"] == "[need: which gym?]"
+    assert post("/work/draft", text="which gym?")["draft"]["text"] == "[need: which gym?]"
 
 
 def test_a_promise_is_flagged(post, model):
