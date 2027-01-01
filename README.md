@@ -1,3 +1,5 @@
+<img src="src/mini_me/ui/static/logo.svg" width="96" alt="The mini_me logo: a big speech bubble and a small one, both with faces">
+
 # mini_me
 
 [![CI](https://github.com/priyamgupta281/mini_me/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/priyamgupta281/mini_me/actions/workflows/ci.yml)
