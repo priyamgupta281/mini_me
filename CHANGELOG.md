@@ -5,7 +5,9 @@ What changed for people who use `mini_me`. Releases follow the version in `pypro
 ## Unreleased
 
 - Family is gone, so you pick Friend or Work. Family examples and replies you saved are kept but no longer used, and a `Family` section in your `private/agent.md` is ignored.
-- The chat page has an **Assistant** tab, for writing, translating, summarising, ideas or code. It's local, separate from your replies, and saves nothing.
+- The chat page has an **Assistant** tab, for writing, translating, summarising, ideas or code. It's local, and separate from your replies.
+- The Assistant's chats are saved on your computer, and you can go back to them or delete them. `mini_me forget --assistant` deletes them all.
+- The Assistant can read a photo or a text file you add, and save short notes when you ask it to. Notes are in `private/notes.md`, a plain file you can edit.
 - `mini_me` learns how you write from drafts you accept or edit. `mini_me forget --learned` undoes it, and `forget --drafts` now deletes what was learned too.
 - `mini_me` works when it's installed as a package. `mini_me init` makes your `private/agent.md`.
 - `mini_me --version` prints the version.

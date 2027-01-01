@@ -8,7 +8,7 @@ Build a local, open-source agent that drafts chat replies that sound like me: my
 
 **It drafts. I decide.** In this version it never sends anything to anyone.
 
-Added later (B.20): the page also has a simple assistant for anything else. It's a separate agent with its own instructions, no tools, and no access to my style, examples or chats. Nothing in it is saved.
+Added later (B.20): the page also has a simple assistant for anything else. It's a separate agent with its own instructions, and no access to my style, examples or chats. Since B.23 its chats are saved in a database of their own, it can read a photo or a text file I add, and it has one tool, which saves a note. Web search is left out, because it would send my searches off the machine.
 
 ### Success looks like
 - I use most drafts with little or no editing.
@@ -20,7 +20,7 @@ Added later (B.20): the page also has a simple assistant for anything else. It's
 - Payments of any kind
 - Fine-tuning
 - A mobile app, or a web page that other machines can open
-- Agents that work together, or use tools
+- Agents that work together, or use tools (the assistant can save a note, see above)
 
 ## 2. How to work
 
@@ -148,6 +148,8 @@ mini_me/
     agent.md        the generic instructions, safe to publish
     identify.py     asks whether it's a friend or work
     assistant.py    the assistant in the page, separate from replies
+    history.py      the assistant's saved chats
+    notes.py        the notes it saves
     session.py      drafting, shared by the terminal and the page
     ui/             the chat page and its local server
     cli.py          commands

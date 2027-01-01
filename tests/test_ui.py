@@ -69,7 +69,7 @@ def saved():
 def test_there_is_one_chat_each_an_assistant_and_no_names(client):
     home = client.get("/api/home")
     empty = {"turns": [], "draft": None}
-    assistant = {"exchanges": [], "start": 0}
+    assistant = {"exchanges": [], "start": 0, "saved": []}
     assert home.json() == {
         "friend": empty,
         "work": empty,

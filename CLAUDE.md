@@ -45,7 +45,8 @@ uv run mypy                   check types
   `draft.py` makes a draft, `listen.py` writes down a spoken note,
   `identify.py` asks for friend or work, `feedback.py` saves the decision,
   `learn.py` turns a sent reply into an example,
-  `assistant.py` the page's assistant (never sees style, examples or chats; saves nothing), `session.py` drafting shared by
+  `assistant.py` the page's assistant (never sees style, examples or chats), `history.py` its saved chats,
+  `notes.py` the notes it saves, `session.py` drafting shared by
   `reply.py` (terminal) and `ui/` (local FastAPI server and page), `cli.py` commands
 - `scripts/check_staged.py`: commit guard, run by `.githooks/pre-commit`
 - `.github/workflows/ci.yml`: lint and unit tests on every PR. macOS doesn't block a merge. Live tests need Ollama, so run them locally
@@ -63,5 +64,5 @@ uv run mypy                   check types
 - One milestone at a time. Run checks, show real output, update `docs/TASK.md`, then stop for review.
 - Ask before installing anything or adding a dependency not listed in SPEC section 4.
 - Check current library docs instead of relying on memory.
-- The model gets no tools in this version.
+- The model that drafts replies gets no tools. The assistant has one, `save_note`. Ask before adding another, above all one that goes online.
 - Never claim something works without running it.

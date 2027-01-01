@@ -21,7 +21,10 @@
   <main>
     <p id="problem" role="alert" hidden></p>
     <section id="chat" aria-live="polite"></section>
+    <div id="added" hidden></div>
     <form id="compose">
+      <button id="attach" class="mic clip" type="button" title="Add a photo or a text file" aria-label="Add a photo or a text file" hidden></button>
+      <input id="file" type="file" hidden>
       <textarea id="message" rows="1" placeholder="Paste their message" aria-label="Their message"></textarea>
       <button id="speak" class="mic" type="button" aria-label="Speak"></button>
       <button id="send" class="main" type="submit">Draft</button>

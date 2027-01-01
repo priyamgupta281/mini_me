@@ -19,7 +19,7 @@ A local agent that drafts chat replies in your voice. Paste a message, get a dra
 - **It asks instead of inventing.** Plans, money and favours are left for you to answer. Type or say a few words, and it writes the rest.
 - **It speaks Hinglish.** It handles English, and Hindi in Roman letters, even mixed in one message.
 - **It learns how you write** from the replies you accept or edit.
-- **It has an assistant too.** Ask it to write, translate, summarise, explain or code. It's just as local, and separate from your replies.
+- **It has an assistant too.** Ask it to write, translate, summarise, explain or code. It can read a photo or a text file, and keep notes for you. It's just as local, and separate from your replies.
 
 ## Quick start
 
@@ -66,7 +66,7 @@ Describe how you write to friends and at work in that file. See [Your style](doc
 
 If you've answered the same question before, it suggests that answer with its date. It can still get things wrong, so read every reply before you send it.
 
-For anything other than a reply, use the **Assistant** tab. It can only write text: it has no internet, and can't open your files.
+For anything other than a reply, use the **Assistant** tab. Add a photo or a text file with the paperclip, or say "save a note". It has no internet, and sees only the files you add.
 
 Prefer the terminal? Use `uv run mini_me reply`. [Using it](docs/usage.md) covers everything.
 
@@ -88,7 +88,7 @@ All the messages were invented, and the voices were computer-made. None of this 
 
 ## Privacy
 
-- Your instructions, examples and saved replies stay in `private/`, which git ignores.
+- Your instructions, examples, saved replies and assistant chats stay in `private/`, which git ignores.
 - Only a local Ollama is allowed, unless you set `ALLOW_CLOUD=true`.
 - Other machines and other websites can't reach the chat page, and it loads nothing from the internet. It does show your messages, so don't open it in a browser that an AI can read.
 - Phone numbers, emails, links, UPI IDs and long account numbers are hidden before a message is saved. Names and street addresses aren't.

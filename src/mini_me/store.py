@@ -105,18 +105,24 @@ def _pair_from_row(row: sqlite3.Row) -> Pair:
     )
 
 
+def open_database(path: Path) -> sqlite3.Connection:
+    """Open it, or make it, so that only its owner can read it."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path.touch(mode=0o600)
+    path.chmod(0o600)  # also tightens a file that already existed
+    db = sqlite3.connect(path)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
+    db.execute("PRAGMA secure_delete = ON")  # overwrite deleted messages on disk
+    return db
+
+
 class Store:
     """Use as a context manager: `with Store(settings.private_dir) as store: ...`"""
 
     def __init__(self, private_dir: Path):
-        private_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.path = private_dir / DB_NAME
-        self.path.touch(mode=0o600)
-        self.path.chmod(0o600)  # also tightens a file that already existed
-        self._db = sqlite3.connect(self.path)
-        self._db.row_factory = sqlite3.Row
-        self._db.execute("PRAGMA foreign_keys = ON")
-        self._db.execute("PRAGMA secure_delete = ON")  # overwrite deleted messages on disk
+        self._db = open_database(self.path)
         try:
             self._prepare_schema()
         except Exception:

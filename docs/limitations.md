@@ -16,7 +16,10 @@ What `mini_me` gets wrong or can't do yet. Read every reply before you send it.
 
 - It's a small model, so it can be wrong and sound sure, mostly about facts, sums and code. Check what matters.
 - It can't use the internet, so it doesn't know about recent events.
-- It forgets the oldest messages in a long chat, and nothing is saved.
+- It forgets the oldest messages in a long chat. A photo takes about as much room as 700 words.
+- Text you paste can trick it into saving a note, if the text says to save one. You'll see the note under the answer, so remove it there. A photo or a file can't do this in the message you add it to.
+- It can misread small print in a photo.
+- It can't read PDF or Word files.
 - Tables and formulas show as plain text.
 
 ## Earlier answers and chats
@@ -31,6 +34,7 @@ What `mini_me` gets wrong or can't do yet. Read every reply before you send it.
 
 - Links, emails, phone numbers, UPI IDs and long account numbers are hidden before saving. Names and street addresses aren't.
 - Passwords are found by pattern, so an unusual one can be missed. Reject any example that contains one.
+- The assistant's chats, files and notes are saved exactly as they are, with nothing hidden.
 
 ## Importing
 
@@ -39,7 +43,7 @@ What `mini_me` gets wrong or can't do yet. Read every reply before you send it.
 
 ## The page and the terminal
 
-- The page forgets open chats when `mini_me` stops. Your decisions stay saved.
+- The Friend and Work tabs forget open chats when `mini_me` stops. Your decisions stay saved.
 - Importing, reviewing and evals only work in the terminal.
 - `mini_me chat` doesn't use your examples. The page and `mini_me reply` do.
 - In `mini_me reply`, an empty line ends the message, so only the part before the first blank line is used.

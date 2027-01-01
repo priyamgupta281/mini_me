@@ -9,12 +9,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from mini_me import chat
+from mini_me import chat, notes
 from mini_me.config import CLOUD_WARNING, Settings
 from mini_me.doctor import find_embed_problem, run_checks
 from mini_me.embed import EmbedError
 from mini_me.evals import auto
 from mini_me.evals.report import evaluate
+from mini_me.history import History
 from mini_me.importers import import_file
 from mini_me.learn import LEARNED
 from mini_me.prompt import EXAMPLE
@@ -103,7 +104,23 @@ def start_reply(settings: Settings, options: argparse.Namespace) -> int:
     return reply(settings, options.to and Audience(options.to))
 
 
+def forget_assistant(settings: Settings) -> int:
+    with History(settings.private_dir) as history:
+        if not (count := len(history.get_chats())):
+            print("No chats with the assistant are stored.")
+            return 1
+        print(f"This deletes all {count} chats with the assistant. It can't be undone.")
+        if not _confirm():
+            return 1
+        print(f"Deleted {history.delete()}. Its notes stay in {settings.private_dir / notes.FILE}.")
+    return 0
+
+
 def forget(settings: Settings, options: argparse.Namespace) -> int:
+    if options.assistant:
+        return forget_assistant(settings)
+    with History(settings.private_dir) as history:
+        chats = len(history.get_chats())
     chosen = {"source": options.source, "conversation_id": options.conversation}
     chosen = {name: value for name, value in chosen.items() if value is not None}
     with Store(settings.private_dir) as store:
@@ -122,16 +139,18 @@ def forget(settings: Settings, options: argparse.Namespace) -> int:
             store.delete_pairs(source=LEARNED)
             print(f"Deleted {store.delete_drafts()}.")
             return 0
-        if not pairs and not drafts:
+        if not pairs and not drafts and not chats:
             print("Nothing is stored.")
             return 0
         if not chosen:
             for source, count in Counter(pair.source for pair in pairs).items():
                 print(f"{source}: {count} examples")
             print(f"Drafts from mini_me reply: {drafts}")
+            print(f"Chats with the assistant: {chats}")
             print("Delete examples with --source FILE, --conversation ID or both.")
             print("Delete what it learned from your replies with --learned.")
             print("Delete all drafts, and what it learned from them, with --drafts.")
+            print("Delete all chats with the assistant with --assistant.")
             return 0
         count = sum(
             all(getattr(pair, name) == value for name, value in chosen.items()) for pair in pairs
@@ -224,6 +243,9 @@ def main(argv: list[str] | None = None) -> int:
     drafts_or_source.add_argument("--drafts", action="store_true", help="every saved draft")
     drafts_or_source.add_argument(
         "--learned", action="store_true", help="examples learned from your replies"
+    )
+    drafts_or_source.add_argument(
+        "--assistant", action="store_true", help="every chat with the assistant"
     )
     drafts_or_source.add_argument("--source", metavar="FILE", help="everything from this file")
     forgetting.add_argument("--conversation", metavar="ID", help="one conversation")
